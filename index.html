@@ -1,0 +1,2338 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#070b10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ليلة المطر</title>
+<!--
+  ليلة المطر — لعبة قصصية ثنائية الأبعاد
+  ملف واحد. بلا محرك ألعاب، بلا مكتبات خارجية، بلا ملفات صوت أو صور.
+
+  بنية الملف:
+    ١) الأنماط (CSS)
+    ٢) لوحة الألوان ورسم الشخصيات
+    ٣) كائن البيانات GAME_DATA  ← عدّل الأيام والحوارات من هنا فقط
+    ٤) رسم المشهد (الخيمة، المطر، الفانوس، الكاميرا)
+    ٥) المحرك (الحالة، الحركة، العصا، الحوار، الأيام، الحفظ)
+
+  المرحلة ١: المحرك الأساسي فقط.
+  الأصوات (المرحلة ٢) غير موجودة عمداً في هذه النسخة.
+-->
+<style>
+  /* ============ ١) الأنماط ============ */
+  :root{
+    --ink:#e8eef4;
+    --ink-dim:#9fb0bf;
+    --warm:#f4c07a;
+    --warm-deep:#c98a3e;
+    --panel:rgba(10,15,21,.82);
+    --edge:rgba(150,180,200,.16);
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;height:100%;width:100%;
+    background:#05080c;
+    color:var(--ink);
+    font-family:"Noto Naskh Arabic","Noto Sans Arabic","Geeza Pro","Segoe UI",system-ui,sans-serif;
+    overflow:hidden;
+    -webkit-tap-highlight-color:transparent;
+    -webkit-user-select:none;user-select:none;
+    touch-action:none;
+    overscroll-behavior:none;
+  }
+  #app{position:fixed;inset:0;overflow:hidden;background:#05080c;}
+  #scene{position:absolute;inset:0;width:100%;height:100%;display:block;}
+
+  #ui{position:absolute;inset:0;pointer-events:none;}
+  #ui button{font-family:inherit;}
+
+  /* ---------- الشريط العلوي: اليوم + المؤشرات ---------- */
+  #topbar{
+    position:absolute;top:0;right:0;left:0;
+    padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 0 12px;
+    display:flex;gap:10px;align-items:flex-start;
+    background:linear-gradient(to bottom,rgba(5,8,12,.75),rgba(5,8,12,0));
+    pointer-events:none;
+  }
+  #daychip{
+    flex:0 0 auto;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    min-width:64px;padding:6px 10px;border-radius:14px;
+    background:rgba(12,18,26,.72);
+    border:1px solid var(--edge);
+    line-height:1.1;
+  }
+  #daychip .lbl{font-size:10px;color:var(--ink-dim);letter-spacing:.04em;}
+  #daychip .num{font-size:20px;font-weight:700;color:var(--warm);}
+  #daychip .num small{font-size:11px;color:var(--ink-dim);font-weight:400;}
+
+  #stats{flex:1 1 auto;display:flex;flex-direction:column;gap:5px;max-width:280px;}
+  .stat{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--ink-dim);}
+  .stat .lbl{flex:0 0 52px;text-align:right;}
+  .stat .bar{
+    flex:1 1 auto;height:6px;border-radius:99px;
+    background:rgba(255,255,255,.10);
+    overflow:hidden;position:relative;
+  }
+  .stat .bar i{
+    position:absolute;top:0;bottom:0;right:0;width:100%;
+    border-radius:99px;
+    transition:width .5s ease,background .6s ease;
+  }
+  .stat[data-k="hunger"] .bar i{background:linear-gradient(to left,#c99a5b,#e8c48a);}
+  .stat[data-k="cold"]   .bar i{background:linear-gradient(to left,#5b86a6,#9dc6dd);}
+  .stat[data-k="salma"]  .bar i{background:linear-gradient(to left,#a86a76,#e2a0ab);}
+  .stat[data-k="morale"] .bar i{background:linear-gradient(to left,#6d7f5e,#a9c08f);}
+  .stat.low .bar i{animation:pulseLow 1.6s ease-in-out infinite;}
+  @keyframes pulseLow{0%,100%{opacity:1}50%{opacity:.45}}
+
+  /* ---------- تلميح التفاعل ---------- */
+  #hint{
+    position:absolute;left:50%;transform:translateX(-50%);
+    bottom:calc(env(safe-area-inset-bottom,0px) + 182px);
+    padding:7px 14px;border-radius:99px;
+    background:rgba(10,15,21,.8);border:1px solid var(--edge);
+    font-size:12.5px;color:var(--ink);white-space:nowrap;
+    opacity:0;transition:opacity .25s ease;
+  }
+  #hint.show{opacity:1;}
+
+  /* ---------- الحوار ---------- */
+  #dialogue{
+    position:absolute;right:10px;left:10px;
+    bottom:calc(env(safe-area-inset-bottom,0px) + 164px);
+    padding:14px 16px 12px;
+    border-radius:18px;
+    background:linear-gradient(to bottom,rgba(9,14,20,.93),rgba(7,11,16,.97));
+    border:1px solid var(--edge);
+    box-shadow:0 12px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.04);
+    pointer-events:auto;
+    transition:opacity .28s ease,transform .28s ease;
+  }
+  #dialogue.hidden{opacity:0;transform:translateY(10px);pointer-events:none;}
+  #spk{
+    font-size:12px;font-weight:700;color:var(--warm);
+    margin:0 0 6px 0;letter-spacing:.02em;
+  }
+  #spk:empty{display:none;}
+  #txt{
+    font-size:16.5px;line-height:1.75;color:var(--ink);
+    min-height:3.2em;text-align:right;
+  }
+  #next{
+    margin-top:8px;font-size:11px;color:var(--ink-dim);
+    text-align:left;opacity:0;transition:opacity .2s;
+  }
+  #next.show{opacity:1;animation:bob 1.4s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(2px)}}
+
+  /* ---------- القرارات ---------- */
+  #choices{
+    position:absolute;right:10px;left:10px;
+    bottom:calc(env(safe-area-inset-bottom,0px) + 164px);
+    display:flex;flex-direction:column;gap:9px;
+    pointer-events:auto;
+    transition:opacity .28s ease;
+  }
+  #choices.hidden{opacity:0;pointer-events:none;}
+  .choice{
+    display:block;width:100%;
+    padding:14px 16px;border-radius:16px;
+    background:linear-gradient(to bottom,rgba(20,28,38,.95),rgba(13,19,26,.97));
+    border:1px solid var(--edge);
+    color:var(--ink);font-size:15px;line-height:1.6;text-align:right;
+    cursor:pointer;
+    transition:transform .12s ease,border-color .2s ease;
+  }
+  .choice:active{transform:scale(.985);border-color:var(--warm-deep);}
+
+  /* ---------- التحكم ---------- */
+  #controls{
+    position:absolute;right:0;left:0;
+    bottom:calc(env(safe-area-inset-bottom,0px) + 14px);
+    height:150px;pointer-events:none;
+  }
+  #stick{
+    position:absolute;left:16px;bottom:0;
+    width:118px;height:118px;border-radius:50%;
+    background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.055),rgba(255,255,255,.015) 70%,transparent 72%);
+    border:1px solid rgba(180,205,225,.13);
+    pointer-events:auto;touch-action:none;
+  }
+  #knob{
+    position:absolute;left:50%;top:50%;
+    width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;
+    background:radial-gradient(circle at 42% 38%,rgba(220,235,245,.30),rgba(140,170,190,.13));
+    border:1px solid rgba(200,225,240,.24);
+    box-shadow:0 4px 14px rgba(0,0,0,.4);
+    transition:transform .05s linear;
+  }
+  #act{
+    position:absolute;right:18px;bottom:6px;
+    width:92px;height:92px;border-radius:50%;
+    background:radial-gradient(circle at 45% 40%,rgba(244,192,122,.22),rgba(120,80,30,.14));
+    border:1px solid rgba(244,192,122,.38);
+    color:var(--warm);font-size:14px;font-weight:700;
+    pointer-events:auto;touch-action:none;
+    box-shadow:0 6px 20px rgba(0,0,0,.45);
+    transition:transform .1s ease,box-shadow .2s ease,opacity .2s;
+  }
+  #act:active{transform:scale(.94);}
+  #act.armed{box-shadow:0 0 0 6px rgba(244,192,122,.09),0 6px 20px rgba(0,0,0,.45);}
+  #act:disabled{opacity:.35;}
+
+  /* ---------- الشاشات ---------- */
+  .overlay{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:16px;padding:28px;
+    background:radial-gradient(ellipse at 50% 30%,rgba(20,30,42,.96),rgba(4,7,10,.99));
+    pointer-events:auto;text-align:center;
+    transition:opacity .6s ease;
+  }
+  .overlay.hidden{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .55s ease,visibility 0s linear .55s;}
+  .overlay h1{
+    margin:0;font-size:38px;font-weight:700;letter-spacing:.02em;
+    color:#f2e6d4;text-shadow:0 2px 30px rgba(244,192,122,.18);
+  }
+  .overlay .sub{font-size:13px;color:var(--ink-dim);line-height:1.9;max-width:300px;}
+  .overlay .line{width:54px;height:1px;background:rgba(244,192,122,.4);}
+  .overlay .btns{display:flex;flex-direction:column;gap:10px;width:100%;max-width:280px;margin-top:8px;}
+  .btn{
+    padding:15px 18px;border-radius:15px;font-size:16px;
+    background:linear-gradient(to bottom,rgba(30,42,56,.9),rgba(16,23,32,.95));
+    border:1px solid var(--edge);color:var(--ink);cursor:pointer;
+    transition:transform .1s ease,border-color .2s;
+  }
+  .btn.primary{border-color:rgba(244,192,122,.45);color:var(--warm);}
+  .btn:active{transform:scale(.98);}
+  .btn.ghost{background:transparent;font-size:13px;color:var(--ink-dim);border-color:transparent;}
+  .version{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);font-size:10.5px;color:rgba(160,180,200,.45);}
+
+  /* ---------- السواد والانتقالات ---------- */
+  #fade{
+    position:absolute;inset:0;background:#04070a;opacity:0;
+    pointer-events:none;transition:opacity .9s ease;
+  }
+  #fade.on{opacity:1;}
+
+  #daycard{
+    position:absolute;inset:0;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:10px;
+    opacity:0;pointer-events:none;transition:opacity 1.1s ease;
+  }
+  #daycard.show{opacity:1;}
+  #daycard .n{font-size:13px;color:var(--warm);letter-spacing:.22em;}
+  #daycard .t{font-size:25px;color:#efe4d6;font-weight:700;}
+  #daycard .d{font-size:12.5px;color:var(--ink-dim);}
+
+  @media (max-height:620px){
+    #dialogue,#choices{bottom:calc(env(safe-area-inset-bottom,0px) + 152px);}
+    #txt{font-size:15px;}
+    #stick{width:104px;height:104px;}
+    #act{width:82px;height:82px;font-size:13px;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="scene"></canvas>
+
+  <div id="ui">
+    <div id="topbar">
+      <div id="daychip">
+        <span class="lbl">اليوم</span>
+        <span class="num"><span id="daynum">١</span><small> / ١٠</small></span>
+      </div>
+      <div id="stats">
+        <div class="stat" data-k="food"><span class="lbl">طعام</span><div class="bar"><i></i></div></div>
+        <div class="stat" data-k="cold"><span class="lbl">دفء</span><div class="bar"><i></i></div></div>
+        <div class="stat" data-k="salma"><span class="lbl">صحة سلمى</span><div class="bar"><i></i></div></div>
+        <div class="stat" data-k="morale"><span class="lbl">معنويات</span><div class="bar"><i></i></div></div>
+      </div>
+    </div>
+
+    <div id="hint"></div>
+
+    <div id="dialogue" class="hidden">
+      <div id="spk"></div>
+      <div id="txt"></div>
+      <div id="next">اضغط للمتابعة</div>
+    </div>
+
+    <div id="choices" class="hidden"></div>
+
+    <div id="controls">
+      <div id="stick"><div id="knob"></div></div>
+      <button id="act" type="button">تفاعل</button>
+    </div>
+
+    <div id="daycard">
+      <div class="n" id="dc-n"></div>
+      <div class="t" id="dc-t"></div>
+      <div class="d" id="dc-d"></div>
+    </div>
+
+    <div id="fade"></div>
+
+    <div id="title" class="overlay">
+      <div class="line"></div>
+      <h1>ليلة المطر</h1>
+      <div class="sub">عشرة أيام في خيمة.<br>يوسف، تسع سنوات، وأخته سلمى، وخيمة في الشتاء.</div>
+      <div class="btns">
+        <button class="btn primary" id="btn-start" type="button">ابدأ</button>
+        <button class="btn" id="btn-resume" type="button" style="display:none">متابعة من اليوم <span id="resume-day">١</span></button>
+        <button class="btn ghost" id="btn-wipe" type="button" style="display:none">ابدأ من جديد</button>
+      </div>
+      <div class="version">المرحلة ١ — المحرك · بلا صوت</div>
+
+    <!-- شاشة النهاية (المرحلة ١: مكان مؤقت حتى المرحلة ٦) -->
+    <div id="end" class="overlay hidden">
+      <div class="line"></div>
+      <h1 style="font-size:26px">انتهت المرحلة الأولى</h1>
+      <div class="sub">
+        هذا المحرك فقط: الحركة، المؤشرات، الأيام، الحفظ، الحوار.<br>
+        الأيام كاملة بمشاهدها، والصوت، والنهايات الأربع، والشاشة الختامية — في المراحل التالية.
+      </div>
+      <div class="btns">
+        <button class="btn primary" id="btn-end-restart" type="button">من البداية</button>
+      </div>
+    </div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   ٢) لوحة الألوان ورسم الشخصيات
+   ---------------------------------------------------------------------
+   قاعدة التصميم: لا ملامح وجه. الرأس كتلة ناعمة واحدة، بلا عيون ولا فم.
+   الشخصية تُقرأ من: الوقفة، الظل، لون الثوب، وحركة التنفس والمشي فقط.
+   كل الدوال هنا ترسم على أي كانفس (اللعبة أو ورقة الشخصيات) — نفس الكود.
+   ===================================================================== */
+
+var PAL = {
+  /* سماء وليل */
+  night0:'#05080c', night1:'#0a121b', night2:'#111b26', night3:'#18232f',
+  /* أرض وطين وماء */
+  ground:'#1a2126', groundHi:'#232c32', mud:'#1f262a', mudHi:'#2b3439',
+  water:'#16222c', waterHi:'#2b4351', waterGlow:'#3d5c6b',
+  /* خيمة */
+  tent:'#3a3f47', tentLit:'#4c525a', tentDark:'#272b32', tentSeam:'#565c65',
+  rope:'#6a6155', pole:'#463f36',
+  /* ضوء الفانوس */
+  lantern:'#f4c07a', lanternCore:'#ffe6bb', lanternDim:'#a97c40',
+  /* بشرة (نغمة باردة) */
+  skin:'#d9c4ae', skinDark:'#b9a48f',
+  /* حبر النصوص */
+  ink:'#e8eef4', inkDim:'#9fb0bf'
+};
+
+/* ---------------------------------------------------------------------
+   تعريف الشخصيات
+   height: الطول النسبي (يوسف ١٫٠ = مقياس المرجع)
+   hunch:  ميل الظهر (١ = مستقيم، ٠٫١٢ = منحني قليلاً)
+   --------------------------------------------------------------------- */
+var CHARS = {
+  yusuf: {
+    name:'يوسف', age:9, height:1.00, hunch:0.02,
+    skin:PAL.skin, hair:'#241f1c', hairStyle:'short',
+    coat:'#5a7082', coatDark:'#455766', trousers:'#3a4854', shoes:'#252c33',
+    accent:'#6d8190',
+    bag:true, bagColor:'#6d5237', bagDark:'#513c27'   /* شنطة أبي */
+  },
+  salma: {
+    name:'سلمى', age:5, height:0.70, hunch:0.03,
+    skin:'#d8c4b0', hair:'#2a2320', hairStyle:'braid',
+    coat:'#9a7a89', coatDark:'#7a5f6e', trousers:'#564a58', shoes:'#3a3340',
+    accent:'#b58f9c',
+    doll:true                                          /* دمية اسمها ليلى */
+  },
+  grandma: {
+    name:'أم محمود', age:70, height:1.40, hunch:0.16,
+    skin:PAL.skinDark, hairStyle:'scarf',
+    headscarf:'#6b6f78', headscarfDark:'#50545c',
+    coat:'#4a525d', coatDark:'#383f48', trousers:'#333a42', shoes:'#2a2f35',
+    accent:'#7d838c',
+    shawl:true
+  },
+  ahmed: {
+    name:'أحمد', age:10, height:1.04, hunch:0.02,
+    skin:'#cdb49c', hair:'#1f1a17', hairStyle:'cap',
+    cap:'#7d6a4f',
+    coat:'#666e5c', coatDark:'#4f5548', trousers:'#3c433a', shoes:'#2a3027',
+    accent:'#7f866f',
+    bucket:'#d8a83c'                                   /* دلوه الأصفر */
+  },
+  abusaeed: {
+    name:'أبو سعيد', age:75, height:1.38, hunch:0.18,
+    skin:'#b8a58e', hairStyle:'keffiyeh',
+    headscarf:'#8a8c88', headscarfDark:'#6a6c68',
+    coat:'#565750', coatDark:'#424340', trousers:'#3c3d37', shoes:'#2e2f2a',
+    accent:'#84857f',
+    cup:'#2f6f9e'                                      /* كوبه الأزرق */
+  },
+  huda: {
+    name:'المعلمة هدى', age:28, height:1.50, hunch:0.02,
+    skin:'#d0b8a2', hairStyle:'scarf',
+    headscarf:'#4a5a6b', headscarfDark:'#374452',
+    coat:'#51637a', coatDark:'#3e4d5c', trousers:'#38444f', shoes:'#2a323a',
+    accent:'#6d8093',
+    book:true
+  },
+  nurse: {
+    name:'الممرض', age:35, height:1.52, hunch:0.04,
+    skin:'#c9b199', hairStyle:'short',
+    hair:'#201c19',
+    coat:'#9aa1a6', coatDark:'#7b8287', trousers:'#5c6469', shoes:'#3a4045',
+    accent:'#b7bdc1',
+    mask:true
+  }
+};
+
+/* ---------------------------------------------------------------------
+   أدوات رسم صغيرة
+   --------------------------------------------------------------------- */
+function rr(g,x,y,w,h,r){
+  r = Math.min(r, Math.abs(w)/2, Math.abs(h)/2);
+  g.beginPath();
+  g.moveTo(x+r,y);
+  g.lineTo(x+w-r,y); g.quadraticCurveTo(x+w,y,x+w,y+r);
+  g.lineTo(x+w,y+h-r); g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  g.lineTo(x+r,y+h); g.quadraticCurveTo(x,y+h,x,y+h-r);
+  g.lineTo(x,y+r); g.quadraticCurveTo(x,y,x+r,y);
+  g.closePath();
+}
+function fillRR(g,x,y,w,h,r,color){ g.fillStyle=color; rr(g,x,y,w,h,r); g.fill(); }
+
+/* طرف مستدير: يستخدم للذراعين والساقين */
+function capsule(g,x1,y1,x2,y2,w,color){
+  g.strokeStyle=color; g.lineWidth=w; g.lineCap='round';
+  g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke();
+}
+
+/* ---------------------------------------------------------------------
+   الأغراض التي تُحمل — نفس الأشكال في اللعبة والورقة
+   --------------------------------------------------------------------- */
+
+/* دمية سلمى: ليلى — قماش بلا ملامح، ثوب مثلث وخيطان كشعر */
+function drawDoll(g,x,y,s,t){
+  t = t||0;
+  g.save(); g.translate(x,y); g.scale(s,s);
+  /* تنفّس خفيف للدمية */
+  g.rotate(Math.sin(t*1.1)*0.03);
+  /* الرأس */
+  g.fillStyle='#c9b7a4'; g.beginPath(); g.arc(0,-13,4.6,0,6.2832); g.fill();
+  /* ثوب */
+  g.fillStyle='#8f7480';
+  g.beginPath(); g.moveTo(-6.5,2); g.lineTo(6.5,2); g.lineTo(3.2,-8.5); g.lineTo(-3.2,-8.5); g.closePath(); g.fill();
+  /* ذراعان صغيرتان */
+  capsule(g,-3,-7,-6.4,-3.2,1.9,'#8f7480');
+  capsule(g, 3,-7, 6.4,-3.2,1.9,'#8f7480');
+  /* ساقان */
+  capsule(g,-2.4,2,-3.4,6.6,1.8,'#6f5a64');
+  capsule(g, 2.4,2, 3.4,6.6,1.8,'#6f5a64');
+  /* خيطا شعر */
+  g.strokeStyle='#3a2f2a'; g.lineWidth=1.1;
+  g.beginPath(); g.moveTo(-2.2,-16.4); g.lineTo(-3.6,-21); g.stroke();
+  g.beginPath(); g.moveTo( 2.2,-16.4); g.lineTo( 3.6,-21); g.stroke();
+  g.restore();
+}
+
+/* دلو أحمد: أصفر */
+function drawBucket(g,x,y,s,color){
+  g.save(); g.translate(x,y); g.scale(s,s);
+  var c = color || CHARS.ahmed.bucket;
+  g.strokeStyle='#8a6f2a'; g.lineWidth=1.1;
+  g.beginPath(); g.arc(0,-11,5.6,Math.PI*1.08,Math.PI*1.92); g.stroke();
+  g.fillStyle=c;
+  g.beginPath();
+  g.moveTo(-6,-10.5); g.lineTo(6,-10.5); g.lineTo(4.4,0); g.lineTo(-4.4,0); g.closePath();
+  g.fill();
+  g.fillStyle='rgba(255,255,255,.18)';
+  g.beginPath(); g.moveTo(-6,-10.5); g.lineTo(-3.4,-10.5); g.lineTo(-2.6,0); g.lineTo(-4.4,0); g.closePath(); g.fill();
+  g.strokeStyle='rgba(0,0,0,.35)'; g.lineWidth=0.9;
+  g.beginPath(); g.moveTo(-6,-10.5); g.lineTo(6,-10.5); g.stroke();
+  g.restore();
+}
+
+/* كوب أبو سعيد المعدني: أزرق */
+function drawCup(g,x,y,s,color){
+  g.save(); g.translate(x,y); g.scale(s,s);
+  var c = color || CHARS.abusaeed.cup;
+  g.fillStyle=c;
+  g.beginPath();
+  g.moveTo(-4.2,-8); g.lineTo(4.2,-8); g.lineTo(3.2,0); g.lineTo(-3.2,0); g.closePath();
+  g.fill();
+  g.fillStyle='rgba(255,255,255,.22)';
+  g.beginPath(); g.moveTo(-4.2,-8); g.lineTo(-2.4,-8); g.lineTo(-1.8,0); g.lineTo(-3.2,0); g.closePath(); g.fill();
+  g.strokeStyle='rgba(255,255,255,.16)'; g.lineWidth=1;
+  g.beginPath(); g.ellipse(0,-8,4.2,1.2,0,0,6.2832); g.stroke();
+  g.restore();
+}
+
+/* شنطة أبي المدرسية: يوسف يحملها على ظهره دائماً */
+function drawBag(g,x,y,s,def){
+  g.save(); g.translate(x,y); g.scale(s,s);
+  fillRR(g,-8,-11,16,20,4,def.bagColor||'#6d5237');
+  fillRR(g,-8,-11,16,6,3,def.bagDark||'#513c27');
+  /* الجيب الأمامي */
+  fillRR(g,-5.5,-2,11,7,2.5,'rgba(0,0,0,.22)');
+  /* إبزيم */
+  g.fillStyle='rgba(220,200,150,.5)';
+  g.fillRect(-1.6,-8.4,3.2,2.2);
+  g.restore();
+}
+
+/* حزمة حطب/كرتون */
+function drawWood(g,x,y,s){
+  g.save(); g.translate(x,y); g.scale(s,s);
+  var cols=['#4a3d2f','#544636','#40352a','#5a4a39'];
+  for(var i=0;i<4;i++){
+    g.save(); g.rotate((i-1.5)*0.13);
+    fillRR(g,-14+i*0.6,-3-i*2.2,28,4.2,2.1,cols[i%4]);
+    g.restore();
+  }
+  g.restore();
+}
+
+/* برميل/عبوة ماء */
+function drawWaterJar(g,x,y,s,fill){
+  g.save(); g.translate(x,y); g.scale(s,s);
+  g.fillStyle='#3a4a55';
+  g.beginPath(); g.ellipse(0,-14,10,14,0,0,6.2832); g.fill();
+  g.fillStyle='#2a3740';
+  g.beginPath(); g.ellipse(0,-14,10,14,0,Math.PI,6.2832); g.fill();
+  g.fillStyle='#1b2731';
+  g.beginPath(); g.ellipse(0,-28,6,2.4,0,0,6.2832); g.fill();
+  /* سطح الماء */
+  var lvl = (fill===undefined?0.6:fill);
+  g.fillStyle='rgba(90,140,165,'+(0.15+0.25*lvl)+')';
+  g.beginPath(); g.ellipse(0,-26+ (1-lvl)*4,5.2,1.6,0,0,6.2832); g.fill();
+  g.restore();
+}
+
+/* علبة دواء */
+function drawMeds(g,x,y,s){
+  g.save(); g.translate(x,y); g.scale(s,s);
+  fillRR(g,-6,-9,12,9,2,'#b9b3a6');
+  fillRR(g,-6,-9,12,3,1.5,'#8f8a7f');
+  g.fillStyle='#a35050'; g.fillRect(-1,2.4,2,4.2); g.fillRect(-2.1,3.5,4.2,2);
+  g.restore();
+}
+
+/* فانوس */
+function drawLantern(g,x,y,s,t){
+  t=t||0;
+  var fl = 0.86 + Math.sin(t*9.3)*0.06 + Math.sin(t*23.7)*0.03;   /* وميض */
+  g.save(); g.translate(x,y); g.scale(s,s);
+  /* حلقة التعليق */
+  g.strokeStyle='#6a6155'; g.lineWidth=1.2;
+  g.beginPath(); g.arc(0,-16,3,0,6.2832); g.stroke();
+  /* غطاء وقاعدة */
+  g.fillStyle='#5b5348';
+  g.beginPath(); g.moveTo(-5.5,-13); g.lineTo(5.5,-13); g.lineTo(4,-10.5); g.lineTo(-4,-10.5); g.closePath(); g.fill();
+  g.fillRect(-4.6,3.4,9.2,2.4);
+  /* الزجاج */
+  g.fillStyle='rgba(244,192,122,'+(0.5*fl)+')';
+  g.beginPath(); g.moveTo(-4,-10.5); g.lineTo(4,-10.5); g.lineTo(3.4,3.4); g.lineTo(-3.4,3.4); g.closePath(); g.fill();
+  g.fillStyle='rgba(255,230,187,'+(0.85*fl)+')';
+  g.beginPath(); g.ellipse(0,-3.4,1.9,4.6,0,0,6.2832); g.fill();
+  g.restore();
+}
+
+/* ---------------------------------------------------------------------
+   الشخصية — الدالة الوحيدة التي ترسم أي شخص في اللعبة
+   drawChar(ctx, 'yusuf', x, feetY, scale, {t, walk, dir, carry, sit})
+     t     : الزمن بالثواني (للتنفس والوميض)
+     walk  : مقدار المشي ٠ إلى ١ (٠ = واقف)
+     dir   : ١ يواجه يمين، -١ يواجه يسار
+     carry : 'doll' | 'bucket' | 'cup' | 'wood' | 'jar' | 'meds' | null
+     sit   : يجلس على الأرض
+   --------------------------------------------------------------------- */
+function drawChar(g,key,x,y,s,o){
+  var d = CHARS[key]; if(!d) return;
+  o = o || {};
+  var t = o.t || 0, walk = o.walk || 0, dir = (o.dir===undefined?1:o.dir);
+  var H = 108 * s * d.height;           /* الطول الكلي بالبكسل */
+  var breathe = Math.sin(t*1.7)*0.012; /* تنفس: يرتفع الصدر قليلاً */
+  var bob = Math.sin(t*1.7)*H*0.004;   /* رأس وجسم يعلوان مع التنفس */
+  var ph = (o.phase||0);
+  var sw = Math.sin(ph)*walk;          /* تمايل الساقين */
+  var armSw = -sw*0.8;
+  var hunch = d.hunch||0;
+  var skin = d.skin, coat = d.coat, coatDark = d.coatDark;
+
+  g.save();
+  g.translate(x,y);
+  g.scale(dir,1);            /* الاتجاه */
+
+  /* ظل على الأرض */
+  g.fillStyle='rgba(0,0,0,.34)';
+  g.beginPath(); g.ellipse(0,-1,H*0.16,H*0.035,0,0,6.2832); g.fill();
+
+  if(o.sit){
+    /* جلوس متربّع: الكتلة كلها منخفضة، والرأس فوقها مباشرة */
+    var shyS = -H*0.40, hipS = -H*0.12;
+    /* الساقان مطويتان على الأرض */
+    capsule(g,-H*0.01,hipS,-H*0.13,-H*0.035,H*0.070,d.trousers);
+    capsule(g, H*0.01,hipS, H*0.13,-H*0.035,H*0.070,d.trousers);
+    g.fillStyle=d.shoes;
+    g.beginPath(); g.ellipse(-H*0.15,-H*0.03,H*0.040,H*0.017,0,0,6.2832); g.fill();
+    g.beginPath(); g.ellipse( H*0.15,-H*0.03,H*0.040,H*0.017,0,0,6.2832); g.fill();
+    /* الجسم */
+    g.fillStyle=coat;
+    g.beginPath();
+    g.moveTo(-H*0.105,shyS);
+    g.quadraticCurveTo(0,shyS-H*0.028,H*0.105,shyS);
+    g.quadraticCurveTo(H*0.115,shyS+(hipS-shyS)*0.6,H*0.098,hipS);
+    g.lineTo(-H*0.098,hipS);
+    g.quadraticCurveTo(-H*0.115,shyS+(hipS-shyS)*0.6,-H*0.105,shyS);
+    g.closePath(); g.fill();
+    g.fillStyle=coatDark; g.fillRect(-H*0.098,hipS-H*0.016,H*0.196,H*0.024);
+    /* الشال */
+    if(d.shawl){
+      g.fillStyle='rgba(90,96,104,.85)';
+      g.beginPath();
+      g.moveTo(-H*0.11, shyS+H*0.006);
+      g.quadraticCurveTo(0, shyS+H*0.05, H*0.11, shyS+H*0.006);
+      g.lineTo(H*0.095, hipS+H*0.03);
+      g.quadraticCurveTo(0, hipS+H*0.06, -H*0.095, hipS+H*0.03);
+      g.closePath(); g.fill();
+    }
+    /* ذراعان في الحضن */
+    capsule(g,-H*0.085,shyS+H*0.02,-H*0.03,hipS-H*0.01,H*0.048,coatDark);
+    capsule(g, H*0.085,shyS+H*0.02, H*0.03,hipS-H*0.01,H*0.048,coat);
+    g.fillStyle=d.skin;
+    g.beginPath(); g.arc(-H*0.028,hipS-H*0.012,H*0.026,0,6.2832); g.fill();
+    g.beginPath(); g.arc( H*0.028,hipS-H*0.012,H*0.026,0,6.2832); g.fill();
+    /* دمية في الحضن */
+    if(o.carry==='doll') drawDoll(g, H*0.03, hipS-H*0.02, s*0.62, t);
+    drawHead(g,d,H,shyS,t,bob*0.4);
+    g.restore(); return;
+  }
+
+  /* ---------------- وقوف / مشي ---------------- */
+  var hipY   = -H*0.44;
+  var shY    = -H*0.76 + hunch*H*0.10;
+  var lean   = hunch*H*0.07;            /* انحناء الظهر */
+  var headY  = -H*0.90 + hunch*H*0.05 + bob*0.4;
+  var headX  = lean*0.55;
+
+  /* --- الساقان --- */
+  var legW = H*0.056;
+  var footY = -H*0.012;
+  capsule(g,-H*0.042,hipY, -H*0.050 - sw*H*0.10, footY - Math.max(0,sw)*H*0.02, legW, d.trousers);
+  capsule(g, H*0.042,hipY,  H*0.050 + sw*H*0.10, footY - Math.max(0,-sw)*H*0.02, legW, d.trousers);
+  /* الحذاء */
+  g.fillStyle=d.shoes;
+  g.beginPath(); g.ellipse(-H*0.045 - sw*H*0.10, footY, H*0.045, H*0.020,0,0,6.2832); g.fill();
+  g.beginPath(); g.ellipse( H*0.045 + sw*H*0.10, footY, H*0.045, H*0.020,0,0,6.2832); g.fill();
+
+  /* --- الجسم --- */
+  var chestW = H*0.100;
+  var hipW   = H*0.086;
+  g.fillStyle=coat;
+  g.beginPath();
+  g.moveTo(-chestW, shY);
+  g.quadraticCurveTo(0, shY - H*0.035, chestW, shY);
+  g.quadraticCurveTo(chestW*1.02, shY + (hipY-shY)*0.55, hipW, hipY);
+  g.lineTo(-hipW, hipY);
+  g.quadraticCurveTo(-chestW*1.02, shY + (hipY-shY)*0.55, -chestW, shY);
+  g.closePath();
+  g.fill();
+  /* حاشية الثوب */
+  g.fillStyle=coatDark;
+  g.fillRect(-hipW, hipY-H*0.018, hipW*2, H*0.026);
+  /* خط الرقبة/الياقة */
+  g.fillStyle=coatDark;
+  g.beginPath(); g.ellipse(headX*0.5, shY+H*0.006, H*0.052, H*0.020, 0,0,6.2832); g.fill();
+
+  /* --- الشال للجدة --- */
+  if(d.shawl){
+    g.fillStyle='rgba(90,96,104,.85)';
+    g.beginPath();
+    g.moveTo(-chestW*1.05, shY+H*0.01);
+    g.quadraticCurveTo(0, shY+H*0.08, chestW*1.05, shY+H*0.01);
+    g.lineTo(chestW*0.9, hipY+H*0.06);
+    g.quadraticCurveTo(0, hipY+H*0.10, -chestW*0.9, hipY+H*0.06);
+    g.closePath(); g.fill();
+  }
+
+  /* --- الشنطة على الظهر (يوسف) --- */
+  if(d.bag){
+    g.save();
+    g.translate(-chestW*1.55, shY + (hipY-shY)*0.46);
+    g.rotate(-0.06);
+    drawBag(g,0,0,s*0.86,d);
+    g.restore();
+    /* الحزام على الكتف */
+    g.strokeStyle=d.bagDark; g.lineWidth=H*0.018; g.lineCap='butt';
+    g.beginPath(); g.moveTo(-chestW*0.9, shY+H*0.01); g.lineTo(chestW*0.35, hipY-H*0.02); g.stroke();
+  }
+
+  /* --- الذراعان --- */
+  var armW = H*0.050;
+  var handY = shY + (hipY-shY)*0.78;
+  var carrying = !!o.carry;
+  var ax = chestW*1.16;
+  var bx = chestW*1.20 + armSw*H*0.09;
+  var by = handY + Math.abs(armSw)*H*0.02;
+  if(carrying){ bx = chestW*1.42; by = shY + (hipY-shY)*0.66; }
+  /* الذراع البعيدة (في الظل، خلف الجسم) */
+  capsule(g,-chestW*0.9,shY+H*0.02,-ax + armSw*H*0.06,handY-armW*0.4,armW,coatDark);
+  /* الذراع القريبة: نغمة أفتح لتفصلها عن الجسم */
+  var nearArm = d.accent || coat;
+  capsule(g, ax,shY+H*0.025,bx,by,armW,nearArm);
+  /* كمّ الثوب عند الكتف */
+  g.fillStyle=coatDark;
+  g.beginPath(); g.arc(ax,shY+H*0.03,armW*0.62,0,6.2832); g.fill();
+  /* اليد */
+  g.fillStyle=skin;
+  g.beginPath(); g.arc(bx,by,armW*0.55,0,6.2832); g.fill();
+
+  /* --- ما يحمله --- */
+  if(o.carry==='doll')   drawDoll(g, bx+armW*0.4, by-H*0.02, s*0.72, t);
+  if(o.carry==='bucket') drawBucket(g, bx+armW*0.5, by+H*0.02, s*0.95);
+  if(o.carry==='cup')    drawCup(g, bx+armW*0.5, by+H*0.01, s*0.95);
+  if(o.carry==='wood')   drawWood(g, bx+armW*0.2, by-H*0.01, s*0.8);
+  if(o.carry==='jar')    drawWaterJar(g, bx+armW*0.4, by+H*0.02, s*0.85);
+  if(o.carry==='meds')   drawMeds(g, bx+armW*0.4, by, s*0.95);
+  if(o.carry==='book' && d.book){
+    g.save(); g.translate(bx, by+H*0.01); g.rotate(-0.25);
+    fillRR(g,-H*0.05,-H*0.035,H*0.10,H*0.07,2,'#8a7f6a');
+    g.restore();
+  }
+
+  /* --- الرأس: كتلة ناعمة بلا أي ملامح --- */
+  drawHead(g,d,H,shY,t,bob*0.4,headX,headY);
+
+  g.restore();
+}
+
+/* الرأس بلا ملامح: دائرة/بيضة ناعمة + غطاء رأس أو شعر ككتلة واحدة */
+function drawHead(g,d,H,shY,t,bob,headX,headY){
+  if(headX===undefined) headX = 0;
+  if(headY===undefined) headY = shY - H*0.145;
+  var r = H*0.088;
+  /* الرقبة */
+  g.fillStyle=d.skinDark||PAL.skinDark;
+  g.fillRect(headX - r*0.30, headY + r*0.55, r*0.60, H*0.055);
+  /* الجمجمة */
+  g.fillStyle=d.skin;
+  g.beginPath();
+  g.ellipse(headX, headY, r*0.92, r*1.02, 0, 0, 6.2832);
+  g.fill();
+  /* ظل خفيف أسفل الذقن يوحي بالحجم بلا ملامح */
+  g.fillStyle='rgba(0,0,0,.13)';
+  g.beginPath(); g.ellipse(headX, headY + r*0.55, r*0.72, r*0.42, 0,0,6.2832); g.fill();
+
+  var st = d.hairStyle;
+  if(st==='short'){
+    /* شعر قصير: كتلة تغطي أعلى الجمجمة */
+    g.fillStyle=d.hair;
+    g.beginPath();
+    g.ellipse(headX, headY - r*0.20, r*0.96, r*0.86, 0, Math.PI*1.02, Math.PI*1.98);
+    g.fill();
+    g.beginPath();
+    g.ellipse(headX - r*0.55, headY - r*0.05, r*0.28, r*0.42, 0, 0, 6.2832);
+    g.fill();
+  } else if(st==='braid'){
+    /* شعر سلمى: كتلة أعلى الرأس وجديلتان */
+    g.fillStyle=d.hair;
+    g.beginPath();
+    g.ellipse(headX, headY - r*0.18, r*1.00, r*0.90, 0, Math.PI*1.00, Math.PI*2.00);
+    g.fill();
+    capsule(g, headX - r*0.88, headY + r*0.10, headX - r*0.98, headY + r*1.35, r*0.24, d.hair);
+    capsule(g, headX + r*0.88, headY + r*0.10, headX + r*0.98, headY + r*1.35, r*0.24, d.hair);
+  } else if(st==='cap'){
+    /* طاقية أحمد */
+    g.fillStyle=d.cap;
+    g.beginPath();
+    g.ellipse(headX, headY - r*0.28, r*0.99, r*0.78, 0, Math.PI*1.0, Math.PI*2.0);
+    g.fill();
+    g.fillRect(headX - r*1.0, headY - r*0.34, r*2.0, r*0.30);
+    g.fillStyle='rgba(0,0,0,.25)';
+    g.fillRect(headX - r*1.0, headY - r*0.10, r*2.0, r*0.12);
+  } else if(st==='scarf'){
+    /* حجاب/طرحة: كتلة تحيط بالرأس وتنزل على الكتفين */
+    g.fillStyle=d.headscarf;
+    g.beginPath();
+    g.moveTo(headX - r*1.12, headY + r*0.55);
+    g.quadraticCurveTo(headX - r*1.25, headY - r*1.30, headX, headY - r*1.22);
+    g.quadraticCurveTo(headX + r*1.25, headY - r*1.30, headX + r*1.12, headY + r*0.55);
+    g.quadraticCurveTo(headX + r*0.95, headY + r*0.20, headX, headY + r*0.16);
+    g.quadraticCurveTo(headX - r*0.95, headY + r*0.20, headX - r*1.12, headY + r*0.55);
+    g.closePath(); g.fill();
+    /* طرفا الطرحة على الكتف */
+    g.fillStyle=d.headscarfDark||d.headscarf;
+    g.beginPath();
+    g.moveTo(headX - r*1.10, headY + r*0.35);
+    g.quadraticCurveTo(headX - r*1.45, headY + r*1.5, headX - r*0.85, headY + r*2.2);
+    g.lineTo(headX - r*0.35, headY + r*1.7);
+    g.closePath(); g.fill();
+  } else if(st==='keffiyeh'){
+    /* كوفية أبو سعيد: كتلة مستديرة وطرف على الكتف */
+    g.fillStyle=d.headscarf;
+    g.beginPath();
+    g.ellipse(headX, headY - r*0.18, r*1.10, r*0.98, 0, Math.PI*1.02, Math.PI*2.02);
+    g.fill();
+    g.fillRect(headX - r*1.10, headY - r*0.28, r*2.20, r*0.26);
+    g.fillStyle=d.headscarfDark;
+    g.beginPath();
+    g.moveTo(headX + r*0.9, headY - r*0.1);
+    g.quadraticCurveTo(headX + r*1.5, headY + r*1.2, headX + r*1.0, headY + r*2.0);
+    g.lineTo(headX + r*0.6, headY + r*1.6);
+    g.closePath(); g.fill();
+  }
+  /* كمامة الممرض: شريط باهت بلا ملامح تحته */
+  if(d.mask){
+    g.fillStyle='rgba(178,188,196,.55)';
+    g.beginPath();
+    g.ellipse(headX, headY + r*0.34, r*0.70, r*0.48, 0, 0, Math.PI);
+    g.fill();
+    g.strokeStyle='rgba(200,210,218,.35)'; g.lineWidth=r*0.10;
+    g.beginPath();
+    g.moveTo(headX - r*0.66, headY + r*0.20);
+    g.lineTo(headX - r*1.02, headY + r*0.02);
+    g.stroke();
+  }
+}
+/* =====================================================================
+   ٣) بيانات اللعبة — GAME_DATA
+   ---------------------------------------------------------------------
+   هذا هو الكائن الوحيد الذي تحتاج تعديله: الأيام، الحوارات، القرارات،
+   الأحداث العشوائية، ألبوم الذكريات. المحرك يقرأ منه ولا يفترض شيئاً.
+
+   رموز المتحدثين: narrator (سرد بلا اسم) / yusuf / salma / grandma /
+   ahmed / abusaeed / huda / nurse / child / distributor / neighbor
+
+   fx = تأثير على المؤشرات. القيم من -20 إلى +20 تقريباً.
+   المؤشرات كلها تبدأ من ١٠٠ وتنخفض. ١٠٠ = حال جيدة، ٠ = الأسوأ.
+     food  : طعام العيلة
+     cold  : الدفء (كلما نزل، زاد البرد)
+     salma : صحة سلمى
+     morale: معنويات العيلة
+   ===================================================================== */
+
+var GAME_DATA = {
+
+  meta: {
+    title: 'ليلة المطر',
+    totalDays: 10,
+    saveKey: 'layla_almatar_save_v1',
+    version: 'stage-1'
+  },
+
+  /* أسماء المتحدثين كما تظهر في صندوق الحوار */
+  speakers: {
+    narrator:    '',
+    yusuf:       'يوسف',
+    salma:       'سلمى',
+    grandma:     'الجدة أم محمود',
+    ahmed:       'أحمد',
+    abusaeed:    'أبو سعيد',
+    huda:        'المعلمة هدى',
+    nurse:       'الممرض',
+    child:       'طفل صغير',
+    distributor: 'الموزّع',
+    neighbor:    'الجار'
+  },
+
+  /* مؤشرات البداية */
+  startIndicators: { food: 62, cold: 55, salma: 78, morale: 60 },
+
+  /* ألبوم الذكريات — البيانات فقط في المرحلة ١، والعرض في المرحلة ٦ */
+  album: [
+    { id:'salma_drawing', name:'رسمة سلمى',        hint:'بيت وشمس' },
+    { id:'father_pen',    name:'قلم الأب',          hint:'قلم حبر جاف' },
+    { id:'old_photo',     name:'صورة قديمة',        hint:'البيت قبل' },
+    { id:'abu_saeed_cup', name:'كوب أبو سعيد',      hint:'كوب معدني أزرق' },
+    { id:'ahmed_bucket',  name:'دلو أحمد',          hint:'دلو أصفر' },
+    { id:'yusuf_notebook',name:'دفتر يوسف',         hint:'تبقى منه الصفحة الأولى' }
+  ],
+
+  /* -----------------------------------------------------------------
+     الأحداث العشوائية الصغيرة — عشرون حدثاً
+     تُخلط مرة واحدة في كل لعبة، فيأتي ترتيبها مختلفاً كل مرة.
+     ----------------------------------------------------------------- */
+  events: [
+    { id:'e01', text:'ريح تقلب طرف الخيمة، فيدخل المطر من فوق.',            fx:{ cold:-4, morale:-2 } },
+    { id:'e02', text:'الدلو ينكبّ على الأرض. يوسف يجمعه بيديه ولا يجمع شيئاً.', fx:{ food:-3, morale:-2 } },
+    { id:'e03', text:'جار من الخيمة المجاورة يطلب يداً تسند عمود الخيمة.',     fx:{ morale:+2, cold:-2 } },
+    { id:'e04', text:'سلمى تفتّش عن ليلى ولا تجدها. تجدها تحت البطانية مبلولة.', fx:{ salma:-3, morale:-2 } },
+    { id:'e05', text:'طفل يبكي بعيداً في المخيم، ولا أحد يذهب إليه.',          fx:{ morale:-3 } },
+    { id:'e06', text:'سعال الجدة يشتد حتى يوقظ سلمى.',                        fx:{ morale:-3, cold:-2 } },
+    { id:'e07', text:'رجل يمرّ ومعه بطانية زائدة، وينظر إلى الأرض ويمضي.',      fx:{ morale:-2 } },
+    { id:'e08', text:'حبل الخيمة ينقطع من جهة، فتنزل الحافة على الأرض.',        fx:{ cold:-5 } },
+    { id:'e09', text:'الأرض تنزلق تحت قدم يوسف، فيقع على ركبتيه في الطين.',     fx:{ morale:-2, cold:-2 } },
+    { id:'e10', text:'قطة جائعة تقترب من باب الخيمة وتنظر. سلمى تريد أن تطعمها.', fx:{ food:-2, morale:+2 } },
+    { id:'e11', text:'سلمى تطلب حكاية قبل النوم، وتطلبها مرة ثانية وثالثة.',     fx:{ morale:+4, salma:+2 } },
+    { id:'e12', text:'القدر يفرغ، ويوسف يمسح قاعه بإصبعه.',                    fx:{ food:-6 } },
+    { id:'e13', text:'برق قريب يضيء الخيمة كلها، فتصرخ سلمى.',                  fx:{ salma:-3, morale:-2 } },
+    { id:'e14', text:'طفل يقف عند الباب ويطلب قطعة خبز. يوسف ينظر إلى يده.',     fx:{ food:-4, morale:+3 } },
+    { id:'e15', text:'الطابور يتحرك فجأة، والناس تتدافع، ويوسف يفقد مكانه.',     fx:{ food:-4, morale:-2 } },
+    { id:'e16', text:'صوت طائرة بعيدة يمرّ فوق المخيم. الجميع يصمت حتى يبعد.',   fx:{ morale:-4 } },
+    { id:'e17', text:'أحدهم ينادي باسم في الطريق، ولا يجيبه أحد.',              fx:{ morale:-3 } },
+    { id:'e18', text:'الفانوس يكاد ينطفئ. يوسف يحرّك الزيت ويحرسه بيده.',        fx:{ morale:+2, cold:-1 } },
+    { id:'e19', text:'سلمى تسأل عن بابا. يوسف يفتح فمه ولا يجد شيئاً.',          fx:{ salma:-2, morale:-4 } },
+    { id:'e20', text:'ورقة رسم يوسف تتبلل من تحت الباب، فيذوب خطّها.',          fx:{ morale:-3 } }
+  ],
+
+  /* -----------------------------------------------------------------
+     الأيام العشرة
+     كل يوم: عنوان، وقت، افتتاحية، مهام، قرار، خاتمة، وتأثير الليلة.
+     المهمة: نقطة في المخيم يمشي إليها اللاعب ويضغط «تفاعل».
+     ----------------------------------------------------------------- */
+  days: [
+
+    /* ------------------------------ اليوم ١ ------------------------------ */
+    {
+      n: 1, title: 'الليلة الأولى', when: 'الليل',
+      open: [
+        { s:'narrator', t:'ماء بارد يلمس ظهر يوسف، فيصحو قبل أن يفهم لماذا.' },
+        { s:'narrator', t:'المطر يضرب نايلون الخيمة مثل أصابع على طبل.' },
+        { s:'salma',    t:'يوسف... ليش الأرض مبلولة؟' },
+        { s:'yusuf',    t:'ما في شي يا سلمى، تعالي على حضني.' },
+        { s:'grandma',  t:'يا رب... يا رب ارحمنا.' }
+      ],
+      tasks: [
+        { id:'wake',  label:'أيقظ الجدة وسلمى', prop:'sleepers', x:660, y:470,
+          lines:[
+            { s:'yusuf',   t:'تيتا، قومي. المي وصلت للفرشة.' },
+            { s:'grandma', t:'أنا صاحية يا ولدي... من قبل الفجر وأنا صاحية.' },
+            { s:'salma',   t:'بدي نام.' }
+          ],
+          fx:{ morale:+4, salma:+2 } },
+
+        { id:'lift',  label:'ارفع البطانية والشنطة والدواء', prop:'bag', x:880, y:640,
+          lines:[
+            { s:'narrator', t:'يرفع يوسف البطانية عن الماء، ويحمل شنطة المدرسة بيد واحدة.' },
+            { s:'yusuf',    t:'بابا... ساعدني.' }
+          ],
+          fx:{ cold:+5, morale:-2 } },
+
+        { id:'plug',  label:'سدّ الثقوب بالنايلون', prop:'rope', x:430, y:700,
+          lines:[
+            { s:'narrator', t:'يلفّ يوسف شريط نايلون على العمود، والماء يجدّ ثقباً آخر.' },
+            { s:'yusuf',    t:'خلص. خلص... هلق بيوقف.' }
+          ],
+          fx:{ cold:+8 } }
+      ],
+      decision: {
+        prompt: 'الماء يعلى. عندك يدان فقط: تنقذ الأغراض أولاً، أم تحمل سلمى أولاً؟',
+        options: [
+          { id:'things', t:'أنقذ الأغراض: الشنطة والدواء والبطانيتين.',
+            fx:{ cold:+6, morale:-3 }, flag:'saved_things',
+            after:[ { s:'narrator', t:'ينقذ يوسف الشنطة والدواء، ويبقى الماء يأخذ فراش سلمى.' } ] },
+          { id:'salma', t:'احمل سلمى أولاً، والباقي بعدين.',
+            fx:{ salma:+8, food:-3 }, flag:'saved_salma',
+            after:[ { s:'salma', t:'يوسف، إيدك باردة.' } ] }
+        ]
+      },
+      close: [
+        { s:'narrator', t:'قبل الفجر يمسك يوسف الشنطة المبلولة ويجلس على حافتها.' },
+        { s:'yusuf',    t:'بابا... ساعدني.' }
+      ],
+      nightFx: { food:-5, cold:-6, salma:-3, morale:-2 }
+    },
+
+    /* ------------------------------ اليوم ٢ ------------------------------ */
+    {
+      n: 2, title: 'صباح الطين', when: 'الفجر',
+      open: [
+        { s:'narrator', t:'الخيمة وسط بركة. كل شيء بارد، وكل شيء مبلول.' },
+        { s:'grandma',  t:'الحمد لله على كل حال، الصبح طلع يا يوسف.' },
+        { s:'abusaeed', t:'يا ولدي، عندك بطانية زيادة؟ البرد قتلني.' }
+      ],
+      tasks: [
+        { id:'trench', label:'احفر مجرى لتصريف الماء', prop:'trench', x:520, y:820,
+          lines:[
+            { s:'narrator', t:'يحفر يوسف بإصبعه وبقطعة خشب حتى يجد الماء طريقه.' },
+            { s:'narrator', t:'الماء يخرج ببطء، والأرض تشرب ما تبقى.' }
+          ],
+          fx:{ cold:+6 } },
+        { id:'wood',   label:'اجمع كرتوناً وحطباً', prop:'wood', x:1050, y:560,
+          lines:[
+            { s:'narrator', t:'الكرتون كله مبلول. يوسف يمسح قطعة بكمّه ويحملها.' }
+          ],
+          fx:{ food:+4, cold:+4 } },
+        { id:'water',  label:'ابحث عن ماء نظيف', prop:'jar', x:300, y:560,
+          lines:[
+            { s:'narrator', t:'العبوة شبه فارغة، وفي قاعها طين.' },
+            { s:'yusuf',    t:'ما في شي نظيف... خلينا نشرب من هاد.' }
+          ],
+          fx:{ food:+3, salma:-2 } }
+      ],
+      decision: {
+        prompt: 'أبو سعيد يرتجف في خيمته المجاورة. عندك بطانية واحدة زائدة.',
+        options: [
+          { id:'give', t:'أعطها لأبي سعيد.', fx:{ cold:-8, morale:+8 }, flag:'gave_blanket',
+            after:[ { s:'yusuf', t:'أنا مش بردان.' } ] },
+          { id:'keep', t:'احتفظ بها لسلمى.', fx:{ salma:+6, morale:-5 }, flag:'kept_blanket',
+            after:[ { s:'narrator', t:'يوسف يلفّ سلمى بكل ما عنده، ويجلس يرتجف هو.' } ] }
+        ]
+      },
+      close: [
+        { s:'narrator', t:'يرتجف يوسف ويقول:' },
+        { s:'yusuf',    t:'أنا مش بردان.' }
+      ],
+      nightFx: { food:-6, cold:-7, salma:-3, morale:-2 }
+    },
+
+    /* ------------------------------ اليوم ٣ ------------------------------ */
+    {
+      n: 3, title: 'طابور المساعدات', when: 'النهار',
+      open: [
+        { s:'narrator', t:'إعلان بمكبّر صوت: توزيع مساعدات عند المدخل الجنوبي.' },
+        { s:'narrator', t:'طابور طويل، وزحام، ويوسف واقف منذ ساعتين.' }
+      ],
+      tasks: [
+        { id:'queue',  label:'قف في الطابور وحافظ على مكانك', prop:'queue', x:980, y:800,
+          lines:[
+            { s:'narrator', t:'كلما تقدّم الطابور خطوة، دخل أحد من الجانب.' },
+            { s:'child',    t:'يا عمو... ما بقي إلنا؟' },
+            { s:'distributor', t:'خلصت الكمية يا ابني، آسف.' }
+          ],
+          fx:{ food:+5, morale:-4 } },
+        { id:'carry',  label:'احمل الصندوق إلى الخيمة', prop:'box', x:600, y:760,
+          lines:[
+            { s:'narrator', t:'الصندوق أخفّ مما توقّع. هذا أسوأ ما في الأمر.' }
+          ],
+          fx:{ food:+6, cold:-2 } }
+      ],
+      decision: {
+        prompt: 'نصيبك في يدك. طفل رجع بلا شيء ويقف جانباً.',
+        options: [
+          { id:'give', t:'أعطِ نصيبك للطفل.', fx:{ food:-8, morale:+10 }, flag:'gave_share',
+            after:[ { s:'narrator', t:'يضع يوسف نصيبه في يد الطفل ويمشي قبل أن يشكره.' } ] },
+          { id:'keep', t:'خذ نصيبك وامشِ، سلمى تنتظر.', fx:{ food:+8, morale:-6 }, flag:'kept_share',
+            after:[ { s:'narrator', t:'يوسف يمشي وهو ينظر إلى الأرض، لا إلى الطفل.' } ] }
+        ]
+      },
+      close: [
+        { s:'narrator', t:'في الخيمة، سلمى تقسم قطعة خبز يابسة نصفين.' },
+        { s:'salma',    t:'كُل إنت أول.' }
+      ],
+      nightFx: { food:-7, cold:-5, salma:-3, morale:-3 }
+    },
+
+    /* ------------------------------ اليوم ٤ ------------------------------ */
+    {
+      n: 4, title: 'حرارة سلمى', when: 'الصبح',
+      open: [
+        { s:'narrator', t:'سلمى تصحو بحرارة عالية وسعال. الجدة تضع يدها على جبهتها ولا تقول شيئاً.' },
+        { s:'grandma',  t:'يا رب، يا رب.' }
+      ],
+      tasks: [
+        { id:'ask',    label:'اسأل الجيران عن دواء', prop:'neighbor', x:1180, y:520,
+          lines:[
+            { s:'neighbor', t:'ما عندي يا ابني. اسأل عند النقطة الطبية.' }
+          ],
+          fx:{ morale:-2 } },
+        { id:'clinic', label:'امشِ إلى النقطة الطبية', prop:'meds', x:250, y:760,
+          lines:[
+            { s:'nurse', t:'ما معنا خافض حرارة يا ابني، خلص الدواء.' },
+            { s:'yusuf', t:'طيب... أعمل إيش؟' },
+            { s:'nurse', t:'قماشة مبلولة. وهذا كل شي.' }
+          ],
+          fx:{ salma:-4, morale:-3 } }
+      ],
+      decision: {
+        prompt: 'سلمى ساخنة. تتركها مع الجدة وتبحث بعيداً، أم تبقى وتبرّد جبينها؟',
+        options: [
+          { id:'search', t:'ابحث بعيداً عن دواء.', fx:{ salma:-6, food:+4 }, flag:'searched_far',
+            after:[ { s:'narrator', t:'يوسف يمشي ساعتين ويعود بنصف شريط دواء من جارة.' } ] },
+          { id:'stay',   t:'ابقَ بجانبها وقماشة مبلولة.', fx:{ salma:+8, food:-4 }, flag:'stayed_with_salma',
+            after:[ { s:'narrator', t:'يجلس يوسف ساعات يبلّل القماشة ويعصرها ويضعها.' } ] }
+        ]
+      },
+      close: [
+        { s:'yusuf', t:'شفتي؟ قلتلك رح أجيبه.' }
+      ],
+      nightFx: { food:-6, cold:-7, salma:-6, morale:-3 }
+    },
+
+    /* ------------------------------ اليوم ٥ ------------------------------ */
+    {
+      n: 5, title: 'الليلة التي تغيّر فيها كل شيء', when: 'الليل',
+      open: [
+        { s:'narrator', t:'ليلة هادئة نسبياً. المطر خفيف، وهذا نادر.' },
+        { s:'salma',    t:'يوسف... احكيلي حكاية.' },
+        { s:'narrator', t:'يحكي يوسف حتى تنام، ثم يطفئ الفانوس.' }
+      ],
+      tasks: [
+        { id:'story',  label:'احكِ لسلمى حكاية', prop:'sleepers', x:660, y:470,
+          lines:[
+            { s:'narrator', t:'حكاية عن بيت له نافذة، وشمس تدخل من النافذة.' },
+            { s:'salma',    t:'وبعدين؟' }
+          ],
+          fx:{ salma:+4, morale:+5 } }
+      ],
+      decision: {
+        prompt: 'الليل هادئ. تنام بجانب سلمى، أم تسهر تحرس باب الخيمة؟',
+        options: [
+          { id:'sleep', t:'نم بجانب سلمى.', fx:{ morale:+4, cold:-2 }, flag:'slept_beside',
+            after:[ { s:'narrator', t:'ينام يوسف ويده على كتف سلمى.' } ] },
+          { id:'watch', t:'اسهر واحرس الباب.', fx:{ morale:-2, salma:+2 }, flag:'kept_watch',
+            after:[ { s:'narrator', t:'يجلس يوسف عند الباب ويعدّ قطرات المطر حتى يفقد العدد.' } ] }
+        ]
+      },
+      close: [
+        { s:'narrator', t:'وميض أبيض. ثم لا شيء.' },
+        { s:'narrator', t:'كل الصوت يُكتم، ويبقى صفير واحد في الأذن.' },
+        { s:'salma',    t:'يوسف... أنا خايفة.' },
+        { s:'yusuf',    t:'أنا معك. ما تخافي.' }
+      ],
+      nightFx: { food:-6, cold:-8, salma:-5, morale:-8 }
+    },
+
+    /* ------------------------------ اليوم ٦ ------------------------------ */
+    {
+      n: 6, title: 'الخيمة تنهار', when: 'الفجر',
+      open: [
+        { s:'narrator', t:'في الصباح، مكان خيمة أبو سعيد فارغ. لا شيء سوى كوبه الأزرق على الأرض.' },
+        { s:'narrator', t:'عاصفة قوية تمزّق ما تبقى من خيمة يوسف.' },
+        { s:'grandma',  t:'يا ابني، البيت الأول كان أحسن...' },
+        { s:'yusuf',    t:'رح نرجع يا تيتا. رح نرجع.' }
+      ],
+      tasks: [
+        { id:'cup',    label:'التقط كوب أبو سعيد', prop:'cup', x:1200, y:700,
+          lines:[
+            { s:'narrator', t:'كوب معدني أزرق، بارد. يوسف يمسحه بكمّه ويضعه في جيبه.' }
+          ],
+          fx:{ morale:-3 }, album:'abu_saeed_cup' },
+        { id:'pack',   label:'اجمع الأغراض في عربة صغيرة', prop:'cart', x:520, y:600,
+          lines:[
+            { s:'narrator', t:'الشنطة، البطانيتان، الفانوس، والقدر. العربة أثقل من يوسف.' }
+          ],
+          fx:{ cold:-3 } },
+        { id:'walk',   label:'امشِ في الطين وابحث عن مكان', prop:'trench', x:900, y:860,
+          lines:[
+            { s:'narrator', t:'العجلات تغرق كل عشر خطوات، ويوسف يسحبها بكل جسمه.' }
+          ],
+          fx:{ cold:-6, food:-3 } }
+      ],
+      decision: {
+        prompt: 'مكان قريب ومنخفض، أو مكان بعيد ومرتفع.',
+        options: [
+          { id:'near', t:'قريب ومنخفض: أسرع، لكن الماء سيصل.', fx:{ cold:-8, salma:-2 }, flag:'camp_low',
+            after:[ { s:'narrator', t:'ينصبون الخيمة قبل الغروب، والأرض تحتهم رطبة.' } ] },
+          { id:'far',  t:'بعيد ومرتفع: تعب أكثر لسلمى.', fx:{ cold:+6, salma:-6 }, flag:'camp_high',
+            after:[ { s:'narrator', t:'يصلون بعد المغرب، وساقا سلمى لا تحملانها.' } ] }
+        ]
+      },
+      close: [
+        { s:'narrator', t:'يمرّون بجانب أنقاض بيتهم القديم. يتوقف يوسف لحظة صمت، ثم يكمل المشي.' }
+      ],
+      nightFx: { food:-7, cold:-9, salma:-5, morale:-4 }
+    },
+
+    /* ------------------------------ اليوم ٧ ------------------------------ */
+    {
+      n: 7, title: 'خيمة المدرسة', when: 'الصبح',
+      open: [
+        { s:'narrator', t:'خيمة صغيرة، وأطفال جالسون على الأرض، والمعلمة هدى تكتب على لوح.' },
+        { s:'huda',     t:'من يحب أن يقرأ؟' }
+      ],
+      tasks: [
+        { id:'pen',    label:'جدِ قلمًا وورقة', prop:'meds', x:340, y:560,
+          lines:[
+            { s:'narrator', t:'قلم بلا غطاء، وورقة مطوية أربع مرات.' }
+          ],
+          fx:{ morale:+4 } },
+        { id:'sit',    label:'اجلس بين الأطفال', prop:'queue', x:820, y:620,
+          lines:[
+            { s:'huda',  t:'يوسف، شو بدك تصير لما تكبر؟' },
+            { s:'yusuf', t:'بدي أبني بيوت... ما يدخلها المطر.' }
+          ],
+          fx:{ morale:+6, salma:+2 } }
+      ],
+      decision: {
+        prompt: 'الدرس ما زال في أوله. الليل يحتاج حطباً.',
+        options: [
+          { id:'stay', t:'ابقَ للدرس.', fx:{ morale:+8, cold:-5 }, flag:'stayed_lesson',
+            after:[ { s:'narrator', t:'يرسم يوسف بيتاً بنافذة وشمس، ويكتب تحته: «بيتنا».' } ] },
+          { id:'go',   t:'اخرج لجمع الحطب قبل الليل.', fx:{ cold:+7, morale:-4 }, flag:'left_for_wood',
+            after:[ { s:'narrator', t:'يمشي يوسف واللوح يبقى، والورقة تبقى على الأرض.' } ] }
+        ]
+      },
+      close: [
+        { s:'narrator', t:'يضع يوسف الورقة في جيب الشنطة، مع القلم.' }
+      ],
+      nightFx: { food:-6, cold:-7, salma:-4, morale:-3 }
+    },
+
+    /* ------------------------------ اليوم ٨ ------------------------------ */
+    {
+      n: 8, title: 'طابور الماء', when: 'النهار',
+      open: [
+        { s:'narrator', t:'نفدت مياه الشرب.' },
+        { s:'ahmed',    t:'يوسف! يلا معي عالنقطة. أنا بعرف طريق أقرب.' },
+        { s:'yusuf',    t:'يلا.' }
+      ],
+      tasks: [
+        { id:'walk',  label:'امشِ إلى نقطة المياه', prop:'trench', x:1120, y:880,
+          lines:[ { s:'narrator', t:'ألف خطوة. أحمد يحمل دلوه الأصفر ويغنّي.' } ],
+          fx:{ cold:-4, food:-3 } },
+        { id:'fill',  label:'املأ الدلو دون أن ينسكب', prop:'jar', x:300, y:640,
+          lines:[
+            { s:'ahmed', t:'ساعدني أرفعه ونتقاسمه.' },
+            { s:'yusuf', t:'اتفقنا.' }
+          ],
+          fx:{ food:+6, salma:+3 } }
+      ],
+      decision: {
+        prompt: 'دلوك نصفه. جارة مسنّة واقفة بلا دلو.',
+        options: [
+          { id:'give', t:'أعطها نصف ما معك.', fx:{ food:-8, morale:+9 }, flag:'gave_water',
+            after:[ { s:'narrator', t:'تأخذ الجارة الدلو بيدين مرتجفتين وتدعو له بصوت خافت.' } ] },
+          { id:'keep', t:'احتفظ به لعيلتك.', fx:{ food:+5, morale:-6 }, flag:'kept_water',
+            after:[ { s:'narrator', t:'يوسف يمرّ من جانبها بسرعة، ولا ينظر.' } ] }
+        ]
+      },
+      close: [
+        { s:'narrator', t:'يذهب أحمد ليملأ دلوه من نقطة أبعد، ولا يعود.' },
+        { s:'narrator', t:'يجد يوسف الدلو الأصفر وحده على الطريق. يقف طويلاً، ثم يحمله ويرجع.' }
+      ],
+      nightFx: { food:-7, cold:-8, salma:-5, morale:-9 }
+    },
+
+    /* ------------------------------ اليوم ٩ ------------------------------ */
+    {
+      n: 9, title: 'أبرد ليلة', when: 'الليل',
+      open: [
+        { s:'narrator', t:'منخفض قارس. الحطب كله مبلول. سلمى ترتجف، والجدة تسعل بشدة.' },
+        { s:'grandma',  t:'يا ابني... لا تحرق شيئاً مهماً.' }
+      ],
+      tasks: [
+        { id:'paper', label:'اجمع أي شيء قابل للإشعال', prop:'wood', x:1000, y:520,
+          lines:[
+            { s:'narrator', t:'ورق، كرتون مبلول، قطعة قماش. النار تكاد لا تمسك.' }
+          ],
+          fx:{ cold:+4 } },
+        { id:'shield', label:'احمِ النار الصغيرة من الريح', prop:'rope', x:470, y:660,
+          lines:[
+            { s:'narrator', t:'يجلس يوسف بجسمه بين الريح والنار، ويبقى هكذا حتى يتصلّب ظهره.' }
+          ],
+          fx:{ cold:+8, morale:+2 } }
+      ],
+      decision: {
+        prompt: 'لم يبقَ إلا دفترك وشنطة أبيك. تحرق الدفتر لتدفئ سلمى؟',
+        options: [
+          { id:'burn', t:'احرق الدفتر.', fx:{ cold:+12, morale:-10 }, flag:'burned_notebook',
+            after:[
+              { s:'narrator', t:'يقلّب يوسف صفحاته ببطء، ويقرأ أول سطر كتبه، ثم يضعه في النار.' },
+              { s:'narrator', t:'سلمى تنام دافئة. عيناه تدمعان من الدخان، كما يقول لنفسه.' }
+            ] },
+          { id:'keep', t:'احتفظ بالدفتر وابحث عن شيء آخر.', fx:{ cold:-8, salma:-6 }, flag:'kept_notebook',
+            after:[ { s:'narrator', t:'لا يجد شيئاً. يبقى الدفتر في يده، ويبقى البرد في الغرفة.' } ] }
+        ]
+      },
+      close: [
+        { s:'narrator', t:'في الفجر، يحاول يوسف إيقاظ الجدة فلا تستجيب.' },
+        { s:'narrator', t:'كل الصوت يُكتم. يبقى صمت ومطر خفيف جداً.' }
+      ],
+      nightFx: { food:-8, cold:-10, salma:-8, morale:-14 }
+    },
+
+    /* ------------------------------ اليوم ١٠ ----------------------------- */
+    {
+      n: 10, title: 'الفجر', when: 'الفجر',
+      open: [
+        { s:'narrator', t:'دفن الجدة مع الجيران. كفن بسيط، وحفرة في طين.' },
+        { s:'neighbor', t:'الله يرحمها يا ابني. أنت رجّال البيت الآن.' },
+        { s:'salma',    t:'يوسف... وين تيتا؟' }
+      ],
+      tasks: [
+        { id:'help',  label:'ساعد الجيران', prop:'cart', x:700, y:820,
+          lines:[ { s:'narrator', t:'يوسف يرفع طرف الكفن مع رجلين لا يعرفهما، ولا يتكلم.' } ],
+          fx:{ morale:+5 } },
+        { id:'back',  label:'ارجع إلى الخيمة مع سلمى', prop:'sleepers', x:640, y:470,
+          lines:[ { s:'narrator', t:'تمسك سلمى يده طول الطريق، ولا تسأل مرة ثانية.' } ],
+          fx:{ salma:+4, morale:+2 } }
+      ],
+      decision: {
+        prompt: 'الشمس تطلع لأول مرة منذ أيام. أين تجلس؟',
+        options: [
+          { id:'draw', t:'اجلس أمام الخيمة وارسم بيتاً بنافذة.', fx:{ morale:+6 }, flag:'drew_house',
+            after:[ { s:'yusuf', t:'رح نبني بيتنا يا سلمى.' } ] },
+          { id:'sit',  t:'اجلس صامتاً وانظر إلى المخيم.', fx:{ morale:-2 }, flag:'sat_silent',
+            after:[ { s:'narrator', t:'يجلس يوسف طويلاً. سلمى تضع رأسها على كتفه.' } ] }
+        ]
+      },
+      close: [
+        { s:'narrator', t:'ترتفع الكاميرا ببطء فوق مخيم كامل من الخيام المتعبة.' }
+      ],
+      nightFx: { food:-2, cold:-2, salma:-2, morale:0 }
+    }
+  ]
+};
+/* =====================================================================
+   ٤) المشهد — الخيمة، الأرض، المطر، الفانوس، الكاميرا
+   ---------------------------------------------------------------------
+   عالم بإحداثيات ثابتة (WORLD) وكاميرا تتبعه. كل الرسم بالكود، بلا صور.
+   ===================================================================== */
+
+var WORLD = { w: 1500, h: 1000 };
+
+/* شدة المطر لكل يوم — تُستخدم للمطر والجزيئات فقط */
+var WEATHER = { 1:0.95, 2:0.60, 3:0.50, 4:0.45, 5:0.32, 6:0.85, 7:0.50, 8:0.55, 9:0.80, 10:0.22 };
+
+/* ميل المنظور: الشخص كلما نزل في الشاشة كبر */
+function depthScale(y){ return 0.62 + (y / WORLD.h) * 0.55; }
+
+var Scene = (function(){
+
+  var cv, ctx, W = 0, H = 0, dpr = 1;
+  var VH = 660;                       /* ارتفاع العرض المنطقي (أقرب للشخصيات) */
+  var cam = { x: 0, y: 0, tx: 0, ty: 0, shake: 0 };
+  var zoom = 1, VW = 780;
+  var rain = [];
+
+  /* ---------------- التهيئة ---------------- */
+  function init(canvas){
+    cv = canvas; ctx = cv.getContext('2d');
+    resize();
+    buildRain(260);
+  }
+
+  function resize(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = cv.clientWidth || window.innerWidth;
+    H = cv.clientHeight || window.innerHeight;
+    cv.width  = Math.floor(W * dpr);
+    cv.height = Math.floor(H * dpr);
+    zoom = H / VH;                    /* نملأ الارتفاع دائماً */
+    VW = W / zoom;
+  }
+
+  function viewport(){ return { w: VW, h: VH, zoom: zoom }; }
+
+  /* ---------------- المطر ---------------- */
+  function buildRain(n){
+    rain = [];
+    for(var i=0;i<n;i++) rain.push(newDrop(true));
+  }
+  function newDrop(anywhere){
+    return {
+      x: Math.random()*W,
+      y: anywhere ? Math.random()*H : -20 - Math.random()*120,
+      len: 8 + Math.random()*22,
+      sp: 520 + Math.random()*760,
+      w: 0.6 + Math.random()*0.9,
+      a: 0.10 + Math.random()*0.35
+    };
+  }
+
+  /* ---------------- الكاميرا ---------------- */
+  function follow(px, py, dt, snap){
+    cam.tx = px - VW/2;
+    cam.ty = py - VH*0.82;
+    cam.tx = Math.max(0, Math.min(WORLD.w - VW, cam.tx));
+    cam.ty = Math.max(0, Math.min(WORLD.h - VH, cam.ty));
+    if(VW > WORLD.w) cam.tx = (WORLD.w - VW)/2;
+    if(VH > WORLD.h) cam.ty = (WORLD.h - VH)/2;
+    if(snap){ cam.x = cam.tx; cam.y = cam.ty; return; }
+    var k = 1 - Math.pow(0.001, dt);
+    cam.x += (cam.tx - cam.x) * k;
+    cam.y += (cam.ty - cam.y) * k;
+  }
+
+  function shake(amount){ cam.shake = Math.max(cam.shake, amount); }
+
+  /* ---------------- الأرض والماء ---------------- */
+  function drawSky(g){
+    var grd = g.createLinearGradient(0, cam.y, 0, cam.y + WORLD.h*0.55);
+    grd.addColorStop(0, '#0a1420');
+    grd.addColorStop(0.45, '#152231');
+    grd.addColorStop(1, '#1d2c3b');
+    g.fillStyle = grd;
+    g.fillRect(cam.x, cam.y, VW, WORLD.h*0.55);
+  }
+
+  /* خيام المخيم البعيدة */
+  function drawHorizon(g, t){
+    g.save();
+    for(var i=0;i<9;i++){
+      var bx = 40 + i*172 + Math.sin(i*2.3)*30;
+      var by = 330 + Math.sin(i*1.7)*16;
+      var bw = 120 + (i%3)*30, bh = 70 + (i%4)*16;
+      g.fillStyle = 'rgba(12,18,25,'+(0.55+ (i%3)*0.08)+')';
+      g.beginPath();
+      g.moveTo(bx, by);
+      g.lineTo(bx + bw*0.5, by - bh);
+      g.lineTo(bx + bw, by);
+      g.closePath(); g.fill();
+      if(i%2===0){
+        g.fillStyle = 'rgba(244,192,122,'+(0.05 + 0.03*Math.sin(t*1.3 + i))+')';
+        g.beginPath();
+        g.moveTo(bx + bw*0.44, by);
+        g.lineTo(bx + bw*0.5, by - bh*0.62);
+        g.lineTo(bx + bw*0.58, by);
+        g.closePath(); g.fill();
+      }
+    }
+    g.restore();
+  }
+
+  function drawGround(g, t){
+    var grd = g.createLinearGradient(0, 330, 0, WORLD.h);
+    grd.addColorStop(0, '#222b31');
+    grd.addColorStop(0.35, '#2a343a');
+    grd.addColorStop(1, '#1b2228');
+    g.fillStyle = grd;
+    g.fillRect(cam.x, 330, VW, WORLD.h - 330);
+
+    g.fillStyle = 'rgba(40,50,56,.5)';
+    g.fillRect(cam.x, 328, VW, 6);
+
+    var puddles = [
+      { x:760, y:900, rx:190, ry:44 },
+      { x:330, y:720, rx:120, ry:30 },
+      { x:1180, y:800, rx:150, ry:36 },
+      { x:980, y:640, rx:90,  ry:22 },
+      { x:560, y:560, rx:110, ry:26 }
+    ];
+    for(var i=0;i<puddles.length;i++){
+      var p = puddles[i];
+      g.save();
+      g.translate(p.x, p.y);
+      var wg = g.createRadialGradient(0,0,2,0,0,p.rx);
+      wg.addColorStop(0, 'rgba(46,72,88,.55)');
+      wg.addColorStop(0.7,'rgba(30,50,62,.42)');
+      wg.addColorStop(1, 'rgba(20,30,38,0)');
+      g.fillStyle = wg;
+      g.beginPath(); g.ellipse(0,0,p.rx,p.ry,0,0,6.2832); g.fill();
+
+      var rg = g.createLinearGradient(0,-p.ry*0.6,0,p.ry*0.9);
+      rg.addColorStop(0,'rgba(226,178,116,.11)');
+      rg.addColorStop(1,'rgba(226,178,116,0)');
+      g.fillStyle = rg;
+      g.beginPath(); g.ellipse(0,0,p.rx*0.30,p.ry*0.62,0,0,6.2832); g.fill();
+
+      for(var k=0;k<3;k++){
+        var ph = (t*0.55 + k*0.37 + i*0.21) % 1;
+        g.strokeStyle = 'rgba(150,190,210,'+(0.16*(1-ph))+')';
+        g.lineWidth = 1;
+        g.beginPath(); g.ellipse(0,0, p.rx*0.15 + ph*p.rx*0.7, p.ry*0.12 + ph*p.ry*0.6, 0,0,6.2832); g.stroke();
+      }
+      g.restore();
+    }
+
+    g.fillStyle = 'rgba(255,255,255,.025)';
+    for(var j=0;j<26;j++){
+      var sx = (j*167)%WORLD.w, sy = 380 + ((j*233)%600);
+      g.beginPath(); g.ellipse(sx, sy, 10+(j%5)*4, 3+(j%3)*2, 0,0,6.2832); g.fill();
+    }
+  }
+
+  /* ---------------- الخيمة ---------------- */
+  var TENT = { cx:720, base:668, ridgeY:392, halfW:330, openL:596, openR:844 };
+
+  function drawTentBack(g, t){
+    var T = TENT;
+    g.save();
+    g.fillStyle = 'rgba(0,0,0,.35)';
+    g.beginPath(); g.ellipse(T.cx, T.base+16, T.halfW*0.95, 34, 0,0,6.2832); g.fill();
+
+    g.fillStyle = '#101720';
+    g.beginPath();
+    g.moveTo(T.cx - T.halfW, T.base);
+    g.lineTo(T.cx - 190, T.ridgeY);
+    g.lineTo(T.cx + 190, T.ridgeY);
+    g.lineTo(T.cx + T.halfW, T.base);
+    g.closePath(); g.fill();
+
+    var ig = g.createRadialGradient(T.cx - 74, T.base-176, 8, T.cx - 74, T.base-176, 210);
+    ig.addColorStop(0,'rgba(248,198,130,.15)');
+    ig.addColorStop(0.45,'rgba(240,180,110,.045)');
+    ig.addColorStop(1,'rgba(248,198,130,0)');
+    g.fillStyle = ig;
+    g.beginPath();
+    g.moveTo(T.cx - T.halfW, T.base);
+    g.lineTo(T.cx - 190, T.ridgeY);
+    g.lineTo(T.cx + 190, T.ridgeY);
+    g.lineTo(T.cx + T.halfW, T.base);
+    g.closePath(); g.fill();
+
+    g.fillStyle = 'rgba(38,45,52,.55)';
+    g.beginPath();
+    g.moveTo(T.cx - 250, T.base - 4);
+    g.lineTo(T.cx - 150, T.base - 150);
+    g.lineTo(T.cx + 150, T.base - 150);
+    g.lineTo(T.cx + 250, T.base - 4);
+    g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(120,130,140,.10)'; g.lineWidth = 1.4;
+    for(var s2=1;s2<=3;s2++){
+      var yy = T.base - 150*s2/3;
+      g.beginPath();
+      g.moveTo(T.cx - 150 - 100*(s2/3), yy);
+      g.lineTo(T.cx + 150 + 100*(s2/3), yy);
+      g.stroke();
+    }
+    g.fillStyle = 'rgba(26,32,38,.95)';
+    g.beginPath(); g.ellipse(T.cx, T.base-10, 258, 30, 0,0,6.2832); g.fill();
+    g.restore();
+  }
+
+  function drawTentFront(g, t){
+    var T = TENT;
+    g.save();
+    var flaps = [
+      { x0:T.cx - T.halfW, y0:T.base, x1:T.cx - 190, y1:T.ridgeY, x2:T.openL, y2:T.base },
+      { x0:T.openR, y0:T.base, x1:T.cx + 190, y1:T.ridgeY, x2:T.cx + T.halfW, y2:T.base }
+    ];
+    for(var i=0;i<flaps.length;i++){
+      var f = flaps[i];
+      var fg = g.createLinearGradient(0, T.ridgeY, 0, T.base);
+      fg.addColorStop(0, 'rgba(88,97,108,.97)');
+      fg.addColorStop(0.5,'rgba(68,76,85,.98)');
+      fg.addColorStop(1, 'rgba(50,56,64,.99)');
+      g.fillStyle = fg;
+      g.beginPath(); g.moveTo(f.x0,f.y0); g.lineTo(f.x1,f.y1); g.lineTo(f.x2,f.y2); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(120,128,138,.18)'; g.lineWidth = 1.2;
+      for(var k=1;k<=4;k++){
+        var tt = k/5;
+        g.beginPath();
+        g.moveTo(f.x1 + (f.x0-f.x1)*tt, f.y1 + (f.y0-f.y1)*tt);
+        g.lineTo(f.x1 + (f.x2-f.x1)*tt, f.y1 + (f.y2-f.y1)*tt);
+        g.stroke();
+      }
+      g.strokeStyle = 'rgba(20,24,28,.7)'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(f.x0,f.y0); g.lineTo(f.x2,f.y2); g.stroke();
+    }
+
+    g.strokeStyle = 'rgba(120,130,142,.55)'; g.lineWidth = 5; g.lineCap='round';
+    g.beginPath(); g.moveTo(T.openL, T.base); g.lineTo(T.cx - 160, T.ridgeY+10); g.stroke();
+    g.beginPath(); g.moveTo(T.openR, T.base); g.lineTo(T.cx + 160, T.ridgeY+10); g.stroke();
+
+    g.strokeStyle = '#3b352d'; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(T.cx, T.ridgeY-6); g.lineTo(T.cx, T.base-30); g.stroke();
+    g.strokeStyle = 'rgba(106,97,85,.75)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(T.cx - T.halfW, T.base); g.lineTo(T.cx - T.halfW - 70, T.base+34); g.stroke();
+    g.beginPath(); g.moveTo(T.cx + T.halfW, T.base); g.lineTo(T.cx + T.halfW + 70, T.base+34); g.stroke();
+    g.beginPath(); g.moveTo(T.cx - 190, T.ridgeY); g.lineTo(T.cx - 268, T.base+18); g.stroke();
+    g.beginPath(); g.moveTo(T.cx + 190, T.ridgeY); g.lineTo(T.cx + 268, T.base+18); g.stroke();
+
+    g.strokeStyle = 'rgba(160,170,182,.45)'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(T.cx-190, T.ridgeY); g.lineTo(T.cx+190, T.ridgeY); g.stroke();
+    g.restore();
+  }
+
+  /* ---------------- الفانوس وضوؤه ---------------- */
+  function drawLanternLight(g, t){
+    var lx = TENT.cx - 74, ly = TENT.base - 176;
+    var flick = 0.82 + Math.sin(t*7.3)*0.07 + Math.sin(t*19.1)*0.04;
+    var g1 = g.createRadialGradient(lx, ly, 6, lx, ly, 330);
+    g1.addColorStop(0, 'rgba(248,200,134,'+(0.44*flick)+')');
+    g1.addColorStop(0.35,'rgba(230,164,88,'+(0.19*flick)+')');
+    g1.addColorStop(1, 'rgba(230,164,88,0)');
+    g.fillStyle = g1;
+    g.beginPath(); g.arc(lx, ly, 330, 0, 6.2832); g.fill();
+    drawLantern(g, lx, ly, 1.0, t);
+    return { x: lx, y: ly };
+  }
+
+  /* ---------------- الأغراض ---------------- */
+  function drawProp(g, kind, x, y, t, done){
+    var s = depthScale(y);
+    g.save(); g.translate(x, y);
+    g.fillStyle='rgba(0,0,0,.3)';
+    g.beginPath(); g.ellipse(0,0,18*s,5*s,0,0,6.2832); g.fill();
+
+    if(kind==='jar')      drawWaterJar(g, 0, 0, s*0.95, 0.35);
+    else if(kind==='wood'){ g.translate(0,-4*s); drawWood(g,0,0,s*0.95); }
+    else if(kind==='meds'){ g.translate(0,-6*s); drawMeds(g,0,0,s*1.1); }
+    else if(kind==='rope'){
+      g.strokeStyle='#4a4239'; g.lineWidth=4*s;
+      g.beginPath(); g.moveTo(-2*s,-70*s); g.lineTo(2*s,0); g.stroke();
+      g.strokeStyle='rgba(120,112,96,.8)'; g.lineWidth=2*s;
+      g.beginPath(); g.moveTo(2*s,-64*s); g.quadraticCurveTo(30*s,-40*s,34*s,-2*s); g.stroke();
+    }
+    else if(kind==='bag'){ g.translate(0,-8*s); drawBag(g,0,0,s*1.0,CHARS.yusuf); }
+    else if(kind==='cup'){ g.translate(0,-2*s); drawCup(g,0,0,s*1.0); }
+    else if(kind==='cart'){
+      g.fillStyle='#4a4034'; g.fillRect(-26*s,-20*s,52*s,14*s);
+      g.fillStyle='#3a3228'; g.fillRect(-26*s,-34*s,52*s,3*s);
+      g.strokeStyle='#5a5040'; g.lineWidth=3*s;
+      g.beginPath(); g.moveTo(-26*s,-20*s); g.lineTo(-38*s,-40*s); g.stroke();
+      g.fillStyle='#23282c';
+      g.beginPath(); g.arc(-16*s,-2*s,8*s,0,6.2832); g.fill();
+      g.beginPath(); g.arc( 16*s,-2*s,8*s,0,6.2832); g.fill();
+    }
+    else if(kind==='trench'){
+      g.fillStyle='rgba(60,90,105,.35)';
+      g.beginPath(); g.ellipse(0,0,46*s,10*s,0,0,6.2832); g.fill();
+      g.strokeStyle='rgba(90,120,135,.5)'; g.lineWidth=1.5*s;
+      g.beginPath(); g.moveTo(-46*s,0); g.lineTo(46*s,0); g.stroke();
+    }
+    else if(kind==='queue'){
+      g.strokeStyle='rgba(244,192,122,.28)'; g.lineWidth=2*s;
+      g.setLineDash([6*s,6*s]);
+      g.beginPath(); g.ellipse(0,0,26*s,9*s,0,0,6.2832); g.stroke();
+      g.setLineDash([]);
+    }
+
+    if(!done){
+      var pulse = 0.5 + 0.5*Math.sin(t*2.4);
+      g.strokeStyle = 'rgba(244,192,122,'+(0.16 + 0.20*pulse)+')';
+      g.lineWidth = 1.6;
+      g.beginPath(); g.ellipse(0,0,20*s + pulse*4, 7*s + pulse*2, 0,0,6.2832); g.stroke();
+    }
+    g.restore();
+  }
+
+  /* ---------------- الناس ---------------- */
+  function drawPeople(g, st, t){
+    var list = [];
+
+    if(st.showFamily){
+      list.push({ y: 486, draw: function(){
+        drawChar(g,'grandma', 700, 486, depthScale(486)*0.98, { t:t, sit:true, dir:-1 });
+      }});
+      list.push({ y: 496, draw: function(){
+        drawChar(g,'salma', 782, 496, depthScale(496)*0.98, { t:t+1.3, sit:true, dir:-1, carry:'doll' });
+      }});
+    }
+
+    list.push({ y: st.player.y, draw: function(){
+      var s = depthScale(st.player.y);
+      drawChar(g,'yusuf', st.player.x, st.player.y, s, {
+        t: t, walk: st.player.moving ? 1 : 0, phase: st.player.phase,
+        dir: st.player.dir, carry: st.player.carry || null
+      });
+    }});
+
+    if(st.showAhmed){
+      list.push({ y: 812, draw: function(){
+        drawChar(g,'ahmed', 1052, 812, depthScale(812), { t:t+0.7, dir:-1, carry:'bucket' });
+      }});
+    }
+
+    list.sort(function(a,b){ return a.y - b.y; });
+    for(var i=0;i<list.length;i++) list[i].draw();
+  }
+
+  /* ---------------- المطر والضباب ---------------- */
+  function drawRain(g, dt, intensity){
+    var wind = 0.22;
+    g.save();
+    g.lineCap = 'round';
+    for(var i=0;i<rain.length;i++){
+      var d = rain[i];
+      if(intensity <= 0.02) continue;
+      d.y += d.sp * dt * (0.6 + intensity*0.8);
+      d.x += d.sp * dt * wind;
+      if(d.y > H + 30 || d.x > W + 60){
+        d.x = Math.random()*W*1.15 - W*0.15;
+        d.y = -30 - Math.random()*160;
+      }
+      g.strokeStyle = 'rgba(174,204,222,'+(d.a*intensity)+')';
+      g.lineWidth = d.w;
+      g.beginPath();
+      g.moveTo(d.x, d.y);
+      g.lineTo(d.x - d.len*wind, d.y + d.len);
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  function drawFog(g, t){
+    g.save();
+    var bands = [
+      { y: 300, h: 120, a: 0.10, sp: 0.012 },
+      { y: 470, h: 150, a: 0.075, sp: -0.008 },
+      { y: 700, h: 200, a: 0.05, sp: 0.006 }
+    ];
+    for(var i=0;i<bands.length;i++){
+      var b = bands[i];
+      var off = (t * b.sp * 300) % 600;
+      var grd = g.createLinearGradient(0, b.y - b.h/2, 0, b.y + b.h/2);
+      grd.addColorStop(0,'rgba(150,175,195,0)');
+      grd.addColorStop(0.5,'rgba(150,175,195,'+b.a+')');
+      grd.addColorStop(1,'rgba(150,175,195,0)');
+      g.fillStyle = grd;
+      g.fillRect(-100 + off, b.y - b.h/2, W + 300, b.h);
+    }
+    g.restore();
+  }
+
+  function drawVignette(g){
+    var grd = g.createRadialGradient(W/2, H*0.45, Math.min(W,H)*0.28, W/2, H*0.45, Math.max(W,H)*0.78);
+    grd.addColorStop(0,'rgba(0,0,0,0)');
+    grd.addColorStop(1,'rgba(0,0,0,.48)');
+    g.fillStyle = grd;
+    g.fillRect(0,0,W,H);
+  }
+
+  /* ---------------- الرسم الكامل ---------------- */
+  function draw(st, dt, t){
+    if(!ctx) return;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle = '#05080c';
+    ctx.fillRect(0,0,W,H);
+
+    var intensity = st.rainIntensity === undefined ? 0.6 : st.rainIntensity;
+
+    var shx = 0, shy = 0;
+    if(cam.shake > 0.01){
+      shx = (Math.random()-0.5) * cam.shake;
+      shy = (Math.random()-0.5) * cam.shake;
+      cam.shake *= Math.pow(0.02, dt);
+    }
+
+    ctx.save();
+    ctx.translate(shx, shy);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-cam.x, -cam.y);
+
+    drawSky(ctx);
+    drawHorizon(ctx, t);
+    drawGround(ctx, t);
+    drawTentBack(ctx, t);
+    drawLanternLight(ctx, t);
+
+    for(var i=0;i<st.props.length;i++){
+      var p = st.props[i];
+      drawProp(ctx, p.kind, p.x, p.y, t, p.done);
+    }
+
+    drawPeople(ctx, st, t);
+    drawTentFront(ctx, t);
+
+    ctx.restore();
+
+    /* ضوء بارد من السماء فوق كل شيء */
+    var moon = ctx.createLinearGradient(0, 0, W*0.6, H);
+    moon.addColorStop(0, 'rgba(140,175,205,.10)');
+    moon.addColorStop(0.5,'rgba(120,155,185,.03)');
+    moon.addColorStop(1, 'rgba(90,120,150,0)');
+    ctx.fillStyle = moon;
+    ctx.fillRect(0,0,W,H);
+
+    drawFog(ctx, t);
+    drawRain(ctx, dt, intensity);
+    drawVignette(ctx);
+
+    if(st.flash > 0){
+      ctx.fillStyle = 'rgba(210,225,240,'+(st.flash*0.5)+')';
+      ctx.fillRect(0,0,W,H);
+    }
+  }
+
+  return {
+    init: init, resize: resize, draw: draw, follow: follow, shake: shake,
+    viewport: viewport, cam: cam,
+    get canvas(){ return cv; }
+  };
+})();
+/* =====================================================================
+   ٥) المحرك — الحالة، الحركة، العصا، الحوار، الأيام، الحفظ
+   ---------------------------------------------------------------------
+   المرحلة ١: كل شيء يعمل من GAME_DATA. لا صوت في هذه النسخة (المرحلة ٢).
+   ===================================================================== */
+
+var App = (function(){
+
+  /* ---------------- مراجع العناصر ---------------- */
+  var el = {};
+  var cv, last = 0, clock = 0;
+
+  /* ---------------- الحالة ---------------- */
+  var S = {
+    running: false,
+    day: 1,
+    phase: 'idle',          /* idle | open | play | event | decision | close | transition | end */
+    ind: { food:100, cold:100, salma:100, morale:100 },
+    player: { x: 760, y: 780, dir: 1, moving: false, phase: 0, carry: null },
+    tasksDone: {},          /* { dayNumber: { taskId: true } } */
+    decisions: {},          /* { dayNumber: optionId } */
+    flags: {},
+    album: [],
+    eventsOrder: [],
+    eventCursor: 0,
+    rainIntensity: 0.6,
+    flash: 0,
+    timeScale: 1,
+    showFamily: true,
+    showAhmed: false,
+    props: [],
+    activeTask: null
+  };
+
+  /* الحوار */
+  var D = { queue: [], line: null, shown: 0, typing: false, onEnd: null, charT: 0 };
+
+  var SPEED = 165;               /* سرعة يوسف في وحدات العالم/ثانية */
+  var WALK_AREA = { x0: 95, x1: 1405, y0: 350, y1: 950 };
+  var INTERACT_R = 86;
+
+  /* ---------------- أدوات ---------------- */
+  function ar(n){                      /* أرقام عربية-هندية */
+    var map = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+    return String(n).split('').map(function(c){ return map[+c] !== undefined ? map[+c] : c; }).join('');
+  }
+  function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+  function dayData(n){ return GAME_DATA.days[n-1]; }
+
+  /* ---------------- الحفظ ---------------- */
+  function save(){
+    try{
+      var data = {
+        v: 1,
+        day: S.day,
+        ind: S.ind,
+        tasksDone: S.tasksDone,
+        decisions: S.decisions,
+        flags: S.flags,
+        album: S.album,
+        eventsOrder: S.eventsOrder,
+        eventCursor: S.eventCursor,
+        player: { x: S.player.x, y: S.player.y },
+        savedAt: Date.now()
+      };
+      localStorage.setItem(GAME_DATA.meta.saveKey, JSON.stringify(data));
+      return true;
+    }catch(e){ return false; }
+  }
+
+  function loadSave(){
+    try{
+      var raw = localStorage.getItem(GAME_DATA.meta.saveKey);
+      if(!raw) return null;
+      var d = JSON.parse(raw);
+      if(!d || !d.day) return null;
+      return d;
+    }catch(e){ return null; }
+  }
+
+  function wipeSave(){
+    try{ localStorage.removeItem(GAME_DATA.meta.saveKey); }catch(e){}
+  }
+
+  function applySave(d){
+    S.day = d.day;
+    S.ind = d.ind || S.ind;
+    S.tasksDone = d.tasksDone || {};
+    S.decisions = d.decisions || {};
+    S.flags = d.flags || {};
+    S.album = d.album || [];
+    S.eventsOrder = d.eventsOrder || [];
+    S.eventCursor = d.eventCursor || 0;
+    if(d.player){ S.player.x = d.player.x; S.player.y = d.player.y; }
+  }
+
+  /* ---------------- المؤشرات ---------------- */
+  function fx(obj){
+    if(!obj) return;
+    for(var k in obj){
+      if(S.ind[k] === undefined) continue;
+      S.ind[k] = clamp(S.ind[k] + obj[k], 0, 100);
+    }
+    paintStats();
+  }
+
+  function decay(dt){
+    /* تناقص بطيء أثناء اللعب — البرد يزيد مع المطر */
+    S.ind.food   = clamp(S.ind.food   - 0.11*dt, 0, 100);
+    S.ind.cold   = clamp(S.ind.cold   - (0.05 + S.rainIntensity*0.10)*dt, 0, 100);
+    S.ind.salma  = clamp(S.ind.salma  - 0.035*dt, 0, 100);
+    S.ind.morale = clamp(S.ind.morale - 0.03*dt, 0, 100);
+  }
+
+  function paintStats(){
+    var keys = ['food','cold','salma','morale'];
+    for(var i=0;i<keys.length;i++){
+      var k = keys[i];
+      var node = document.querySelector('.stat[data-k="'+k+'"]');
+      if(!node) continue;
+      var bar = node.querySelector('.bar i');
+      bar.style.width = Math.round(S.ind[k]) + '%';
+      node.classList.toggle('low', S.ind[k] < 30);
+    }
+    el.daynum.textContent = ar(S.day);
+  }
+
+  /* ---------------- الحوار ---------------- */
+  function say(lines, onEnd){
+    D.queue = (lines || []).slice();
+    D.onEnd = onEnd || null;
+    el.dialogue.classList.remove('hidden');
+    el.choices.classList.add('hidden');
+    nextLine();
+  }
+
+  function nextLine(){
+    if(D.queue.length === 0){
+      endDialogue();
+      return;
+    }
+    var l = D.queue.shift();
+    D.line = l;
+    D.shown = 0;
+    D.typing = true;
+    D.charT = 0;
+    el.spk.textContent = GAME_DATA.speakers[l.s] || '';
+    el.txt.textContent = '';
+    el.next.classList.remove('show');
+  }
+
+  function endDialogue(){
+    D.line = null; D.typing = false;
+    el.dialogue.classList.add('hidden');
+    el.next.classList.remove('show');
+    var cb = D.onEnd; D.onEnd = null;
+    if(cb) cb();
+  }
+
+  /* تقدّم الحوار بالضغط */
+  function advanceDialogue(){
+    if(!D.line) return;
+    if(D.typing){
+      /* أظهر السطر كاملاً */
+      D.shown = D.line.t.length;
+      el.txt.textContent = D.line.t;
+      D.typing = false;
+      el.next.classList.add('show');
+      return;
+    }
+    nextLine();
+  }
+
+  function tickDialogue(dt){
+    if(!D.line || !D.typing) return;
+    D.charT += dt;
+    var perChar = 0.018;
+    while(D.charT >= perChar && D.shown < D.line.t.length){
+      D.charT -= perChar;
+      D.shown++;
+    }
+    el.txt.textContent = D.line.t.slice(0, D.shown);
+    if(D.shown >= D.line.t.length){
+      D.typing = false;
+      el.next.classList.add('show');
+    }
+  }
+
+  /* ---------------- القرارات ---------------- */
+  function askDecision(dec, onDone){
+    el.dialogue.classList.add('hidden');
+    el.choices.innerHTML = '';
+    for(var i=0;i<dec.options.length;i++){
+      (function(opt){
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'choice';
+        b.textContent = opt.t;
+        b.addEventListener('click', function(){
+          el.choices.classList.add('hidden');
+          S.decisions[S.day] = opt.id;
+          if(opt.flag) S.flags[opt.flag] = true;
+          fx(opt.fx);
+          var lines = [{ s:'narrator', t:'— ' + opt.t + ' —' }].concat(opt.after || []);
+          say(lines, onDone);
+        });
+        el.choices.appendChild(b);
+      })(dec.options[i]);
+    }
+    /* السؤال نفسه كسرد فوق الخيارات */
+    el.spk.textContent = '';
+    el.txt.textContent = dec.prompt;
+    el.dialogue.classList.remove('hidden');
+    el.next.classList.remove('show');
+    D.line = null; D.typing = false;
+    el.choices.classList.remove('hidden');
+  }
+
+  /* ---------------- المهام والأغراض ---------------- */
+  function buildProps(){
+    S.props = [];
+    var d = dayData(S.day);
+    if(!d) return;
+    var done = S.tasksDone[S.day] || {};
+    for(var i=0;i<d.tasks.length;i++){
+      var t = d.tasks[i];
+      S.props.push({ kind: t.prop, x: t.x, y: t.y, done: !!done[t.id], task: t });
+    }
+  }
+
+  function nearestTask(){
+    var d = dayData(S.day);
+    if(!d) return null;
+    var done = S.tasksDone[S.day] || {};
+    var best = null, bestD = INTERACT_R;
+    for(var i=0;i<d.tasks.length;i++){
+      var t = d.tasks[i];
+      if(done[t.id]) continue;
+      var dx = t.x - S.player.x, dy = t.y - S.player.y;
+      var dist = Math.sqrt(dx*dx + dy*dy);
+      if(dist < bestD){ bestD = dist; best = t; }
+    }
+    return best;
+  }
+
+  function doInteract(){
+    if(S.phase !== 'play') return;
+    var t = nearestTask();
+    if(!t) return;
+    S.phase = 'busy';
+    el.hint.classList.remove('show');
+    say(t.lines || [], function(){
+      if(!S.tasksDone[S.day]) S.tasksDone[S.day] = {};
+      S.tasksDone[S.day][t.id] = true;
+      fx(t.fx);
+      if(t.album && S.album.indexOf(t.album) === -1) S.album.push(t.album);
+      buildProps();
+      S.phase = 'play';
+      /* هل انتهت مهام اليوم؟ */
+      if(allTasksDone()) afterTasks();
+    });
+  }
+
+  function allTasksDone(){
+    var d = dayData(S.day);
+    if(!d) return true;
+    var done = S.tasksDone[S.day] || {};
+    for(var i=0;i<d.tasks.length;i++) if(!done[d.tasks[i].id]) return false;
+    return true;
+  }
+
+  /* ---------------- تسلسل اليوم ---------------- */
+  function afterTasks(){
+    var d = dayData(S.day);
+    S.phase = 'event';
+    /* حدث عشوائي واحد من الترتيب المخلوط */
+    var ev = null;
+    if(S.eventsOrder.length){
+      ev = GAME_DATA.events[S.eventsOrder[S.eventCursor % S.eventsOrder.length]];
+      S.eventCursor++;
+    }
+    var lines = [];
+    if(ev) lines.push({ s:'narrator', t: ev.text });
+    if(ev && ev.fx) fx(ev.fx);
+    say(lines, function(){
+      S.phase = 'decision';
+      askDecision(d.decision, function(){
+        S.phase = 'close';
+        say(d.close || [], function(){
+          endDay();
+        });
+      });
+    });
+  }
+
+  function endDay(){
+    var d = dayData(S.day);
+    S.phase = 'transition';
+    fx(d.nightFx);
+    save();                                  /* حفظ تلقائي بعد كل يوم */
+    el.fade.classList.add('on');
+    setTimeout(function(){
+      if(S.day >= GAME_DATA.meta.totalDays){ finish(); return; }
+      S.day++;
+      startDay(true);
+    }, 1100);
+  }
+
+  function startDay(resume){
+    var d = dayData(S.day);
+    if(!d){ finish(); return; }
+    S.rainIntensity = WEATHER[S.day] !== undefined ? WEATHER[S.day] : 0.5;
+    S.phase = 'open';
+    S.showFamily = true;
+    S.showAhmed = (S.day === 3 || S.day === 8);
+    S.player.x = 760; S.player.y = 800; S.player.dir = 1;
+    S.player.carry = null;
+    buildProps();
+    paintStats();
+    Scene.follow(S.player.x, S.player.y, 0, true);
+
+    /* بطاقة اليوم */
+    el.dcN.textContent = 'اليوم ' + ar(S.day);
+    el.dcT.textContent = d.title;
+    el.dcD.textContent = d.when || '';
+    el.daycard.classList.add('show');
+    el.fade.classList.remove('on');
+
+    setTimeout(function(){
+      el.daycard.classList.remove('show');
+      say(d.open || [], function(){
+        S.phase = 'play';
+        if(allTasksDone()) afterTasks();
+      });
+    }, 1900);
+  }
+
+  /* ---------------- النهاية (المرحلة ١) ---------------- */
+  function finish(){
+    S.phase = 'end';
+    el.fade.classList.add('on');
+    setTimeout(function(){
+      el.overlayEnd.classList.remove('hidden');
+      el.fade.classList.remove('on');
+    }, 900);
+  }
+
+  /* ---------------- الحركة ---------------- */
+  var input = { x: 0, y: 0, active: false };
+  var keys = {};
+
+  function updatePlayer(dt){
+    var ix = input.x, iy = input.y;
+    /* لوحة المفاتيح للتجربة على الحاسب */
+    if(keys['ArrowLeft'] || keys['a'] || keys['A']) ix -= 1;
+    if(keys['ArrowRight']|| keys['d'] || keys['D']) ix += 1;
+    if(keys['ArrowUp']   || keys['w'] || keys['W']) iy -= 1;
+    if(keys['ArrowDown'] || keys['s'] || keys['S']) iy += 1;
+
+    var mag = Math.sqrt(ix*ix + iy*iy);
+    if(mag > 1){ ix /= mag; iy /= mag; }
+
+    var moving = (Math.abs(ix) > 0.06 || Math.abs(iy) > 0.06);
+    if(S.phase !== 'play') moving = false;
+
+    if(moving){
+      var sp = SPEED * (0.72 + depthScale(S.player.y)*0.35);
+      S.player.x = clamp(S.player.x + ix*sp*dt, WALK_AREA.x0, WALK_AREA.x1);
+      S.player.y = clamp(S.player.y + iy*sp*dt*0.72, WALK_AREA.y0, WALK_AREA.y1);
+      if(Math.abs(ix) > 0.1) S.player.dir = ix > 0 ? 1 : -1;
+      S.player.phase += dt * 9.5;
+    }
+    S.player.moving = moving;
+
+    /* تلميح التفاعل */
+    var t = nearestTask();
+    S.activeTask = t;
+    if(t && S.phase === 'play'){
+      el.hint.textContent = 'تفاعل: ' + t.label;
+      el.hint.classList.add('show');
+      el.act.classList.add('armed');
+      el.act.disabled = false;
+    }else{
+      el.hint.classList.remove('show');
+      el.act.classList.remove('armed');
+      el.act.disabled = (S.phase !== 'play');
+    }
+  }
+
+  /* ---------------- الحلقة الرئيسية ---------------- */
+  /* وضع اختباري (?test=1): حلقة بمؤقت بدل requestAnimationFrame
+     حتى تعمل اللقطات الآلية. لا يؤثر على اللعب العادي. */
+  var TEST_MODE = /[?&]test=1/.test(location.search);
+  function loopStart(){
+    if(TEST_MODE){ setInterval(function(){ frame(performance.now()); }, 16); }
+    else { requestAnimationFrame(frame); }
+  }
+
+  function frame(ts){
+    if(!S.running) return;
+    var dt = Math.min((ts - last) / 1000 || 0.016, 0.05);
+    last = ts;
+    clock += dt;
+
+    var dts = dt * S.timeScale;
+
+    if(S.phase === 'play') decay(dts);
+    updatePlayer(dt);
+    tickDialogue(dt);
+    Scene.follow(S.player.x, S.player.y, dt, false);
+
+    if(S.flash > 0) S.flash = Math.max(0, S.flash - dt*2.2);
+
+    Scene.draw({
+      player: S.player,
+      props: S.props,
+      rainIntensity: S.rainIntensity,
+      showFamily: S.showFamily,
+      showAhmed: S.showAhmed,
+      flash: S.flash
+    }, dt, clock);
+
+    if(!TEST_MODE) requestAnimationFrame(frame);
+  }
+
+  /* ---------------- الإدخال: العصا ---------------- */
+  function setupInput(){
+    var stick = el.stick, knob = el.knob;
+    var stickId = null, cx = 0, cy = 0, R = 42;
+
+    function startStick(e){
+      var r = stick.getBoundingClientRect();
+      cx = r.left + r.width/2; cy = r.top + r.height/2;
+      R = r.width * 0.36;
+      stickId = e.pointerId;
+      stick.setPointerCapture(e.pointerId);
+      moveStick(e);
+    }
+    function moveStick(e){
+      if(stickId !== e.pointerId) return;
+      var dx = e.clientX - cx, dy = e.clientY - cy;
+      var mag = Math.sqrt(dx*dx + dy*dy);
+      if(mag > R){ dx = dx/mag*R; dy = dy/mag*R; }
+      knob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      input.x = dx / R; input.y = dy / R;
+      input.active = true;
+    }
+    function endStick(e){
+      if(stickId !== e.pointerId) return;
+      stickId = null;
+      knob.style.transform = 'translate(0,0)';
+      input.x = 0; input.y = 0; input.active = false;
+    }
+    stick.addEventListener('pointerdown', startStick);
+    stick.addEventListener('pointermove', moveStick);
+    stick.addEventListener('pointerup', endStick);
+    stick.addEventListener('pointercancel', endStick);
+
+    /* زر التفاعل */
+    el.act.addEventListener('pointerdown', function(e){ e.preventDefault(); doInteract(); });
+
+    /* الضغط على الحوار يقدّمه */
+    el.dialogue.addEventListener('pointerdown', function(e){ e.preventDefault(); advanceDialogue(); });
+    document.addEventListener('pointerdown', function(e){
+      /* أي ضغطة على الشاشة أثناء الحوار تقدّمه (ما عدا الأزرار) */
+      if(D.line && !e.target.closest('#controls') && !e.target.closest('.choice') && !e.target.closest('.overlay')){
+        advanceDialogue();
+      }
+    });
+
+    /* لوحة المفاتيح */
+    window.addEventListener('keydown', function(e){
+      keys[e.key] = true;
+      if(e.key === ' ' || e.key === 'e' || e.key === 'E'){
+        if(D.line) advanceDialogue();
+        else if(S.phase === 'play') doInteract();
+      }
+    });
+    window.addEventListener('keyup', function(e){ keys[e.key] = false; });
+
+    window.addEventListener('resize', function(){
+      Scene.resize();
+    });
+
+    /* حفظ احتياطي عند مغادرة الصفحة */
+    document.addEventListener('visibilitychange', function(){
+      if(document.hidden && S.running) save();
+    });
+  }
+
+  /* ---------------- التشغيل ---------------- */
+  function shuffleEvents(){
+    var ids = [];
+    for(var i=0;i<GAME_DATA.events.length;i++) ids.push(i);
+    for(var j=ids.length-1;j>0;j--){
+      var k = Math.floor(Math.random()*(j+1));
+      var tmp = ids[j]; ids[j] = ids[k]; ids[k] = tmp;
+    }
+    S.eventsOrder = ids;
+    S.eventCursor = 0;
+  }
+
+  function newGame(){
+    S.day = 1;
+    S.ind = { food:GAME_DATA.startIndicators.food, cold:GAME_DATA.startIndicators.cold,
+              salma:GAME_DATA.startIndicators.salma, morale:GAME_DATA.startIndicators.morale };
+    S.tasksDone = {}; S.decisions = {}; S.flags = {}; S.album = [];
+    shuffleEvents();
+    wipeSave();
+    el.overlayTitle.classList.add('hidden');
+    S.running = true;
+    last = performance.now();
+    loopStart();
+    startDay(false);
+  }
+
+  function continueGame(){
+    var d = loadSave();
+    if(!d){ newGame(); return; }
+    applySave(d);
+    if(!S.eventsOrder.length) shuffleEvents();
+    el.overlayTitle.classList.add('hidden');
+    S.running = true;
+    last = performance.now();
+    loopStart();
+    startDay(true);
+  }
+
+  function boot(){
+    cv = document.getElementById('scene');
+    el = {
+      daynum: document.getElementById('daynum'),
+      dialogue: document.getElementById('dialogue'),
+      spk: document.getElementById('spk'),
+      txt: document.getElementById('txt'),
+      next: document.getElementById('next'),
+      choices: document.getElementById('choices'),
+      hint: document.getElementById('hint'),
+      stick: document.getElementById('stick'),
+      knob: document.getElementById('knob'),
+      act: document.getElementById('act'),
+      fade: document.getElementById('fade'),
+      daycard: document.getElementById('daycard'),
+      dcN: document.getElementById('dc-n'),
+      dcT: document.getElementById('dc-t'),
+      dcD: document.getElementById('dc-d'),
+      overlayTitle: document.getElementById('title'),
+      overlayEnd: document.getElementById('end'),
+      btnStart: document.getElementById('btn-start'),
+      btnResume: document.getElementById('btn-resume'),
+      btnWipe: document.getElementById('btn-wipe'),
+      resumeDay: document.getElementById('resume-day')
+    };
+
+    Scene.init(cv);
+    setupInput();
+    paintStats();
+
+    /* شاشة البداية: هل يوجد حفظ؟ */
+    var sv = loadSave();
+    if(sv){
+      el.btnResume.style.display = 'block';
+      el.resumeDay.textContent = ar(sv.day);
+      el.btnWipe.style.display = 'block';
+    }
+
+    el.btnStart.addEventListener('click', function(){ newGame(); });
+    el.btnResume.addEventListener('click', function(){ continueGame(); });
+    el.btnWipe.addEventListener('click', function(){
+      wipeSave();
+      el.btnResume.style.display = 'none';
+      el.btnWipe.style.display = 'none';
+    });
+
+    /* شاشة النهاية */
+    document.getElementById('btn-end-restart').addEventListener('click', function(){
+      el.overlayEnd.classList.add('hidden');
+      newGame();
+    });
+
+    /* رسم خلفية حيّة خلف شاشة البداية */
+    last = performance.now();
+    (function idle(ts){
+      var dt = Math.min((ts-last)/1000 || 0.016, 0.05);
+      last = ts; clock += dt;
+      Scene.draw({
+        player:{ x:760, y:800, dir:1, moving:false, phase:0 },
+        props: [], rainIntensity: 0.55, showFamily:true, showAhmed:false, flash:0
+      }, dt, clock);
+      if(!TEST_MODE) requestAnimationFrame(idle);
+    })(last);
+  }
+
+  /* خطاف اختباري: يوقف الحلقة (يُستخدم للقطات الثابتة فقط) */
+  function freeze(){ S.running = false; }
+
+  return { boot: boot, save: save, state: S, freeze: freeze };
+})();
+
+window.addEventListener('DOMContentLoaded', function(){ App.boot(); });
+</script>
+</body>
+</html>
