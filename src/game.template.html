@@ -38,6 +38,7 @@
 const BOOK = __DIALOGUES__;
 
 /* ---------- 1. config: landscape, one block ---------- */
+const BUILD_VERSION = '1.0.1 (2)';
 const CFG = {
   W: 1280, H: 720, maxDPR: 2,
   font: '"Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif',
@@ -907,6 +908,8 @@ function drawTitle() {
   ctx.fillText('ليلة المطر', CFG.W / 2, 168);
   ctx.fillStyle = 'rgba(240,230,210,0.62)'; ctx.font = '24px ' + CFG.font;
   ctx.fillText('عشرة أيام في خيمة', CFG.W / 2, 224);
+  ctx.fillStyle = 'rgba(240,230,210,0.42)'; ctx.font = '20px ' + CFG.font;
+  ctx.fillText('إصدار ' + BUILD_VERSION, CFG.W / 2, 258);
   const x = CFG.W / 2 - 190;
   if (hasSave()) button('continue', x, 292, 380, 82, 'متابعة', 'من آخر يوم محفوظ');
   button('new', x, 392, 380, 82, 'لعبة جديدة');
