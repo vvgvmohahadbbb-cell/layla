@@ -3,620 +3,2229 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0b0f14">
+<meta name="theme-color" content="#07090c">
 <title>ليلة المطر</title>
 <style>
-  /* The page is only a frame: everything the player sees is drawn on the canvas. */
-  html,body{margin:0;padding:0;height:100%;background:#07090c;overflow:hidden;
+  html,body{margin:0;padding:0;height:100%;background:#05070a;overflow:hidden;
             -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
             touch-action:none;overscroll-behavior:none}
   #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
-  canvas{display:block;background:#0b0f14;box-shadow:0 0 40px rgba(0,0,0,.8)}
+  canvas{display:block;background:#0b0f14}
 </style>
 </head>
 <body>
-<div id="wrap"><canvas id="game" width="720" height="1280"></canvas></div>
+<div id="wrap"><canvas id="game" width="1280" height="720"></canvas></div>
 <script>
 "use strict";
-/* =============================================================================
-   ليلة المطر — المرحلة ١: المحرك الأساسي
-   -----------------------------------------------------------------------------
-   Stage 1 is the engine only: canvas, Yousef walking, the touch joystick, the
-   four declining meters, the day system, localStorage autosave and the Arabic
-   RTL dialogue box. No day content is written here (that is stage 3). The only
-   dialogue in this file is marked ENGINE TEST and is not from the book.
+/* ============================================================================
+   ليلة المطر — اللعبة الكاملة
+   ----------------------------------------------------------------------------
+   One HTML file, no libraries, no music, every sound synthesised with the Web
+   Audio API. Landscape 1280x720, letterboxed, orientation-locked.
 
-   Art rules this file obeys:
-   - Every character, background and prop is a painted image loaded from
-     assets/ and drawn with drawImage. Nothing of the user's art is redrawn,
-     recoloured, traced, sharpened or graded.
-   - Code draws only effects and interface: rain, water sheen, fog, lantern
-     light, the joystick, the meters, the dialogue box.
-   - If an image is missing the engine draws a dotted placeholder with the file
-     name, so a gap is visible instead of silent.
-   - Scale comes from the manifest's per-background constant, never a global
-     number: each background says pixels-per-metre at the play plane and deeper
-     in the image, plus the ground line a pair of feet stands on.
+   The dialogue text is NOT written here: it is the user's own file, parsed to
+   days[].scenes[].lines[] and inlined by build/inject_data.py at the token
+   below. Not one word is edited by this file.
+
+   Art rules: every character, background and prop is a painted image from
+   assets/ drawn with drawImage. Code draws only rain, light, fog, water and the
+   interface. Missing images become a visible placeholder, never a silent gap.
+
+   Build decisions and their reasons are in README.md next to this file.
    ========================================================================== */
 
-/* -----------------------------------------------------------------------------
-   1. CONFIG — one block. Portrait 720x1280, letterboxed to the window.
-   The 16:9 background is a strip across the full width, meters above it,
-   controls in the lower area over its bottom edge, dialogue below.
-   -------------------------------------------------------------------------- */
-// The canvas and its context come first: every later section may touch them.
-const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d');
+/* ---------- 0. the user's dialogue data, inlined at build time ---------- */
+const BOOK = {
+ "source": "layla_almatar_dialogues",
+ "days": [
+  {
+   "n": 1,
+   "title": "الليلة الأولى",
+   "scenes": [
+    {
+     "type": "scene",
+     "stage": [
+      "--------------------------------------------------",
+      "شاشة سوداء، صوت مطر فقط. الراوي نص بطيء",
+      "داخل الخيمة، فانوس خافت. يوسف يصحى",
+      "قطرات تسقط، رياح تهز القماش",
+      "مهمة: إنقاذ الأغراض. يوسف يمسك شنطة المدرسة المبللة"
+     ],
+     "lines": [
+      {
+       "who": "الراوي",
+       "tone": "هادئ",
+       "text": "«في غزة، الشتاء ما بيجي لحاله... بيجي ومعه البرد، وبيدخل على الخيام قبل ما يدخل على أي بيت.»",
+       "voice": false
+      },
+      {
+       "who": "يوسف",
+       "tone": "مرتبك",
+       "text": "«ليش ظهري بارد؟... مي؟ المي دخلت!»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "مستعجل",
+       "text": "«تيتا! تيتا، قومي! الخيمة عم تغرق!»",
+       "voice": true
+      },
+      {
+       "who": "الجدة",
+       "tone": "نعسانة ثم قلقة",
+       "text": "«لا إله إلا الله... يا ربي يا رب. يمّا يا يوسف، شو في؟»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "يحاول الثبات",
+       "text": "«المي داخلة من فوق ومن تحت يا تيتا. أنا بدبر الأمر، إنتِ ما تخافي.»",
+       "voice": true
+      },
+      {
+       "who": "سلمى",
+       "tone": "نعسانة",
+       "text": "«يوسف... ليش الأرض مبلولة؟ دمية ليلى بردانة.»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "حنون",
+       "text": "«تعالي على حضني يا سلمى. ليلى معك، ما بردت.»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "هامس",
+       "text": "«شنطة بابا... لا، ما تتبلل. ما تتبلل...»",
+       "voice": true
+      }
+     ]
+    },
+    {
+     "type": "decision",
+     "stage": [],
+     "lines": [],
+     "options": [
+      {
+       "key": "أ",
+       "label": "الأغراض",
+       "stage": [],
+       "lines": [
+        {
+         "who": "الجدة",
+         "tone": "مرهقة",
+         "text": "«بارك الله فيك يا ابني، بس انتبه على أختك.»",
+         "voice": true
+        }
+       ],
+       "effectText": "برد سلمى +، معنويات -",
+       "effects": {
+        "cold": -8,
+        "morale": -8
+       },
+       "flags": []
+      },
+      {
+       "key": "ب",
+       "label": "سلمى",
+       "stage": [
+        "نهاية اليوم، سلمى نامت على صدره",
+        "--------------------------------------------------"
+       ],
+       "lines": [
+        {
+         "who": "سلمى",
+         "tone": "تضحك بخفوت",
+         "text": "«يوسف، إنت دافي...»",
+         "voice": true
+        },
+        {
+         "who": "يوسف",
+         "tone": "همس لنفسه",
+         "text": "«بابا... لو كنت هون، كنت عرفت شو أعمل.»",
+         "voice": true
+        }
+       ],
+       "effectText": "معنويات +، خسارة بعض الأغراض",
+       "effects": {
+        "morale": 8
+       },
+       "flags": [
+        "lost_items"
+       ]
+      }
+     ],
+     "id": "d1",
+     "hard": false,
+     "prompt": "تنقذ الأغراض أولاً أم تحمل سلمى أولاً؟"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "صباح الطين",
+   "scenes": [
+    {
+     "type": "scene",
+     "stage": [
+      "--------------------------------------------------",
+      "فجر رمادي، المطر خف، الخيمة وسط بركة",
+      "مهمة: حفر مجرى لتصريف المي",
+      "أبو سعيد يطل من خيمته المجاورة"
+     ],
+     "lines": [
+      {
+       "who": "الجدة",
+       "tone": "صوت متعب",
+       "text": "«الحمد لله على كل حال. الصبح طلع يا يوسف، والله كريم.»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "يحاول أن يبتسم",
+       "text": "«شفتي يا تيتا؟ الصبح دايماً بيجي.»",
+       "voice": true
+      },
+      {
+       "who": "سلمى",
+       "tone": "تتثاءب",
+       "text": "«يوسف، جوعانة.»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "يفتش",
+       "text": "«في كسرة خبز. خديها يا سلمى، بعدين بجيبلك أكتر.»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "يتنفس بجهد",
+       "text": "«شوية كمان... شوية وبتصير المي تروح للشارع.»",
+       "voice": true
+      },
+      {
+       "who": "أبو سعيد",
+       "tone": "يرتجف",
+       "text": "«صباح الخير يا ولد. هيك الليلة كانت صعبة... معك بطانية زيادة يا ابني؟ البرد دق عضمي.»",
+       "voice": true
+      }
+     ]
+    },
+    {
+     "type": "decision",
+     "stage": [],
+     "lines": [],
+     "options": [
+      {
+       "key": "أ",
+       "label": "لأبو سعيد",
+       "stage": [],
+       "lines": [
+        {
+         "who": "أبو سعيد",
+         "tone": "متأثر",
+         "text": "«الله يحفظك يا يوسف، وييسرلك أمرك. إنت ابن أبوك.»",
+         "voice": true
+        },
+        {
+         "who": "يوسف",
+         "tone": "بصوت خافت",
+         "text": "«الله يرحمه.»",
+         "voice": true
+        }
+       ],
+       "effectText": "معنويات +، برد -",
+       "effects": {
+        "morale": 8,
+        "cold": 6
+       },
+       "flags": []
+      },
+      {
+       "key": "ب",
+       "label": "لسلمى",
+       "stage": [
+        "المشهد المؤثر: يلف سلمى بكل ما عنده، وهو يرتجف",
+        "--------------------------------------------------"
+       ],
+       "lines": [
+        {
+         "who": "أبو سعيد",
+         "tone": "يتنهد",
+         "text": "«معك حق يا ابني، الصغيرة أولى. الله معنا كلنا.»",
+         "voice": true
+        },
+        {
+         "who": "سلمى",
+         "tone": "تنتبه",
+         "text": "«يوسف، إنت بردان؟»",
+         "voice": true
+        },
+        {
+         "who": "يوسف",
+         "tone": "يكذب بحنان",
+         "text": "«لا يا سلمى، أنا مش بردان.»",
+         "voice": true
+        }
+       ],
+       "effectText": "صحة سلمى +، معنويات -، ثقل بسيط على الضمير",
+       "effects": {
+        "salma": 8,
+        "morale": -8
+       },
+       "flags": [
+        "guilt"
+       ]
+      }
+     ],
+     "id": "d2",
+     "hard": false,
+     "prompt": "بطانيتك الزيادة، لأبو سعيد أم لسلمى؟"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "طابور المساعدات",
+   "scenes": [
+    {
+     "type": "scene",
+     "stage": [
+      "--------------------------------------------------",
+      "الطابور طويل، همهمة وصراخ بعيد",
+      "وصل يوسف لأول الطابور"
+     ],
+     "lines": [
+      {
+       "who": "رجل بالطابور",
+       "tone": "بصوت عالٍ",
+       "text": "«يا جماعة، رتبوا حالكم! اللي ما معه ورقة ما بياخد!»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "لنفسه",
+       "text": "«ثلاث ساعات واقف... يا رب يكفي.»",
+       "voice": true
+      },
+      {
+       "who": "طفل صغير",
+       "tone": "يشد كم يوسف",
+       "text": "«يا عمو... في إلنا بعد؟»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "حنون",
+       "text": "«استنى معي شوي، وبنشوف.»",
+       "voice": true
+      },
+      {
+       "who": "الموزّع",
+       "tone": "آسف",
+       "text": "«الكمية قاربت تخلص يا ابني، خد صندوق واحد وبس.»",
+       "voice": true
+      }
+     ]
+    },
+    {
+     "type": "decision",
+     "stage": [],
+     "lines": [],
+     "options": [
+      {
+       "key": "أ",
+       "label": "تأخذ",
+       "stage": [],
+       "lines": [
+        {
+         "who": "يوسف",
+         "tone": "يحمل الصندوق",
+         "text": "«سامحني يا الله... أختي ما أكلت من أمس.»",
+         "voice": true
+        }
+       ],
+       "effectText": "جوع -، معنويات -",
+       "effects": {
+        "hunger": 6,
+        "morale": -8
+       },
+       "flags": []
+      },
+      {
+       "key": "ب",
+       "label": "تعطي",
+       "stage": [
+        "في الخيمة",
+        "--------------------------------------------------"
+       ],
+       "lines": [
+        {
+         "who": "الطفل",
+         "tone": "يبتسم بصعوبة",
+         "text": "«الله يخليك يا عمو!»",
+         "voice": true
+        },
+        {
+         "who": "يوسف",
+         "tone": "لنفسه",
+         "text": "«بدبرها بطريقة ثانية.»",
+         "voice": true
+        },
+        {
+         "who": "سلمى",
+         "tone": "تقسم الخبز",
+         "text": "«يوسف، خد الأكبر. كل إنت أول.»",
+         "voice": true
+        },
+        {
+         "who": "يوسف",
+         "tone": "يغص",
+         "text": "«إنتِ كلي يا حبيبتي. أنا شبعان.»",
+         "voice": true
+        }
+       ],
+       "effectText": "معنويات +، جوع +",
+       "effects": {
+        "morale": 8,
+        "hunger": -8
+       },
+       "flags": []
+      }
+     ],
+     "id": "d3",
+     "hard": false,
+     "prompt": "تأخذ الصندوق وتمشي، أم تعطي نصيبك للطفل الذي رجع فارغ اليدين؟"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "title": "حرارة سلمى",
+   "scenes": [
+    {
+     "type": "scene",
+     "stage": [
+      "--------------------------------------------------",
+      "سلمى ملفوفة، وجهها شاحب، سعال",
+      "النقطة الطبية، طابور قصير"
+     ],
+     "lines": [
+      {
+       "who": "سلمى",
+       "tone": "بصوت ضعيف",
+       "text": "«يوسف... راسي بيوجعني.»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "يلمس جبينها",
+       "text": "«يا الله! سخنة كتير. تيتا!»",
+       "voice": true
+      },
+      {
+       "who": "الجدة",
+       "tone": "قلقة",
+       "text": "«يا ربي ارحم حالها. الدوا خلص يا يوسف.»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "بحزم",
+       "text": "«بروح أدور. مش راجع لحد ما أجيب.»",
+       "voice": true
+      },
+      {
+       "who": "الممرض",
+       "tone": "تعبان ولطيف",
+       "text": "«والله يا ابني ما معنا خافض حرارة. خلص من أسبوع.»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "بصوت مكسور",
+       "text": "«طيب... وأعمل إيش؟ أختي صغيرة...»",
+       "voice": true
+      },
+      {
+       "who": "الممرض",
+       "tone": "بعد تفكير",
+       "text": "«روح اسأل الجيران. يمكن حدا معه.»",
+       "voice": true
+      }
+     ]
+    },
+    {
+     "type": "decision",
+     "stage": [],
+     "lines": [],
+     "options": [
+      {
+       "key": "أ",
+       "label": "البحث",
+       "stage": [],
+       "lines": [
+        {
+         "who": "أم خليل",
+         "tone": "تعطيه",
+         "text": "«معي نص شريط يا ابني. خديه، وبنوي الخير. إنت وأختك كتر خيرك.»",
+         "voice": true
+        }
+       ],
+       "effectText": "صحة سلمى +، تعب يوسف +، معنويات +",
+       "effects": {
+        "salma": 8,
+        "morale": 8
+       },
+       "flags": [
+        "yousef_tired"
+       ]
+      },
+      {
+       "key": "ب",
+       "label": "البقاء",
+       "stage": [
+        "مشهد مؤثر، آخر اليوم",
+        "--------------------------------------------------"
+       ],
+       "lines": [
+        {
+         "who": "الجدة",
+         "tone": "تنظر إليه بحب",
+         "text": "«جزاك الله خير يا يوسف، بس الحرارة لسا عالية...»",
+         "voice": true
+        },
+        {
+         "who": "يوسف",
+         "tone": "يسقيها الدواء",
+         "text": "«شفتي؟ قلتلك رح أجيبه.»",
+         "voice": true
+        },
+        {
+         "who": "سلمى",
+         "tone": "بابتسامة صغيرة",
+         "text": "«إنت أحسن أخ بالدنيا.»",
+         "voice": true
+        }
+       ],
+       "effectText": "صحة سلمى -، قرب عاطفي +",
+       "effects": {
+        "salma": -8,
+        "morale": 4
+       },
+       "flags": [
+        "closer_to_salma"
+       ]
+      }
+     ],
+     "id": "d4",
+     "hard": false,
+     "prompt": "تبحث بعيداً عن دواء وتترك سلمى مع الجدة، أم تبقى بجانبها وتبرد جبينها بقماشة مبللة؟"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "title": "الليلة التي تغيّر فيها كل شيء",
+   "scenes": [
+    {
+     "type": "scene",
+     "stage": [
+      "--------------------------------------------------",
+      "ليل هادئ نسبياً. مطر خفيف جداً. قلق خفيف",
+      "صمت طويل ثم وميض أبيض وانفجار قريب. كل الصوت يُكتم. صفير في الأذن",
+      "لا حوار لثلاث ثوانٍ. الشاشة تهتز",
+      "الصوت يعود ببطء. بكاء بعيد. أنفاس",
+      "الصباح. خيمة أبو سعيد مكانها فارغ. كوبه الأزرق على الأرض",
+      "لا أحد يتكلم. تبقى الكاميرا على الكوب",
+      "يلتقط الكوب ويضعه في الألبوم",
+      "--------------------------------------------------"
+     ],
+     "lines": [
+      {
+       "who": "سلمى",
+       "tone": "بدون خوف",
+       "text": "«احكيلي قصة يا يوسف.»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "يبتسم",
+       "text": "«كان في ولد صغير بنى بيت من نجوم...»",
+       "voice": true
+      },
+      {
+       "who": "سلمى",
+       "tone": "تضحك بخفوت",
+       "text": "«والنجوم ما بتبرد؟»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "يطفئ الفانوس",
+       "text": "«لا. النجوم دافية.»",
+       "voice": true
+      },
+      {
+       "who": "سلمى",
+       "tone": "بهمس مرتجف",
+       "text": "«يوسف... أنا خايفة.»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "يحضنها",
+       "text": "«أنا معك. أنا هون. ما تخافي.»",
+       "voice": true
+      },
+      {
+       "who": "الجدة",
+       "tone": "تدعو بصوت متقطع",
+       "text": "«يا رب... يا رب سلّم سلّم.»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "همس",
+       "text": "«أبو سعيد؟...»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "لنفسه",
+       "text": "«الله يرحمه.»",
+       "voice": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "title": "الخيمة تنهار والنزوح",
+   "scenes": [
+    {
+     "type": "scene",
+     "stage": [
+      "--------------------------------------------------",
+      "عاصفة، رياح تمزق القماش",
+      "تنهار الخيمة",
+      "عربة صغيرة. المشي في الوحل",
+      "يمرّون قرب أنقاض بيتهم القديم",
+      "صمت. يتوقف يوسف"
+     ],
+     "lines": [
+      {
+       "who": "الجدة",
+       "tone": "تصرخ",
+       "text": "«يا يوسف! امسك الحبل! بيطير الخيمة!»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "بجهد",
+       "text": "«ما بقدر يا تيتا... بيشدني!»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "مصدوم",
+       "text": "«يا الله... وين نروح هسا؟»",
+       "voice": true
+      },
+      {
+       "who": "الجدة",
+       "tone": "بهدوء ثقيل",
+       "text": "«نروح بعيد يا ابني. الله بدبرها.»",
+       "voice": true
+      },
+      {
+       "who": "سلمى",
+       "tone": "متعبة",
+       "text": "«يوسف، رجليّ بتوجعني.»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "يحملها",
+       "text": "«ركبي على ظهري يا سلمى. إنتِ خفيفة.»",
+       "voice": true
+      },
+      {
+       "who": "الجدة",
+       "tone": "بنبرة حنينية",
+       "text": "«هون كان بيتنا يا ابني. هون كانت ضحكة أبوك...»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "بصوت مكسور",
+       "text": "«رح نرجع يا تيتا. بوعدك.»",
+       "voice": true
+      }
+     ]
+    },
+    {
+     "type": "decision",
+     "stage": [],
+     "lines": [],
+     "options": [
+      {
+       "key": "أ",
+       "label": "القريب",
+       "stage": [],
+       "lines": [],
+       "effectText": "الأيام القادمة، منسوب المياه يرتفع أسرع، تعب يوسف -",
+       "effects": {},
+       "flags": [
+        "water_rises_faster",
+        "water_rises_faster",
+        "yousef_rested"
+       ]
+      },
+      {
+       "key": "ب",
+       "label": "البعيد",
+       "stage": [
+        "--------------------------------------------------"
+       ],
+       "lines": [],
+       "effectText": "صحة سلمى -، تعب -، لكن ماء أقل داخل الخيمة",
+       "effects": {
+        "salma": -8
+       },
+       "flags": [
+        "yousef_rested",
+        "less_water_inside"
+       ]
+      }
+     ],
+     "id": "d5",
+     "hard": false,
+     "prompt": "تنصبون الخيمة بمكان قريب لكنه منخفض (خطر غرق)، أم بعيد لكنه مرتفع (تعب أكثر لسلمى)؟"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "title": "خيمة المدرسة",
+   "scenes": [
+    {
+     "type": "scene",
+     "stage": [
+      "--------------------------------------------------",
+      "خيمة تعليمية، أطفال جالسون على الأرض",
+      "صمت قصير في الخيمة",
+      "مهمة: يجد قلماً وورقة"
+     ],
+     "lines": [
+      {
+       "who": "المعلمة هدى",
+       "tone": "بدفء",
+       "text": "«صباح الخير يا أبطال. هسا كل واحد يرفع إيده ويقول لي: شو بدك تصير لما تكبر؟»",
+       "voice": true
+      },
+      {
+       "who": "طفل ١",
+       "tone": "بحماس",
+       "text": "«طيار!»",
+       "voice": true
+      },
+      {
+       "who": "طفلة",
+       "tone": "بخجل",
+       "text": "«دكتورة!»",
+       "voice": true
+      },
+      {
+       "who": "المعلمة هدى",
+       "tone": "تلتفت",
+       "text": "«وإنت يا يوسف؟»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "بعد صمت",
+       "text": "«بدي أبني بيوت... ما يدخلها المطر.»",
+       "voice": true
+      },
+      {
+       "who": "المعلمة هدى",
+       "tone": "بتأثر",
+       "text": "«وهاي أحلى مهنة يا ابني. الله يحققلك.»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "يرسم",
+       "text": "«بيت... وشباك... وشمس.»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "يكتب تحته",
+       "text": "«بيتنا.»",
+       "voice": true
+      }
+     ]
+    },
+    {
+     "type": "decision",
+     "stage": [],
+     "lines": [],
+     "options": [
+      {
+       "key": "أ",
+       "label": "الدرس",
+       "stage": [],
+       "lines": [
+        {
+         "who": "المعلمة هدى",
+         "tone": "تعطيه دفتراً صغيراً",
+         "text": "«خد هالدفتر يا يوسف. اكتب فيه كل شي تحبه.»",
+         "voice": true
+        }
+       ],
+       "effectText": "معنويات +، حطب -، يحصل على الدفتر الذي يُحرق لاحقاً",
+       "effects": {
+        "morale": 8
+       },
+       "flags": [
+        "less_firewood",
+        "has_notebook"
+       ]
+      },
+      {
+       "key": "ب",
+       "label": "الحطب",
+       "stage": [
+        "--------------------------------------------------"
+       ],
+       "lines": [],
+       "effectText": "برد -، معنويات -، يفوته الدفتر ويستخدم ورق الكرتون يوم ٩",
+       "effects": {
+        "cold": 6,
+        "morale": -8
+       },
+       "flags": [
+        "no_notebook"
+       ]
+      }
+     ],
+     "id": "d6",
+     "hard": false,
+     "prompt": "تبقى للدرس حتى النهاية، أم تغادر لتجمع حطباً قبل المغرب؟"
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "title": "طابور الماء",
+   "scenes": [
+    {
+     "type": "scene",
+     "stage": [
+      "--------------------------------------------------",
+      "نفدت مياه الشرب. شمس باهتة",
+      "مشي طويل، ثقل الدلاء",
+      "الطابور، زحمة وأطفال يتدافعون"
+     ],
+     "lines": [
+      {
+       "who": "أحمد",
+       "tone": "بمرح متعب",
+       "text": "«يا يوسف! تعال معي لنقطة المي. أنا معي دلوي الأصفر.»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "يبتسم",
+       "text": "«يلا. بنتقاسم.»",
+       "voice": true
+      },
+      {
+       "who": "أحمد",
+       "tone": "يلهث",
+       "text": "«هسا بنعمل سباق؟ اللي بيوصل أول بياخد كل المي!»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "يضحك لأول مرة",
+       "text": "«إنت بتغش!»",
+       "voice": true
+      }
+     ]
+    },
+    {
+     "type": "decision",
+     "stage": [],
+     "lines": [],
+     "options": [
+      {
+       "key": "أ",
+       "label": "تعطي",
+       "stage": [],
+       "lines": [
+        {
+         "who": "أم خليل",
+         "tone": "بصوت دافئ",
+         "text": "«الله يعطيك العافية يا يوسف. ربنا ما بيضيع المعروف.»",
+         "voice": true
+        }
+       ],
+       "effectText": "معنويات +، عطش عيلتك +",
+       "effects": {
+        "morale": 8,
+        "hunger": -6
+       },
+       "flags": [
+        "thirst_thirsty"
+       ]
+      },
+      {
+       "key": "ب",
+       "label": "تحتفظ",
+       "stage": [
+        "أحمد يقرر الذهاب لنقطة أبعد ليملأ دلواً ثانياً",
+        "المنتظر. الوقت يمر. الشمس تنزل",
+        "لا إجابة",
+        "يمشي يوسف في الطريق",
+        "يجد دلوه الأصفر وحده على الطريق، فارغاً",
+        "صمت. قطرة ماء واحدة تسقط من الدلو، ثم أخرى",
+        "يحمل الدلو ويعود. يضعه في الألبوم",
+        "--------------------------------------------------"
+       ],
+       "lines": [
+        {
+         "who": "أحمد",
+         "tone": "يلوّح",
+         "text": "«شوي وبرجع! احفظلي مكاني!»",
+         "voice": true
+        },
+        {
+         "who": "يوسف",
+         "tone": "يلتفت",
+         "text": "«أحمد؟»",
+         "voice": true
+        },
+        {
+         "who": "يوسف",
+         "tone": "بصوت منخفض",
+         "text": "«أحمد؟... أحمد!»",
+         "voice": true
+        },
+        {
+         "who": "يوسف",
+         "tone": "همس",
+         "text": "«أنا حافظلك مكانك يا أحمد...»",
+         "voice": true
+        }
+       ],
+       "effectText": "عطش -، شعور ثقيل",
+       "effects": {
+        "hunger": 4
+       },
+       "flags": [
+        "thirst_ok",
+        "guilt"
+       ]
+      }
+     ],
+     "id": "d7",
+     "hard": false,
+     "prompt": "تعطي نصف دلوك لأم خليل التي ساعدتك، وتبقى بكمية أقل لعيلتك؟"
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "title": "أبرد ليلة",
+   "scenes": [
+    {
+     "type": "scene",
+     "stage": [
+      "--------------------------------------------------",
+      "منخفض جوي. رياح قارسة. الحطب كله مبلول",
+      "لم يبق إلا دفتر المعلمة هدى، أو كرتون مبلول"
+     ],
+     "lines": [
+      {
+       "who": "سلمى",
+       "tone": "ترتجف",
+       "text": "«يوسف... أسناني بتقرقع.»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "يلفها",
+       "text": "«تعالي لحضني. رح أولع نار.»",
+       "voice": true
+      },
+      {
+       "who": "الجدة",
+       "tone": "بصوت واهن",
+       "text": "«يا ابني... لا تحرق شي مهم.»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "بحزم هادئ",
+       "text": "«ما في غير هاد يا تيتا.»",
+       "voice": true
+      }
+     ]
+    },
+    {
+     "type": "decision",
+     "stage": [],
+     "lines": [],
+     "options": [
+      {
+       "key": "أ",
+       "label": "تحرقه",
+       "stage": [
+        "يقلّب يوسف الصفحات بهدوء، يقرأ أول سطر كتبه: «بيتنا». دمعة. يضع الدفتر في النار",
+        "سلمى تدفأ وتنام. تبقى صفحة واحدة فقط في الألبوم"
+       ],
+       "lines": [
+        {
+         "who": "يوسف",
+         "tone": "يهمس",
+         "text": "«سامحيني يا بابا... هادا آخر شي.»",
+         "voice": true
+        }
+       ],
+       "effectText": "",
+       "effects": {},
+       "flags": []
+      },
+      {
+       "key": "ب",
+       "label": "يحاول بالكرتون المبلول",
+       "stage": [
+        "النار ضعيفة. سلمى تبقى مرتجفة، والجدة تعطي بطانيتها لسلمى وتبرد أكثر",
+        "الفجر. صمت شبه كامل",
+        "لا إجابة",
+        "كل الأصوات تتوقف تماماً. صمت مطلق ثانية أو ثانيتين. ثم مطر خفيف جداً فقط",
+        "لا موسيقى. لا نغمة تنبيه. أنفاس يوسف فقط",
+        "--------------------------------------------------"
+       ],
+       "lines": [
+        {
+         "who": "الجدة",
+         "tone": "بصوت ناعم",
+         "text": "«أنا بخير يا ابني. الحمد لله.»",
+         "voice": true
+        },
+        {
+         "who": "يوسف",
+         "tone": "يهز كتفها بلطف",
+         "text": "«تيتا... قومي. الصبح طلع.»",
+         "voice": true
+        },
+        {
+         "who": "يوسف",
+         "tone": "بصوت يرتجف",
+         "text": "«تيتا؟... تيتا؟!»",
+         "voice": true
+        },
+        {
+         "who": "يوسف",
+         "tone": "همس مكسور",
+         "text": "«لا... لا لا لا...»",
+         "voice": true
+        }
+       ],
+       "effectText": "",
+       "effects": {},
+       "flags": []
+      }
+     ],
+     "id": "d8",
+     "hard": true,
+     "prompt": "تحرق الدفتر لتدفئ سلمى؟"
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "title": "الفجر",
+   "scenes": [
+    {
+     "type": "scene",
+     "stage": [
+      "--------------------------------------------------",
+      "الجيران يتجمعون بصمت",
+      "يوسف | يومئ بصمت",
+      "بعد الدفن. سلمى تمسك دميتها",
+      "صمت طويل. يجلس يوسف أمامها",
+      "الشمس تطلع للمرة الأولى منذ أيام. عصافير بعيدة خفيفة",
+      "يرسم يوسف على الأرض بيتاً بنافذة",
+      "الكاميرا ترتفع ببطء فوق المخيم، خيام كثيرة متعبة، دخان خفيف، شمس",
+      "شاشة سوداء، مطر خفيف جداً",
+      "الراوي (نص بطيء) |",
+      "«عشتَ عشرة أيام فقط داخل لعبة.",
+      "وأطفال غزة ما زالوا يعيشون هذا الواقع،",
+      "ليس لعبة، وليس عشرة أيام.",
+      "لا تنسَهم من دعائك، ودعمك، وصوتك.»",
+      "--------------------------------------------------"
+     ],
+     "lines": [
+      {
+       "who": "أم خليل",
+       "tone": "بصوت منخفض",
+       "text": "«إنا لله وإنا إليه راجعون. الله يرحمها يا ابني، كانت امرأة صالحة.»",
+       "voice": true
+      },
+      {
+       "who": "رجل ملتحٍ",
+       "tone": "بحنان",
+       "text": "«يا يوسف، إنت رجّال البيت هسا. بس ما إنت لحالك، كلنا معك.»",
+       "voice": true
+      },
+      {
+       "who": "سلمى",
+       "tone": "ببراءة موجعة",
+       "text": "«يوسف... وين تيتا؟»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "يحتضنها",
+       "text": "«تيتا راحت عند الله يا سلمى. هناك ما في برد، ولا مطر، ولا خوف.»",
+       "voice": true
+      },
+      {
+       "who": "سلمى",
+       "tone": "بصوت صغير",
+       "text": "«ورح تيجي؟»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "بصعوبة",
+       "text": "«لا يا حبيبتي. بس هي بتشوفنا، وبتدعيلنا.»",
+       "voice": true
+      },
+      {
+       "who": "سلمى",
+       "tone": "تبكي بهدوء",
+       "text": "«أنا بدي تيتا...»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "يضمها أكثر",
+       "text": "«وأنا كمان.»",
+       "voice": true
+      },
+      {
+       "who": "سلمى",
+       "tone": "تمسح دموعها",
+       "text": "«شو هادا؟»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "بصوت ثابت رغم الدمع",
+       "text": "«بيتنا. هالمرة بدي أبنيه صح.»",
+       "voice": true
+      },
+      {
+       "who": "سلمى",
+       "tone": "تمسك يده",
+       "text": "«وأنا بساعدك.»",
+       "voice": true
+      },
+      {
+       "who": "يوسف",
+       "tone": "يبتسم ابتسامة صغيرة",
+       "text": "«رح نبنيه يا سلمى. بوعدك.»",
+       "voice": true
+      },
+      {
+       "who": "الراوي",
+       "tone": "نص بطيء",
+       "text": "«عشتَ عشرة أيام فقط داخل لعبة.\nوأطفال غزة ما زالوا يعيشون هذا الواقع،\nليس لعبة، وليس عشرة أيام.\nلا تنسَهم من دعائك، ودعمك، وصوتك.»",
+       "voice": false
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "events": [
+  {
+   "n": 1,
+   "name": "ريح تقلب الخيمة",
+   "who": "يوسف",
+   "text": "«ثبّتوا الحبل! بسرعة!»"
+  },
+  {
+   "n": 2,
+   "name": "دلو ينسكب",
+   "who": "يوسف",
+   "text": "«لا لا... كانت آخر نقطة.»"
+  },
+  {
+   "n": 3,
+   "name": "جار يطلب مساعدة",
+   "who": "جار",
+   "text": "«يا ولد، تعال ساعدني أرفع هالنايلون.»"
+  },
+  {
+   "n": 4,
+   "name": "سلمى تفقد دميتها",
+   "who": "سلمى",
+   "text": "«ليلى ضاعت! يوسف، دور معي!»"
+  },
+  {
+   "n": 5,
+   "name": "طفل يبكي بعيداً",
+   "who": "يوسف (همس)",
+   "text": "«الله يعين أمه.»"
+  },
+  {
+   "n": 6,
+   "name": "سعال الجدة يشتد",
+   "who": "الجدة",
+   "text": "«ما تقلق يا ابني، بس شوية برد.»"
+  },
+  {
+   "n": 7,
+   "name": "شخص يمر ببطانية زائدة",
+   "who": "شخص",
+   "text": "«خد يا ابني، الله يدفيك.»"
+  },
+  {
+   "n": 8,
+   "name": "حبل الخيمة ينقطع",
+   "who": "يوسف",
+   "text": "«يا الله! بسرعة، ما نخلي الريح تاخدها.»"
+  },
+  {
+   "n": 9,
+   "name": "أرض تنزلق",
+   "who": "يوسف",
+   "text": "«انتبهي يا سلمى! أمسكي يدي.»"
+  },
+  {
+   "n": 10,
+   "name": "قطة جائعة تقترب",
+   "who": "سلمى",
+   "text": "«يوسف، هالقطة جوعانة. أعطيها شوية.»"
+  },
+  {
+   "n": 11,
+   "name": "سلمى تطلب حكاية",
+   "who": "سلمى",
+   "text": "«احكيلي عن بابا.»"
+  },
+  {
+   "n": 12,
+   "name": "قدر الطعام يفرغ",
+   "who": "الجدة",
+   "text": "«الحمد لله على كل حال، الله بيرزق.»"
+  },
+  {
+   "n": 13,
+   "name": "برق يخيف سلمى",
+   "who": "سلمى",
+   "text": "«يوسف! شو هالنور؟»"
+  },
+  {
+   "n": 14,
+   "name": "طفل يطلب قطعة خبز",
+   "who": "طفل",
+   "text": "«ممكن شوية بس؟»"
+  },
+  {
+   "n": 15,
+   "name": "طابور فجأة يتحرك",
+   "who": "رجل",
+   "text": "«تحركوا! بدأوا يوزعوا!»"
+  },
+  {
+   "n": 16,
+   "name": "صوت طائرة بعيد",
+   "who": "يوسف (همس)",
+   "text": "«اسكتي يا سلمى... هسا بتروح.»"
+  },
+  {
+   "n": 17,
+   "name": "شخص ينادي اسم أحد",
+   "who": "صوت بعيد",
+   "text": "«أحمد! يا أحمد!»"
+  },
+  {
+   "n": 18,
+   "name": "فانوس يكاد ينطفئ",
+   "who": "يوسف",
+   "text": "«شوية زيت بس... الله يعين.»"
+  },
+  {
+   "n": 19,
+   "name": "سلمى تسأل عن بابا",
+   "who": "سلمى",
+   "text": "«بابا بيرجع لما يخلص الشغل؟»"
+  },
+  {
+   "n": 20,
+   "name": "ورقة رسم تتبلل",
+   "who": "يوسف",
+   "text": "«لا... رسمتي يا سلمى!»"
+  }
+ ],
+ "unmapped": []
+};
 
+/* ---------- 1. config: landscape, one block ---------- */
 const CFG = {
-  W: 720,                 // internal canvas width  (portrait, per the book)
-  H: 1280,                // internal canvas height
-  maxDPR: 2,              // crisp on phones without wasting fill rate
+  W: 1280, H: 720, maxDPR: 2,
   font: '"Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif',
-
-  topBar:   { y: 8,   h: 44 },                 // day chip + time chip + save chip
-  meters:   { y: 60,  h: 156, padX: 26 },      // four declining meters
-  strip:    { y: 232, h: 405 },                // 16:9 strip: 720 / 16 * 9 = 405
-  lower:    { y: 637, h: 175 },                // control area, right under the strip
-  dialogue: { y: 812, h: 440 },                // Arabic RTL dialogue box
-  joy:      { cx: 168, cy: 706, r: 96 },       // virtual joystick, over the strip edge
-  act:      { cx: 556, cy: 706, r: 82 },       // interact button
-
-  walkSpeed: 132,         // strip pixels per second at the near plane
-  yousefM: 1.30,          // Yousef is nine years old, about 1.30 m
-  saveKey: 'layla_almatar_save_v1'
+  topbar:   { y: 10, h: 46 },
+  meters:   { x: 16, y: 62, w: 250, rowH: 30 },
+  dialogue: { y: 500, h: 208, padX: 28 },
+  joy:      { cx: 96,  cy: 604, r: 62 },
+  act:      { cx: 1184, cy: 604, r: 62 },
+  textBox:  { left: 178, right: 1104 },   // the dialogue text never runs under the two controls
+  walk:     150,                 // strip px per second at the near plane
+  saveKey:  'layla_save_v2',
+  settingsKey: 'layla_settings_v1'
 };
 
-/* -----------------------------------------------------------------------------
-   2. DATA — days, meters and dialogue live in their own object so the story can
-   be edited without touching engine code. Day bodies are empty on purpose:
-   stage 1 is the engine, stage 3 fills them.
-   -------------------------------------------------------------------------- */
-const DATA = {
-  // The ten days from the book, titles only. content:null until stage 3.
-  days: [
-    { n: 1,  title: 'الليلة الأولى',        content: null },
-    { n: 2,  title: 'صباح الطين',           content: null },
-    { n: 3,  title: 'طابور المساعدات',      content: null },
-    { n: 4,  title: 'حرارة سلمى',           content: null },
-    { n: 5,  title: 'الانفجار القريب',      content: null },
-    { n: 6,  title: 'الطريق',               content: null },
-    { n: 7,  title: 'الخيمة الجديدة',       content: null },
-    { n: 8,  title: 'دلو أحمد',             content: null },
-    { n: 9,  title: 'ليلة الجدة',           content: null },
-    { n: 10, title: 'الفجر',                content: null }
-  ],
-
-  // The four indicators from the book: they only ever fall.
-  meters: [
-    { key: 'hunger',  label: 'جوع',          start: 78, colour: '#c9a227' },
-    { key: 'cold',    label: 'برد',          start: 74, colour: '#5aa0d8' },
-    { key: 'salma',   label: 'صحة سلمى',     start: 88, colour: '#d76a6a' },
-    { key: 'morale',  label: 'معنويات العيلة', start: 72, colour: '#9b8ad4' }
-  ],
-  // Engine defaults for the end-of-day decay. Stage 3 may override per day.
-  decay: { hunger: 8, cold: 10, salma: 6, morale: 7 },
-
-  // ENGINE TEST dialogue only. Nothing here is from the book.
-  testLines: [
-    { who: 'سلمى',  text: 'يوسف... ليش الأرض مبلولة؟', voice: 'salma' },
-    { who: 'يوسف',  text: 'هذا نص تجريبي للمحرك. الحوار يظهر من اليمين لليسار.', voice: 'yousef' },
-    { who: 'الجدة', text: 'المؤشرات الأربعة تنخفض مع كل يوم يمر.', voice: 'grandma' },
-    { who: 'يوسف',  text: 'امشِ بعصا اللمس، واضغط زر التفاعل عند الخيمة لليوم التالي.', voice: 'yousef' }
-  ]
+/* ---------- 2. backgrounds: the manifest's per-background scale constants ---------- */
+const BGS = {
+  bg_tent:              { src:'assets/bg_tent.png',              w:1173, h:660, ppm:220, ppmFar:150, groundY:650 },
+  bg_mud_morning:       { src:'assets/bg_mud_morning.png',       w:1376, h:768, ppm:222, ppmFar:145, groundY:540 },
+  bg_aid_queue:         { src:'assets/bg_aid_queue.png',         w:1408, h:768, ppm:115, ppmFar:95,  groundY:400 },
+  bg_school_tent:       { src:'assets/bg_school_tent.png',       w:1408, h:768, ppm:115, ppmFar:100, groundY:530 },
+  bg_water_point:       { src:'assets/bg_water_point.png',       w:1408, h:768, ppm:180, ppmFar:120, groundY:600 },
+  bg_ruins_house:       { src:'assets/bg_ruins_house.png',       w:1376, h:768, ppm:100, ppmFar:180, groundY:440 },
+  bg_dawn:              { src:'assets/bg_dawn.png',              w:1173, h:660, ppm:80,  ppmFar:60,  groundY:470 },
+  bg_medical_point:     { src:'assets/bg_medical_point.png',     w:1376, h:768, ppm:115, ppmFar:100, groundY:485 },
+  bg_aftermath:         { src:'assets/bg_aftermath.png',         w:1376, h:768, ppm:240, ppmFar:190, groundY:700 },
+  bg_road:              { src:'assets/bg_road.png',              w:1376, h:768, ppm:180, ppmFar:115, groundY:640 },
+  bg_graves:            { src:'assets/bg_graves.png',            w:1376, h:768, ppm:165, ppmFar:70,  groundY:700 },
+  bg_tent_exterior_night:{src:'assets/bg_tent_exterior_night.png',w:1376,h:768, ppm:165, ppmFar:105, groundY:545 }
 };
 
-/* -----------------------------------------------------------------------------
-   3. BACKGROUNDS — the per-background scale constants from assets/manifest.json.
-   ppm      pixels per metre where the character stands
-   ppmFar   the same deeper in the painting
-   groundY  the y a pair of feet sits on, in the source image's own pixels
-   -------------------------------------------------------------------------- */
-const BACKGROUNDS = {
-  bg_tent: { src: 'assets/bg_tent.png', w: 1173, h: 660, ppm: 220, ppmFar: 150, groundY: 650 }
+/* Which background each day opens on, and which one the day ends on.
+   A build decision: the dialogue file carries stage directions but no plates. */
+const DAY_BG = {
+  1:['bg_tent','bg_tent'], 2:['bg_mud_morning','bg_mud_morning'], 3:['bg_aid_queue','bg_aid_queue'],
+  4:['bg_tent','bg_medical_point'], 5:['bg_tent','bg_aftermath'], 6:['bg_road','bg_road'],
+  7:['bg_school_tent','bg_school_tent'], 8:['bg_water_point','bg_water_point'],
+  9:['bg_tent','bg_graves'], 10:['bg_dawn','bg_graves']
 };
 
-/* -----------------------------------------------------------------------------
-   4. ASSETS — images are loaded once and drawn as they are. A missing file
-   becomes a visible placeholder, never a silent gap.
-   -------------------------------------------------------------------------- */
-const IMAGES = {};
-const NEEDED = {
-  bg_tent:      BACKGROUNDS.bg_tent.src,
-  yousef_idle:  'assets/yousef_idle.png',
-  yousef_walk:  'assets/yousef_walk.png'
+/* Objects the camera pushes in on. day -> prop drawn large and slow. */
+const FOCUS = {
+  5:  { prop:'obj_cup_blue.png',      line:2, dur:4.2 },   // the cup left behind
+  8:  { prop:'obj_bucket_yellow.png', line:1, dur:5.0 },   // Ahmed's bucket alone
+  10: { prop:'obj_drawing.png',       line:2, dur:4.0 }    // the drawing on the ground
 };
-let assetsReady = 0, assetsTotal = Object.keys(NEEDED).length;
 
-function loadImage(key, src) {
-  return new Promise(resolve => {
-    const img = new Image();
-    img.onload  = () => { IMAGES[key] = img; assetsReady++; resolve(); };
-    img.onerror = () => { IMAGES[key] = null; assetsReady++; resolve(); };
-    img.src = src;
-  });
-}
+const CHARS = {
+  yousef_idle:'assets/yousef_idle.png', yousef_walk:'assets/yousef_walk.png',
+  salma_idle:'assets/salma_idle.png',   salma_walk:'assets/salma_walk.png',
+  grandma_sit:'assets/grandma_sit.png', abusaed_idle:'assets/abusaed_idle.png',
+  ahmed_idle:'assets/ahmed_idle.png',   teacher_idle:'assets/teacher_idle.png',
+  nurse_write:'assets/nurse_write.png'
+};
+const ALBUM = [
+  { file:'assets/alb_salma_drawing.jpg', title:'رسمة سلمى', day:7 },
+  { file:'assets/alb_cup_photo.jpg',     title:'كوب أبو سعيد', day:5 },
+  { file:'assets/alb_bucket_photo.jpg',  title:'دلو أحمد', day:8 },
+  { file:'assets/alb_notebook_page.jpg', title:'صفحة من الدفتر', day:9 },
+  { file:'assets/alb_old_photo.jpg',     title:'صورة قديمة', day:2 }
+];
 
-/* -----------------------------------------------------------------------------
-   5. STATE + SAVE — one object, autosaved after every day and when the page is
-   hidden. Loading is defensive: a broken save never blocks the game.
-   -------------------------------------------------------------------------- */
+/* ---------- 3. state ---------- */
+const METERS = [
+  { key:'hunger', label:'جوع', colour:'#c9a227' },
+  { key:'cold',   label:'برد', colour:'#5aa0d8' },
+  { key:'salma',  label:'صحة سلمى', colour:'#d76a6a' },
+  { key:'morale', label:'معنويات', colour:'#9b8ad4' }
+];
+const DECAY = { hunger:7, cold:8, salma:5, morale:6 };
+
 const state = {
-  day: 1,
-  meters: {},
-  player: { x: 360, y: 0 },   // x in strip space, y = feet line in strip space
-  facing: 1,
-  moving: false,
-  saved: false,
-  screen: 'play',             // play | dayCard
-  cardUntil: 0
+  screen:'title',        // title | settings | play | album | ending | closing
+  day:1, scene:0, beat:0,
+  meters:{ hunger:78, cold:74, salma:88, morale:72 },
+  flags:{},
+  album:[],
+  player:{ x:640, y:0, facing:1, moving:false },
+  ending:null,
+  textSize:1,            // 0 small, 1 normal, 2 large
+  sound:true
 };
+const settings = { sound:true, textSize:1, reduceMotion:false };
 
-function resetMeters() {
-  DATA.meters.forEach(m => { state.meters[m.key] = m.start; });
+/* ---------- 4. images ---------- */
+const IMG = {};
+let toLoad = [], loadedCount = 0;
+function preload(list) {
+  return Promise.all(list.map(([k, src]) => new Promise(res => {
+    const im = new Image();
+    im.onload = () => { IMG[k] = im; loadedCount++; res(); };
+    im.onerror = () => { IMG[k] = null; loadedCount++; res(); };
+    im.src = src;
+  })));
 }
 
+/* ---------- 5. save / load ---------- */
 function save() {
   try {
     localStorage.setItem(CFG.saveKey, JSON.stringify({
-      day: state.day,
-      meters: state.meters,
-      player: state.player,
-      facing: state.facing,
-      savedAt: new Date().toISOString()
+      day:state.day, scene:state.scene, beat:state.beat, meters:state.meters,
+      flags:state.flags, album:state.album, ending:state.ending,
+      at:new Date().toISOString()
     }));
-    state.saved = true;
-    flashSave();
-  } catch (e) { /* private mode or full storage: the game still runs */ }
+    saveFlash = 1.4;
+  } catch (e) {}
 }
-
-function load() {
-  resetMeters();
-  let raw = null;
-  try { raw = localStorage.getItem(CFG.saveKey); } catch (e) {}
-  if (!raw) return false;
+function hasSave() { try { return !!localStorage.getItem(CFG.saveKey); } catch (e) { return false; } }
+function loadSave() {
   try {
-    const s = JSON.parse(raw);
-    if (s && typeof s.day === 'number') state.day = Math.min(Math.max(1, s.day), DATA.days.length);
-    if (s && s.meters) DATA.meters.forEach(m => {
-      if (typeof s.meters[m.key] === 'number') state.meters[m.key] = s.meters[m.key];
-    });
-    if (s && s.player && typeof s.player.x === 'number') state.player.x = s.player.x;
-    if (s && s.facing) state.facing = s.facing;
+    const s = JSON.parse(localStorage.getItem(CFG.saveKey) || 'null');
+    if (!s) return false;
+    state.day = s.day || 1; state.scene = s.scene || 0; state.beat = s.beat || 0;
+    state.meters = s.meters || state.meters;
+    state.flags = s.flags || {};
+    state.album = s.album || [];
+    state.ending = s.ending || null;
     return true;
-  } catch (e) { resetMeters(); return false; }
+  } catch (e) { return false; }
+}
+function loadSettings() {
+  try {
+    const s = JSON.parse(localStorage.getItem(CFG.settingsKey) || 'null');
+    if (s) { settings.sound = !!s.sound; settings.textSize = s.textSize | 0; settings.reduceMotion = !!s.reduceMotion; }
+  } catch (e) {}
+  state.sound = settings.sound; state.textSize = settings.textSize;
+}
+function saveSettings() {
+  try { localStorage.setItem(CFG.settingsKey, JSON.stringify(settings)); } catch (e) {}
 }
 
-/* -----------------------------------------------------------------------------
-   6. INPUT — keyboard for desktop, pointer events for the joystick and the
-   interact button. Multi-touch is tracked per pointer id so a thumb on the
-   stick and a thumb on the button both work.
-   -------------------------------------------------------------------------- */
+/* ---------- 6. audio: everything synthesised, no files, no music ---------- */
+const Audio2 = (() => {
+  let ac = null, master = null, comp = null, buses = {}, noiseBuf = null, rev = null;
+  let rainGain = null, windGain = null, ambOn = false, ducked = false, muted = false;
+  const live = new Set();
+
+  function impulse(seconds, decay) {
+    const rate = ac.sampleRate, len = Math.floor(rate * seconds);
+    const buf = ac.createBuffer(2, len, rate);
+    for (let c = 0; c < 2; c++) {
+      const d = buf.getChannelData(c);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+    }
+    return buf;
+  }
+  function init() {
+    if (ac) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ac = new AC();
+    comp = ac.createDynamicsCompressor();
+    comp.threshold.value = -18; comp.knee.value = 24; comp.ratio.value = 6;
+    master = ac.createGain(); master.gain.value = 0.9;
+    comp.connect(master); master.connect(ac.destination);
+    ['ambience','sfx','voice','body'].forEach(n => {
+      const g = ac.createGain(); g.connect(comp); buses[n] = g;
+    });
+    rev = ac.createConvolver(); rev.buffer = impulse(2.2, 2.6);
+    const rg = ac.createGain(); rg.gain.value = 0.35; rev.connect(rg); rg.connect(comp);
+    // one noise buffer reused by every noise-based sound
+    const n = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate);
+    const d = n.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    noiseBuf = n;
+    buildAmbience();
+  }
+  function noise(dur, filterType, freq, q, gainVal, bus, when) {
+    if (!ac || muted) return null;
+    const t0 = (when || ac.currentTime);
+    const src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    const f = ac.createBiquadFilter(); f.type = filterType; f.frequency.value = freq; f.Q.value = q || 1;
+    const g = ac.createGain(); g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(gainVal, t0 + Math.min(0.05, dur * 0.2));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(f); f.connect(g); g.connect(buses[bus || 'sfx']);
+    src.start(t0); src.stop(t0 + dur + 0.05);
+    const node = { src, g };
+    live.add(node); src.onended = () => live.delete(node);
+    return node;
+  }
+  function tone(freq, dur, type, gainVal, bus, when, glideTo) {
+    if (!ac || muted) return;
+    const t0 = when || ac.currentTime;
+    const o = ac.createOscillator(); o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t0);
+    if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t0 + dur);
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(gainVal, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(buses[bus || 'sfx']);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+  function buildAmbience() {
+    // rain on the tent canvas: bandpassed noise, two layers so it never sounds looped
+    const mk = (freq, q, gain) => {
+      const src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+      const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+      const g = ac.createGain(); g.gain.value = 0;
+      src.connect(f); f.connect(g); g.connect(buses.ambience);
+      src.start(); return g;
+    };
+    rainGain = mk(2200, 0.7, 0);
+    const rainLow = mk(700, 0.9, 0);
+    windGain = mk(320, 0.5, 0);
+    rainGain._low = rainLow;
+    ambOn = true;
+  }
+  function ambience(level) {            // 0..1 rain, plus wind tied to it
+    if (!ac || !rainGain) return;
+    const t = ac.currentTime;
+    rainGain.gain.setTargetAtTime(0.10 * level, t, 1.2);
+    rainGain._low.gain.setTargetAtTime(0.16 * level, t, 1.6);
+    windGain.gain.setTargetAtTime(0.05 + 0.10 * level, t, 2.0);
+  }
+  function duck(on) {
+    if (!ac || ducked === on) return;
+    ducked = on;
+    const t = ac.currentTime, v = on ? 0.25 : 1;
+    buses.ambience.gain.setTargetAtTime(v, t, 0.35);
+    buses.sfx.gain.setTargetAtTime(on ? 0.5 : 1, t, 0.35);
+  }
+  function setReverb(kind) {
+    if (!ac || !rev) return;
+    const secs = kind === 'out' ? 3.2 : kind === 'school' ? 1.8 : 1.2;
+    rev.buffer = impulse(secs, kind === 'out' ? 2.2 : 3.0);
+  }
+  function mute(on) { muted = on; if (master) master.gain.value = on ? 0 : 0.9; }
+
+  /* --- one-shots --- */
+  const S = {
+    step(surface) {
+      const f = surface === 'water' ? 1400 : surface === 'cloth' ? 2600 : 800;
+      noise(0.13, 'lowpass', f, 1, 0.16, 'body');
+      if (surface === 'water') noise(0.20, 'bandpass', 3200, 1.2, 0.07, 'body');
+    },
+    cough(who) {
+      const base = who === 'grandma' ? 150 : 210;
+      noise(0.18, 'bandpass', base * 3.2, 2.2, 0.22, 'body');
+      tone(base, 0.16, 'sawtooth', 0.05, 'body');
+    },
+    breath(hard) { noise(0.28, 'bandpass', hard ? 900 : 620, 1.4, hard ? 0.10 : 0.05, 'body'); },
+    drop() { tone(1600 + Math.random() * 900, 0.10, 'sine', 0.05, 'ambience'); },
+    thunder(far) {
+      const d = far ? 2.6 : 1.4;
+      noise(d, 'lowpass', far ? 180 : 320, 0.8, far ? 0.14 : 0.30, 'ambience');
+      tone(far ? 46 : 62, d, 'sine', far ? 0.10 : 0.20, 'ambience', null, 28);
+    },
+    fire() { noise(0.05, 'highpass', 2400, 1, 0.05, 'ambience'); },
+    heartbeat(n) {
+      for (let i = 0; i < (n || 2); i++) {
+        const t = ac.currentTime + i * 0.62;
+        tone(52, 0.16, 'sine', 0.24, 'body', t);
+        tone(44, 0.14, 'sine', 0.16, 'body', t + 0.22);
+      }
+    },
+    tinnitus(secs) { tone(3100, secs, 'sine', 0.06, 'sfx'); },
+    birds() { for (let i = 0; i < 4; i++) tone(2200 + Math.random() * 900, 0.14, 'sine', 0.035, 'ambience', ac.currentTime + i * 0.35); },
+    blip(who) {                        // the soft line tone, per character
+      const map = { 'يوسف':330, 'سلمى':480, 'الجدة':240, 'أبو سعيد':280, 'أحمد':420,
+                    'المعلمة هدى':380, 'الممرض':300, 'أم خليل':360, 'الراوي':200 };
+      tone(map[who] || 340, 0.14, 'triangle', 0.045, 'voice');
+    },
+    silence(secs) {                    // the dramatic tool: cut everything
+      if (!ac) return;
+      const t = ac.currentTime;
+      buses.ambience.gain.setTargetAtTime(0.0001, t, 0.15);
+      setTimeout(() => { if (!ducked) buses.ambience.gain.setTargetAtTime(1, ac.currentTime, 1.6); }, secs * 1000);
+    }
+  };
+  return { init, ambience, duck, setReverb, mute, S,
+           get ready() { return !!ac; },
+           get ctx() { return ac; } };
+})();
+
+/* the speech button exists only when the device really has an Arabic voice */
+let arVoice = null;
+function findArabicVoice() {
+  if (!('speechSynthesis' in window)) return;
+  const pick = () => {
+    const vs = speechSynthesis.getVoices() || [];
+    arVoice = vs.find(v => /^ar/i.test(v.lang)) || null;
+  };
+  pick();
+  speechSynthesis.onvoiceschanged = pick;
+}
+function speak(text, who) {
+  if (!arVoice || !settings.sound) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.voice = arVoice; u.lang = arVoice.lang;
+  const kid = who === 'سلمى', old = who === 'الجدة';
+  u.pitch = kid ? 1.5 : old ? 0.75 : 1;
+  u.rate = kid ? 1.15 : old ? 0.82 : 0.95;
+  Audio2.duck(true);
+  u.onend = () => Audio2.duck(false);
+  speechSynthesis.speak(u);
+}
+
+/* ---------- 7. canvas, layout, orientation ---------- */
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+function fit() {
+  const dpr = Math.min(window.devicePixelRatio || 1, CFG.maxDPR);
+  canvas.width = CFG.W * dpr; canvas.height = CFG.H * dpr;
+  const s = Math.min(window.innerWidth / CFG.W, window.innerHeight / CFG.H);
+  canvas.style.width = (CFG.W * s) + 'px';
+  canvas.style.height = (CFG.H * s) + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.direction = 'rtl';
+  portrait = window.innerHeight > window.innerWidth * 1.05;
+}
+let portrait = false;
+addEventListener('resize', fit);
+addEventListener('orientationchange', () => setTimeout(fit, 120));
+
+/* ---------- 8. input ---------- */
 const keys = Object.create(null);
-const joy = { active: false, id: null, dx: 0, dy: 0 };
-const act = { held: false };
-
-addEventListener('keydown', e => {
-  keys[e.key.toLowerCase()] = true;
-  if (e.key === ' ') { e.preventDefault(); advanceDialogue(); }
-  if (e.key === 'e' || e.key === 'E') tryInteract();
-});
-addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
-
+const joy = { on:false, id:null, dx:0, dy:0 };
 function toGame(ev) {
   const r = canvas.getBoundingClientRect();
-  return { x: (ev.clientX - r.left) / r.width * CFG.W, y: (ev.clientY - r.top) / r.height * CFG.H };
+  return { x:(ev.clientX - r.left) / r.width * CFG.W, y:(ev.clientY - r.top) / r.height * CFG.H };
 }
-function inCircle(p, c) { return Math.hypot(p.x - c.cx, p.y - c.cy) <= c.r * 1.45; }
+function inCircle(p, c, k) { return Math.hypot(p.x - c.cx, p.y - c.cy) <= c.r * (k || 1.35); }
 
 canvas.addEventListener('pointerdown', ev => {
+  Audio2.init();
   const p = toGame(ev);
-  if (inCircle(p, CFG.joy) && joy.id === null) {
-    joy.active = true; joy.id = ev.pointerId; updateJoy(p);
-  } else if (inCircle(p, CFG.act)) {
-    act.held = true; tryInteract();
-  } else {
-    // anywhere else on the dialogue box or the strip advances the dialogue
-    advanceDialogue();
+  if (portrait) { fit(); return; }
+  if (state.screen === 'play') {
+    if (inCircle(p, CFG.joy) && joy.id === null) { joy.on = true; joy.id = ev.pointerId; setJoy(p); return; }
+    if (inCircle(p, CFG.act)) { if (dialogue.open) nextLine(); else if (decision.open) {} else interact(); return; }
+    if (decision.open) { decisionHit(p); return; }
+    if (speechBtn && p.x > speechBtn.x && p.x < speechBtn.x + speechBtn.w &&
+        p.y > speechBtn.y && p.y < speechBtn.y + speechBtn.h) {
+      speak(dialogue.full, dialogue.who); return;
+    }
+    if (dialogue.open) { nextLine(); return; }
+    if (p.y > CFG.topbar.y + CFG.topbar.h && p.x < 60) { /* corner: nothing */ }
   }
-  canvas.setPointerCapture && canvas.setPointerCapture(ev.pointerId);
+  uiHit(p);
 });
-canvas.addEventListener('pointermove', ev => {
-  if (ev.pointerId !== joy.id) return;
-  updateJoy(toGame(ev));
-});
-function endPointer(ev) {
-  if (ev.pointerId === joy.id) { joy.active = false; joy.id = null; joy.dx = 0; joy.dy = 0; }
-  act.held = false;
-}
-canvas.addEventListener('pointerup', endPointer);
-canvas.addEventListener('pointercancel', endPointer);
-
-function updateJoy(p) {
+canvas.addEventListener('pointermove', ev => { if (ev.pointerId === joy.id) setJoy(toGame(ev)); });
+function release(ev) { if (ev.pointerId === joy.id) { joy.on = false; joy.id = null; joy.dx = 0; joy.dy = 0; } }
+canvas.addEventListener('pointerup', release);
+canvas.addEventListener('pointercancel', release);
+function setJoy(p) {
   let dx = p.x - CFG.joy.cx, dy = p.y - CFG.joy.cy;
-  const d = Math.hypot(dx, dy), max = CFG.joy.r;
-  if (d > max) { dx = dx / d * max; dy = dy / d * max; }
-  joy.dx = dx / max; joy.dy = dy / max;      // both in -1..1
+  const d = Math.hypot(dx, dy), m = CFG.joy.r;
+  if (d > m) { dx = dx / d * m; dy = dy / d * m; }
+  joy.dx = dx / m; joy.dy = dy / m;
+}
+addEventListener('keydown', e => {
+  Audio2.init();
+  const k = e.key.toLowerCase();
+  keys[k] = true;
+  if (k === ' ' || k === 'enter') { e.preventDefault(); if (state.screen === 'play') { dialogue.open ? nextLine() : interact(); } }
+  if (k === 'escape' && state.screen === 'play') { save(); state.screen = 'title'; }
+});
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (state.screen === 'play') save(); paused = true; }
+  else { paused = false; last = performance.now(); requestAnimationFrame(frame); }
+});
+let paused = false;
+
+/* ---------- 9. the day engine: scenes -> beats ---------- */
+let beats = [], beatIdx = 0, curBg = 'bg_tent';
+const dialogue = { open:false, lines:[], i:0, shown:0, full:'', who:'', t:0, hold:false };
+const decision = { open:false, prompt:'', options:[], hover:-1 };
+
+function dayData(n) { return BOOK.days.find(d => d.n === n) || BOOK.days[0]; }
+
+/* Turn one day's scenes into a flat list of beats the player walks through. */
+function buildBeats(day) {
+  const list = [];
+  const d = dayData(day);
+  d.scenes.forEach((sc, si) => {
+    if (sc.stage && sc.stage.length) list.push({ kind:'stage', stage:sc.stage });
+    if (sc.type === 'decision') {
+      list.push({ kind:'decision', prompt:sc.prompt, id:sc.id, options:sc.options });
+    } else if (sc.lines.length) {
+      list.push({ kind:'lines', lines:sc.lines });
+    }
+  });
+  list.push({ kind:'endday' });
+  return list;
 }
 
-/* -----------------------------------------------------------------------------
-   7. PLAYER — walks inside the strip. Height comes from the background's own
-   scale constant so the character is never eyeballed against the art.
-   -------------------------------------------------------------------------- */
-let BG = null, drawScale = 1, groundLineY = 0, farLineY = 0;
-
-function setupBackground(key) {
-  BG = BACKGROUNDS[key];
-  drawScale = CFG.W / BG.w;                                  // source px -> strip px
-  groundLineY = CFG.strip.y + BG.groundY * drawScale;        // near plane, canvas space
-  farLineY = CFG.strip.y + BG.h * 0.55 * drawScale;          // where the walkable band ends
-  state.player.y = clamp(state.player.y || groundLineY, farLineY, groundLineY);
+function startDay(n) {
+  state.day = n;
+  beats = buildBeats(n);
+  beatIdx = 0;
+  curBg = (DAY_BG[n] || ['bg_tent'])[0];
+  Audio2.ambience(n >= 5 ? 0.85 : n >= 2 ? 0.55 : 0.7);
+  Audio2.setReverb(curBg === 'bg_tent' ? 'tent' : 'out');
+  state.player.x = CFG.W / 2; state.player.y = groundLine();
+  advanceBeat();
 }
 
-function ppmAt(yCanvas) {
-  // nearer to the bottom of the painting = bigger pixels per metre
-  const t = (yCanvas - farLineY) / Math.max(1, groundLineY - farLineY); // 0 far, 1 near
-  return BG.ppmFar + (BG.ppm - BG.ppmFar) * clamp(t, 0, 1);
+function advanceBeat() {
+  if (beatIdx >= beats.length) { endDay(); return; }
+  const b = beats[beatIdx];
+  if (b.kind === 'stage') { beatIdx++; advanceBeat(); return; }
+  if (b.kind === 'lines') {
+    const f = FOCUS[state.day];
+    if (f && beatIdx === f.line) focusProp = { file:f.prop, t:0, dur:f.dur };
+    sayLines(b.lines);
+    return;
+  }
+  if (b.kind === 'decision') { openDecision(b); return; }
+  if (b.kind === 'endday') { endDay(); }
 }
 
+function sayLines(lines) {
+  dialogue.lines = lines.slice();
+  dialogue.i = 0; dialogue.open = true;
+  beginLine();
+}
+function beginLine() {
+  const l = dialogue.lines[dialogue.i];
+  dialogue.full = l.text; dialogue.who = l.who;
+  dialogue.shown = 0; dialogue.t = 0;
+  Audio2.S.blip(l.who);
+  Audio2.duck(l.who !== 'الراوي');
+  if (state.sound && !settings.reduceMotion) { /* no-op, keeps the branch readable */ }
+  if (l.who === 'الراوي') Audio2.S.silence(1.2);
+}
+function nextLine() {
+  const l = dialogue.lines[dialogue.i];
+  if (dialogue.shown < dialogue.full.length) { dialogue.shown = dialogue.full.length; return; }
+  dialogue.i++;
+  if (dialogue.i >= dialogue.lines.length) {
+    dialogue.open = false;
+    Audio2.duck(false);
+    beatIdx++;
+    advanceBeat();
+  } else beginLine();
+}
+
+function interact() {
+  if (state.screen !== 'play') return;
+  if (dialogue.open) { nextLine(); return; }
+  if (decision.open) return;              // the choice is made on the two option cards
+  beatIdx++; advanceBeat();               // nothing pending: step the day forward
+}
+
+function openDecision(b) {
+  decision.open = true;
+  decision.prompt = b.prompt;
+  decision.options = b.options;
+  dialogue.open = false;
+  Audio2.duck(false);
+  Audio2.S.blip('يوسف');
+}
+function decisionHit(p) {
+  const n = decision.options.length;
+  for (let i = 0; i < n; i++) {
+    const r = optionRect(i, n);
+    if (p.x > r.x && p.x < r.x + r.w && p.y > r.y && p.y < r.y + r.h) { pickOption(i); return; }
+  }
+}
+function optionRect(i, n) {
+  const w = 520, h = 96, gap = 28;
+  const total = n * w + (n - 1) * gap;
+  return { x: CFG.W / 2 - total / 2 + i * (w + gap), y: 300, w, h };
+}
+function pickOption(i) {
+  const o = decision.options[i];
+  decision.open = false;
+  // apply the meters silently: no number moves on screen during the choice
+  Object.keys(o.effects || {}).forEach(k => {
+    state.meters[k] = clamp((state.meters[k] || 0) + o.effects[k], 0, 100);
+  });
+  (o.flags || []).forEach(f => { state.flags[f] = true; });
+  state.flags['chose_' + (o.key || i)] = true;
+  beatIdx++;
+  if (o.lines && o.lines.length) {
+    const rest = beats.slice(beatIdx);
+    beats = beats.slice(0, beatIdx).concat([{ kind:'lines', lines:o.lines }], rest);
+  }
+  advanceBeat();
+}
+
+function endDay() {
+  // day decay: the family gets worse whatever the player did
+  METERS.forEach(m => { state.meters[m.key] = clamp(state.meters[m.key] - (DECAY[m.key] || 0), 0, 100); });
+  if (state.day === 5) { Audio2.S.thunder(false); Audio2.S.tinnitus(3.5); }
+  if (state.day === 9) { Audio2.S.silence(2); }
+  unlockAlbum(state.day);
+  save();
+  if (state.day >= 10) { finishGame(); return; }
+  state.screen = 'daycard'; dayCardUntil = performance.now() + 2100;
+  setTimeout(() => { if (state.screen === 'daycard') { startDay(state.day + 1); state.screen = 'play'; } }, 2100);
+}
+
+function unlockAlbum(day) {
+  ALBUM.forEach((a, i) => { if (a.day <= day && state.album.indexOf(i) < 0) state.album.push(i); });
+}
+
+/* the four endings from the book, chosen by meters and by how the player chose */
+function finishGame() {
+  const m = state.meters;
+  let e;
+  if (m.salma < 32) e = 2;                          // الفقد الكبير
+  else if (m.morale < 34) e = 3;                    // الصمت
+  else if (m.salma >= 62 && m.morale >= 62) e = 0;  // الأمل
+  else e = 1;                                       // الصمود
+  state.ending = e;
+  state.screen = 'ending';
+  save();
+  Audio2.ambience(0.25);
+  if (e === 3) Audio2.S.silence(3);
+  if (e === 0) Audio2.S.birds();
+}
+const ENDINGS = [
+  { title:'نهاية الأمل', body:'طلع الصبح، ويوسف ابتسم ابتسامة صغيرة أول مرة من عشرة أيام.' },
+  { title:'نهاية الصمود', body:'نجوا بصعوبة. يمسك يوسف يد سلمى، ويكمّلوا.' },
+  { title:'نهاية الفقد الكبير', body:'سلمى تعبت أكتر من قدر الخيمة. تحتاج مستشفى بعيد، والطريق طويل.' },
+  { title:'نهاية الصمت', body:'يجلس يوسف صامتاً عند باب الخيمة، والمطر يرجع.' }
+];
+
+/* ---------- 10. player ---------- */
+let focusProp = null;
+/* The dialogue band covers the bottom of the plate, so the walkable ground line
+   is capped just above it. Without this the character stands behind the box. */
+function groundLine() {
+  const b = BGS[curBg];
+  const painted = b ? CFG.H * (b.groundY / b.h) : CFG.H * 0.8;
+  return Math.min(painted, CFG.dialogue.y - 26);
+}
+function farLine() {
+  return Math.min(groundLine() - 150, CFG.H * 0.46);
+}
+function ppmAt(y) {
+  const b = BGS[curBg] || BGS.bg_tent;
+  const near = groundLine(), far = farLine();
+  const t = clamp((y - far) / Math.max(1, near - far), 0, 1);
+  return b.ppmFar + (b.ppm - b.ppmFar) * t;
+}
 function updatePlayer(dt) {
   let ix = 0, iy = 0;
-  if (joy.active) { ix = joy.dx; iy = joy.dy; }
+  if (joy.on) { ix = joy.dx; iy = joy.dy; }
   if (keys['arrowleft'] || keys['a']) ix = -1;
   if (keys['arrowright'] || keys['d']) ix = 1;
   if (keys['arrowup'] || keys['w']) iy = -1;
   if (keys['arrowdown'] || keys['s']) iy = 1;
-
   const mag = Math.hypot(ix, iy);
-  state.moving = mag > 0.12;
-  if (state.moving) {
+  state.player.moving = mag > 0.15;
+  if (state.player.moving) {
     const nx = ix / (mag || 1), ny = iy / (mag || 1);
-    const speed = CFG.walkSpeed * dt * (0.72 + 0.28 * mag);
-    state.player.x = clamp(state.player.x + nx * speed, 54, CFG.W - 54);
-    state.player.y = clamp(state.player.y + ny * speed * 0.55, farLineY, groundLineY);
-    if (Math.abs(nx) > 0.15) state.facing = nx > 0 ? 1 : -1;
+    state.player.x = clamp(state.player.x + nx * CFG.walk * dt, 70, CFG.W - 70);
+    state.player.y = clamp(state.player.y + ny * CFG.walk * dt * 0.5, farLine(), groundLine());
+    if (Math.abs(nx) > 0.2) state.player.facing = nx > 0 ? 1 : -1;
+    stepTimer -= dt;
+    if (stepTimer <= 0) { stepTimer = 0.42; Audio2.S.step(state.day >= 2 ? 'mud' : 'cloth'); }
   }
 }
+let stepTimer = 0;
 
-function playerHeight() { return CFG.yousefM * ppmAt(state.player.y) * drawScale; }
+/* ---------- 11. drawing ---------- */
+let rain = [], lantern = 0, saveFlash = 0, dayCardUntil = 0;
+for (let i = 0; i < 160; i++) rain.push({ x: Math.random() * CFG.W, y: Math.random() * CFG.H, l: 8 + Math.random() * 18, s: 500 + Math.random() * 500 });
 
-/* -----------------------------------------------------------------------------
-   8. INTERACTION — stage 1 has one engine-level marker: standing at the tent
-   mouth advances the day. Stage 3 replaces this with real day beats.
-   -------------------------------------------------------------------------- */
-const MARKER = { x: 176, y: 0, r: 74 };   // y filled in after the background loads
-
-function markerDistance() {
-  return Math.hypot(state.player.x - MARKER.x, state.player.y - MARKER.y);
-}
-function canInteract() { return markerDistance() < MARKER.r; }
-
-let lastInteract = 0;
-function tryInteract() {
-  const now = performance.now();
-  if (now - lastInteract < 600) return;
-  lastInteract = now;
-  if (dialogue.open) { advanceDialogue(); return; }
-  if (canInteract()) nextDay();
-}
-
-function nextDay() {
-  state.day = state.day % DATA.days.length + 1;
-  DATA.meters.forEach(m => {
-    const d = DATA.decay[m.key] || 0;
-    state.meters[m.key] = clamp(state.meters[m.key] - d, 0, 100);
-  });
-  state.screen = 'dayCard';
-  state.cardUntil = performance.now() + 1500;
-  save();                                  // autosave after each day, per the book
-}
-
-/* -----------------------------------------------------------------------------
-   9. DIALOGUE — Arabic RTL, name plate, typewriter reveal, tap to advance.
-   -------------------------------------------------------------------------- */
-const dialogue = { open: false, lines: [], i: 0, shown: 0, full: '', t: 0 };
-
-function say(lines) {
-  dialogue.lines = lines.slice();
-  dialogue.i = 0;
-  dialogue.open = dialogue.lines.length > 0;
-  startLine();
-}
-function startLine() {
-  const l = dialogue.lines[dialogue.i];
-  dialogue.full = l ? l.text : '';
-  dialogue.shown = 0;
-  dialogue.t = 0;
-}
-function advanceDialogue() {
-  if (!dialogue.open) return;
-  const l = dialogue.lines[dialogue.i];
-  if (dialogue.shown < dialogue.full.length) { dialogue.shown = dialogue.full.length; return; }
-  dialogue.i++;
-  if (dialogue.i >= dialogue.lines.length) { dialogue.open = false; dialogue.lines = []; }
-  else startLine();
-}
-function updateDialogue(dt) {
-  if (!dialogue.open) return;
-  dialogue.t += dt;
-  const cps = 34;                                   // characters per second
-  dialogue.shown = Math.min(dialogue.full.length, Math.floor(dialogue.t * cps));
-}
-
-/* -----------------------------------------------------------------------------
-   10. EFFECTS — code draws only weather and light. Rain, a wet sheen on the
-   ground, a slow lantern glow, a light vignette.
-   -------------------------------------------------------------------------- */
-const rain = [];
-for (let i = 0; i < 150; i++) {
-  rain.push({ x: Math.random() * CFG.W, y: CFG.strip.y + Math.random() * CFG.strip.h,
-              len: 10 + Math.random() * 22, sp: 420 + Math.random() * 520,
-              a: 0.10 + Math.random() * 0.22 });
-}
-
-function drawRain(dt, alpha) {
-  const ctx2 = ctx;
-  ctx2.save();
-  ctx2.strokeStyle = 'rgba(190,214,236,' + (alpha) + ')';
-  ctx2.lineWidth = 1.4;
-  ctx2.beginPath();
-  for (const r of rain) {
-    r.y += r.sp * dt;
-    r.x -= r.sp * dt * 0.16;
-    if (r.y > CFG.strip.y + CFG.strip.h) { r.y = CFG.strip.y - 20; r.x = Math.random() * (CFG.W + 80); }
-    if (r.x < -30) r.x = CFG.W + 20;
-    ctx2.moveTo(r.x, r.y);
-    ctx2.lineTo(r.x - r.len * 0.16, r.y + r.len);
-  }
-  ctx2.stroke();
-  ctx2.restore();
-}
-
-let lanternPhase = 0;
-function drawLanternGlow(dt) {
-  lanternPhase += dt;
-  const flicker = 0.86 + Math.sin(lanternPhase * 3.1) * 0.05 + Math.sin(lanternPhase * 7.7) * 0.03;
-  const cx = CFG.W * 0.52, cy = CFG.strip.y + 150;
-  const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, 300 * flicker);
-  g.addColorStop(0, 'rgba(255,196,110,' + (0.30 * flicker) + ')');
-  g.addColorStop(0.45, 'rgba(255,170,80,0.10)');
-  g.addColorStop(1, 'rgba(255,150,60,0)');
+function drawBackground() {
+  const b = BGS[curBg];
+  const key = 'bg_' + curBg;
   ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  ctx.fillStyle = g;
-  ctx.fillRect(CFG.strip.x || 0, CFG.strip.y, CFG.W, CFG.strip.h);
+  if (IMG[key]) {
+    // cover-fit: fills 1280x720 with at most a 3% centred crop, art untouched
+    const s = Math.max(CFG.W / IMG[key].width, CFG.H / IMG[key].height);
+    const w = IMG[key].width * s, h = IMG[key].height * s;
+    ctx.drawImage(IMG[key], (CFG.W - w) / 2, (CFG.H - h) / 2, w, h);
+  } else placeholder(0, 0, CFG.W, CFG.H, b ? b.src : 'background');
   ctx.restore();
 }
-
-function drawVignette() {
-  const g = ctx.createRadialGradient(CFG.W / 2, CFG.H * 0.42, CFG.H * 0.28, CFG.W / 2, CFG.H * 0.42, CFG.H * 0.78);
-  g.addColorStop(0, 'rgba(0,0,0,0)');
-  g.addColorStop(1, 'rgba(0,0,0,0.45)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, CFG.W, CFG.H);
-}
-
-/* -----------------------------------------------------------------------------
-   11. DRAWING — background strip, Yousef, marker, meters, controls, dialogue.
-   -------------------------------------------------------------------------- */
-function fitCanvas() {
-  const dpr = Math.min(window.devicePixelRatio || 1, CFG.maxDPR);
-  canvas.width = CFG.W * dpr;
-  canvas.height = CFG.H * dpr;
-  const scale = Math.min(window.innerWidth / CFG.W, window.innerHeight / CFG.H);
-  canvas.style.width = (CFG.W * scale) + 'px';
-  canvas.style.height = (CFG.H * scale) + 'px';
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.direction = 'rtl';
-}
-addEventListener('resize', fitCanvas);
-
-function drawStrip() {
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(0, CFG.strip.y, CFG.W, CFG.strip.h);
-  ctx.clip();
-  if (IMAGES.bg_tent) {
-    ctx.drawImage(IMAGES.bg_tent, 0, CFG.strip.y, CFG.W, CFG.strip.h);
-  } else {
-    placeholder(0, CFG.strip.y, CFG.W, CFG.strip.h, 'bg_tent.png');
-  }
-  ctx.restore();
-}
-
-function drawMarker(now) {
-  if (!canInteract()) return;
-  const pulse = 0.5 + 0.5 * Math.sin(now / 320);
-  ctx.save();
-  ctx.strokeStyle = 'rgba(255,214,140,' + (0.35 + 0.4 * pulse) + ')';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(MARKER.x, MARKER.y - 8, 26 + pulse * 8, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.restore();
-}
-
-function drawPlayer() {
-  const h = playerHeight();
-  const img = state.moving ? IMAGES.yousef_walk : IMAGES.yousef_idle;
-  const w = img ? h * img.width / img.height : h * 0.45;
-  const x = state.player.x - w / 2;
-  const y = state.player.y - h;
-  ctx.save();
-  if (state.facing < 0) {                       // flip by transform only, never redrawn
-    ctx.translate(state.player.x, 0);
-    ctx.scale(-1, 1);
-    ctx.translate(-state.player.x, 0);
-  }
-  if (img) ctx.drawImage(img, x, y, w, h);
-  else placeholder(x, y, w, h, 'yousef_idle.png');
-  ctx.restore();
-}
-
 function placeholder(x, y, w, h, name) {
   ctx.save();
-  ctx.setLineDash([8, 7]);
-  ctx.strokeStyle = 'rgba(210,220,235,0.55)';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(x + 1, y + 1, w - 2, h - 2);
-  ctx.setLineDash([]);
-  ctx.fillStyle = 'rgba(210,220,235,0.75)';
-  ctx.font = '16px ' + CFG.font;
-  ctx.textAlign = 'center';
+  ctx.setLineDash([9, 8]); ctx.strokeStyle = 'rgba(210,220,235,0.5)'; ctx.lineWidth = 2;
+  ctx.strokeRect(x + 2, y + 2, w - 4, h - 4); ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(210,220,235,0.7)'; ctx.font = '18px ' + CFG.font;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(name, x + w / 2, y + h / 2);
   ctx.restore();
 }
-
-/* --- top chips: day, time of day, save state. Arabic digits are kept in their
-       own chips because small Arabic text renders numbers as stray marks. --- */
-let saveFlash = 0;
-function flashSave() { saveFlash = 1.6; }
-
-function drawTopBar(dt) {
-  const day = DATA.days[state.day - 1];
-  const y = CFG.topBar.y, h = CFG.topBar.h;
-  chip(CFG.W - 26, y, 150, h, 'اليوم ' + toArabicDigits(state.day), '#e8dcc2');
-  chip(CFG.W - 26 - 158, y, 138, h, 'ليل', '#b9c8da');
-  if (saveFlash > 0) {
-    saveFlash -= dt;
-    chip(26, y, 118, h, 'حُفظ', '#8fbf9a', true);
-  }
-}
-
-function chip(rightX, y, w, h, text, colour, leftSide) {
+function drawRain(dt) {
   ctx.save();
+  ctx.strokeStyle = 'rgba(190,214,236,0.18)'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (const r of rain) {
+    r.y += r.s * dt; r.x -= r.s * dt * 0.15;
+    if (r.y > CFG.H) { r.y = -20; r.x = Math.random() * (CFG.W + 60); }
+    if (r.x < -20) r.x = CFG.W + 20;
+    ctx.moveTo(r.x, r.y); ctx.lineTo(r.x - r.l * 0.15, r.y + r.l);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+function drawLight(dt) {
+  lantern += dt;
+  const flick = 0.86 + Math.sin(lantern * 3.1) * 0.05 + Math.sin(lantern * 7.7) * 0.03;
+  const warm = curBg === 'bg_tent' || curBg === 'bg_tent_exterior_night';
+  const cx = warm ? CFG.W * 0.5 : CFG.W * 0.62, cy = warm ? CFG.H * 0.3 : CFG.H * 0.18;
+  const g = ctx.createRadialGradient(cx, cy, 8, cx, cy, 420 * flick);
+  g.addColorStop(0, warm ? 'rgba(255,196,110,' + (0.26 * flick) + ')' : 'rgba(190,205,225,0.10)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g;
+  ctx.fillRect(0, 0, CFG.W, CFG.H); ctx.restore();
+  const v = ctx.createRadialGradient(CFG.W / 2, CFG.H * 0.45, CFG.H * 0.3, CFG.W / 2, CFG.H * 0.45, CFG.H * 0.95);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.5)');
+  ctx.fillStyle = v; ctx.fillRect(0, 0, CFG.W, CFG.H);
+}
+function drawChar(key, x, y, h, facing) {
+  const im = IMG[key];
+  const w = im ? h * im.width / im.height : h * 0.45;
+  ctx.save();
+  if (facing < 0) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.translate(-x, 0); }
+  if (im) ctx.drawImage(im, x - w / 2, y - h, w, h);
+  else placeholder(x - w / 2, y - h, w, h, key + '.png');
+  ctx.restore();
+}
+function drawPlayer() {
+  const h = 1.30 * ppmAt(state.player.y) * (CFG.H / (BGS[curBg] ? BGS[curBg].h : 720));
+  drawChar(state.player.moving ? 'yousef_walk' : 'yousef_idle', state.player.x, state.player.y, h, state.player.facing);
+}
+function drawSalma() {
+  if (state.day < 2) return;
+  const h = 1.05 * ppmAt(state.player.y) * (CFG.H / (BGS[curBg] ? BGS[curBg].h : 720));
+  const x = state.player.x - 120 * state.player.facing;
+  drawChar(state.player.moving ? 'salma_walk' : 'salma_idle', x, state.player.y + 4, h, state.player.facing);
+}
+function drawFocusProp(dt) {
+  if (!focusProp) return;
+  focusProp.t += dt;
+  const k = Math.min(1, focusProp.t / focusProp.dur);
+  const im = IMG['prop_' + focusProp.file];
+  const size = 150 + 190 * k;
+  const a = k < 0.15 ? k / 0.15 : (k > 0.85 ? (1 - k) / 0.15 : 1);
+  ctx.save(); ctx.globalAlpha = clamp(a, 0, 1);
+  if (im) ctx.drawImage(im, CFG.W / 2 - size / 2, CFG.H * 0.62 - size * 0.75, size, size * im.height / im.width);
+  else placeholder(CFG.W / 2 - size / 2, CFG.H * 0.62 - size * 0.75, size, size, focusProp.file);
+  ctx.restore();
+  if (k >= 1) focusProp = null;
+}
+function drawTop() {
+  const d = dayData(state.day);
+  chip(CFG.W - 18, CFG.topbar.y, 168, CFG.topbar.h, 'اليوم ' + ar(state.day), '#e8dcc2');
+  chip(CFG.W - 18 - 176, CFG.topbar.y, 132, CFG.topbar.h, d.title.length > 14 ? d.title.slice(0, 14) + '…' : d.title, '#b9c8da');
+  if (saveFlash > 0) { chip(18, CFG.topbar.y, 108, CFG.topbar.h, 'حُفظ', '#8fbf9a', true); }
+}
+function chip(rightX, y, w, h, text, colour, leftSide) {
   const x = leftSide ? rightX : rightX - w;
-  ctx.fillStyle = 'rgba(16,22,30,0.72)';
-  roundRect(x, y, w, h, 12); ctx.fill();
+  ctx.fillStyle = 'rgba(12,17,24,0.72)'; roundRect(x, y, w, h, 12); ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.lineWidth = 1; roundRect(x, y, w, h, 12); ctx.stroke();
-  ctx.fillStyle = colour;
-  ctx.font = '22px ' + CFG.font;
+  ctx.fillStyle = colour; ctx.font = '21px ' + CFG.font;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
   ctx.fillText(text, x + w / 2, y + h / 2 + 1);
-  ctx.restore();
 }
-
-/* --- the four meters. They only fall, and the bar colour shifts as they do. --- */
-function drawMeters() {
-  const { y, h, padX } = CFG.meters;
-  const rowH = h / DATA.meters.length;
-  DATA.meters.forEach((m, i) => {
-    const ry = y + i * rowH;
-    const v = state.meters[m.key];
-    ctx.save();
-    ctx.fillStyle = 'rgba(228,236,246,0.88)';
-    ctx.font = '24px ' + CFG.font;
-    ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
-    ctx.fillText(m.label, CFG.W - padX, ry + rowH / 2);
-
-    const barW = 400, barH = 14;
-    const bx = CFG.W - padX - 132 - barW, by = ry + rowH / 2 - barH / 2;
-    ctx.fillStyle = 'rgba(255,255,255,0.10)';
-    roundRect(bx, by, barW, barH, 7); ctx.fill();
-    ctx.fillStyle = m.colour;
-    const w = Math.max(0, Math.min(1, v / 100)) * barW;
-    roundRect(bx + barW - w, by, w, barH, 7); ctx.fill();   // fills from the right, RTL
-    ctx.fillStyle = 'rgba(228,236,246,0.65)';
-    ctx.font = '18px ' + CFG.font;
-    ctx.textAlign = 'right';
-    ctx.fillText(toArabicDigits(Math.round(v)), bx - 16, ry + rowH / 2);
-    ctx.restore();
-  });
-}
-
-/* --- controls, drawn inside the canvas so nothing sits outside the letterbox --- */
-function drawControls() {
+/* Living meters: a quiet little icon per need, never a number. The icons are
+   plain interface glyphs (no characters, no faces), drawn dim so they sit under
+   the art instead of shouting over it. */
+function meterIcon(kind, cx, cy, r, col) {
   ctx.save();
-  ctx.fillStyle = 'rgba(12,17,24,0.55)';
-  ctx.beginPath(); ctx.arc(CFG.joy.cx, CFG.joy.cy, CFG.joy.r, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(CFG.joy.cx, CFG.joy.cy, CFG.joy.r, 0, Math.PI * 2); ctx.stroke();
-  const kx = CFG.joy.cx + joy.dx * CFG.joy.r, ky = CFG.joy.cy + joy.dy * CFG.joy.r;
-  ctx.fillStyle = 'rgba(226,236,248,0.72)';
-  ctx.beginPath(); ctx.arc(kx, ky, 38, 0, Math.PI * 2); ctx.fill();
-
-  const on = canInteract();
-  ctx.fillStyle = on ? 'rgba(214,178,104,0.85)' : 'rgba(255,255,255,0.10)';
-  ctx.beginPath(); ctx.arc(CFG.act.cx, CFG.act.cy, CFG.act.r, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = on ? 'rgba(255,226,170,0.95)' : 'rgba(255,255,255,0.16)';
-  ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(CFG.act.cx, CFG.act.cy, CFG.act.r, 0, Math.PI * 2); ctx.stroke();
-  ctx.fillStyle = on ? '#20180c' : 'rgba(226,236,248,0.45)';
-  ctx.font = '26px ' + CFG.font;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
-  ctx.fillText('تفاعل', CFG.act.cx, CFG.act.cy + 1);
-  ctx.restore();
-}
-
-/* --- dialogue box: Arabic RTL, name plate, typewriter text --- */
-function drawDialogue() {
-  if (!dialogue.open) return;
-  const { y, h } = CFG.dialogue;
-  const l = dialogue.lines[dialogue.i];
-  ctx.save();
-  ctx.fillStyle = 'rgba(10,14,20,0.88)';
-  roundRect(20, y, CFG.W - 40, h, 20); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.lineWidth = 1.5;
-  roundRect(20, y, CFG.W - 40, h, 20); ctx.stroke();
-
-  // name plate inside the box, top right, RTL
-  const nw = 178, nh = 42;
-  ctx.fillStyle = 'rgba(214,178,104,0.92)';
-  roundRect(CFG.W - 40 - nw, y + 12, nw, nh, 12); ctx.fill();
-  ctx.fillStyle = '#1b1409';
-  ctx.font = '24px ' + CFG.font;
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
-  ctx.fillText(l.who, CFG.W - 40 - nw / 2, y + 12 + nh / 2 + 1);
-
-  // body text, wrapped, right to left
-  ctx.fillStyle = '#e9eef6';
-  ctx.font = '30px ' + CFG.font;
-  ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.direction = 'rtl';
-  wrapText(dialogue.full.slice(0, dialogue.shown), CFG.W - 62, y + 70, CFG.W - 124, 44);
-
-  // tap to continue
-  if (dialogue.shown >= dialogue.full.length) {
-    const pulse = 0.85 + 0.15 * Math.sin(performance.now() / 340);
-    ctx.fillStyle = 'rgba(240,244,250,' + pulse + ')';
-    ctx.font = '23px ' + CFG.font;
-    ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
-    ctx.fillText('اضغط للمتابعة', 48, y + h - 22);
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+  if (kind === 'hunger') {                       // a shallow bowl
+    ctx.beginPath(); ctx.arc(cx, cy - r * 0.15, r * 0.82, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - r * 0.8, cy - r * 0.15); ctx.lineTo(cx + r * 0.8, cy - r * 0.15); ctx.stroke();
+  } else if (kind === 'cold') {                  // a snowflake
+    for (let i = 0; i < 3; i++) {
+      const a = i * Math.PI / 3;
+      ctx.beginPath();
+      ctx.moveTo(cx - Math.cos(a) * r, cy - Math.sin(a) * r);
+      ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+      ctx.stroke();
+    }
+  } else if (kind === 'salma') {                 // a heart
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + r * 0.7);
+    ctx.bezierCurveTo(cx - r * 1.3, cy - r * 0.15, cx - r * 0.5, cy - r * 1.05, cx, cy - r * 0.32);
+    ctx.bezierCurveTo(cx + r * 0.5, cy - r * 1.05, cx + r * 1.3, cy - r * 0.15, cx, cy + r * 0.7);
+    ctx.closePath(); ctx.stroke();
+  } else {                                       // a small sun
+    ctx.beginPath(); ctx.arc(cx, cy, r * 0.46, 0, 7); ctx.stroke();
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * r * 0.72, cy + Math.sin(a) * r * 0.72);
+      ctx.lineTo(cx + Math.cos(a) * r * 1.02, cy + Math.sin(a) * r * 1.02);
+      ctx.stroke();
+    }
   }
   ctx.restore();
 }
-
+function drawMeters() {
+  const { x, y, w, rowH } = CFG.meters;
+  METERS.forEach((m, i) => {
+    const ry = y + i * rowH, v = state.meters[m.key];
+    const icy = m.key === 'cold' ? 'rgba(150,186,214,0.8)' : m.key === 'hunger' ? 'rgba(214,178,104,0.75)'
+              : m.key === 'salma' ? 'rgba(206,132,132,0.8)' : 'rgba(178,186,206,0.8)';
+    meterIcon(m.key, x + w - 12, ry + rowH / 2, 11, icy);
+    const bx = x + 46, bw = 96, bh = 8, by = ry + rowH / 2 - bh / 2;
+    ctx.fillStyle = 'rgba(255,255,255,0.12)'; roundRect(bx, by, bw, bh, 4); ctx.fill();
+    ctx.fillStyle = m.colour;
+    const fw = Math.max(0, v / 100) * bw;
+    roundRect(bx + bw - fw, by, fw, bh, 4); ctx.fill();
+  });
+}
+function drawDialogue(dt) {
+  if (!dialogue.open) return;
+  const { y, h, padX } = CFG.dialogue;
+  dialogue.t += dt;
+  const cps = 32;
+  dialogue.shown = Math.min(dialogue.full.length, Math.floor(dialogue.t * cps));
+  const narrator = dialogue.who === 'الراوي';
+  ctx.save();
+  if (narrator) {
+    // the book asks for the narrator on a black screen: no art, no interface
+    ctx.fillStyle = 'rgba(2,3,5,0.985)'; ctx.fillRect(0, 0, CFG.W, CFG.H);
+    ctx.fillStyle = 'rgba(232,238,246,0.94)';
+    ctx.font = (state.textSize === 2 ? 40 : state.textSize === 0 ? 28 : 34) + 'px ' + CFG.font;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+    const shown = dialogue.full.slice(0, dialogue.shown).split('\n');
+    shown.forEach((t, i) => ctx.fillText(t, CFG.W / 2, CFG.H / 2 - (shown.length - 1) * 26 + i * 52));
+    if (dialogue.shown >= dialogue.full.length) {
+      ctx.fillStyle = 'rgba(240,244,250,' + (0.5 + 0.3 * Math.sin(performance.now() / 400)) + ')';
+      ctx.font = '20px ' + CFG.font;
+      ctx.fillText('اضغط للمتابعة', CFG.W / 2, CFG.H - 60);
+    }
+    ctx.restore();
+    return;
+  }
+  ctx.fillStyle = 'rgba(10,14,20,0.90)';
+  roundRect(24, y, CFG.W - 48, h, 18); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.lineWidth = 1.5;
+  roundRect(24, y, CFG.W - 48, h, 18); ctx.stroke();
+  const sizes = [26, 31, 36];
+  const fs = sizes[state.textSize] || 31;
+  const TB = CFG.textBox;
+  if (!narrator) {
+    ctx.font = '23px ' + CFG.font; ctx.direction = 'rtl';
+    const nw = Math.max(120, ctx.measureText(dialogue.who).width + 44), nh = 38;
+    const nx = TB.right - nw;
+    ctx.fillStyle = 'rgba(214,178,104,0.94)';
+    roundRect(nx, y + 10, nw, nh, 10); ctx.fill();
+    ctx.fillStyle = '#1b1409'; ctx.font = '23px ' + CFG.font;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+    ctx.fillText(dialogue.who, nx + nw / 2, y + 10 + nh / 2 + 1);
+  }
+  ctx.fillStyle = narrator ? '#dfe7f2' : '#e9eef6';
+  ctx.font = fs + 'px ' + CFG.font;
+  ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.direction = 'rtl';
+  const top = narrator ? y + 26 : y + 62;
+  wrapText(dialogue.full.slice(0, dialogue.shown), TB.right, top, TB.right - TB.left, fs + 12);
+  if (dialogue.shown >= dialogue.full.length) {
+    ctx.fillStyle = 'rgba(240,244,250,' + (0.82 + 0.18 * Math.sin(performance.now() / 340)) + ')';
+    ctx.font = '21px ' + CFG.font; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+    ctx.fillText('اضغط للمتابعة', TB.left, y + h - 14);
+  }
+  if (arVoice && !narrator) {
+    ctx.fillStyle = 'rgba(226,236,248,0.85)'; ctx.font = '20px ' + CFG.font;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText('🔊', TB.left + 8, y + h - 24);
+    speechBtn = { x: TB.left - 8, y: y + h - 46, w: 44, h: 40 };
+  } else speechBtn = null;
+  ctx.restore();
+}
+let speechBtn = null;
 function wrapText(text, x, y, maxW, lineH) {
-  const words = text.split(' ');
+  ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+  const words = text.split(/(\s+|\n)/);
   let line = '', out = [];
   for (const w of words) {
-    const test = line ? line + ' ' + w : w;
-    if (ctx.measureText(test).width > maxW && line) { out.push(line); line = w; }
+    if (w === '\n') { out.push(line); line = ''; continue; }
+    const test = line + w;
+    if (ctx.measureText(test).width > maxW && line) { out.push(line); line = w.trim(); }
     else line = test;
   }
   if (line) out.push(line);
   out.forEach((t, i) => ctx.fillText(t, x, y + i * lineH));
 }
-
-/* --- day card between days --- */
-function drawDayCard(now) {
-  if (state.screen !== 'dayCard') return;
-  if (now > state.cardUntil) { state.screen = 'play'; return; }
-  const d = DATA.days[state.day - 1];
-  const a = Math.min(1, Math.min(now - (state.cardUntil - 1500), state.cardUntil - now) / 260);
-  ctx.save();
-  ctx.fillStyle = 'rgba(6,9,13,' + (0.86 * a) + ')';
-  ctx.fillRect(0, 0, CFG.W, CFG.H);
-  ctx.globalAlpha = a;
-  ctx.fillStyle = '#efe4cc';
-  ctx.font = '58px ' + CFG.font;
+function drawDecision() {
+  if (!decision.open) return;
+  ctx.fillStyle = 'rgba(6,9,13,0.72)'; ctx.fillRect(0, 0, CFG.W, CFG.H);
+  ctx.fillStyle = '#efe4cc'; ctx.font = '34px ' + CFG.font;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
-  ctx.fillText('اليوم ' + toArabicDigits(state.day), CFG.W / 2, CFG.H / 2 - 40);
-  ctx.fillStyle = 'rgba(239,228,204,0.75)';
-  ctx.font = '34px ' + CFG.font;
-  ctx.fillText(d ? d.title : '', CFG.W / 2, CFG.H / 2 + 30);
-  ctx.restore();
+  wrapText(decision.prompt, CFG.W / 2 + 300, 170, 640, 46);
+  decision.options.forEach((o, i) => {
+    const r = optionRect(i, decision.options.length);
+    ctx.fillStyle = 'rgba(24,32,44,0.95)'; roundRect(r.x, r.y, r.w, r.h, 16); ctx.fill();
+    ctx.strokeStyle = 'rgba(214,178,104,0.7)'; ctx.lineWidth = 2;
+    roundRect(r.x, r.y, r.w, r.h, 16); ctx.stroke();
+    ctx.fillStyle = '#efe4cc'; ctx.font = '27px ' + CFG.font;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(o.label, r.x + r.w / 2, r.y + r.h / 2);
+  });
+}
+function drawControls() {
+  if (dialogue.open && dialogue.who === 'الراوي') return;   // the narrator gets a bare screen
+  ctx.fillStyle = 'rgba(12,17,24,0.45)';
+  ctx.beginPath(); ctx.arc(CFG.joy.cx, CFG.joy.cy, CFG.joy.r, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(CFG.joy.cx, CFG.joy.cy, CFG.joy.r, 0, 7); ctx.stroke();
+  ctx.fillStyle = 'rgba(226,236,248,0.7)';
+  ctx.beginPath(); ctx.arc(CFG.joy.cx + joy.dx * CFG.joy.r, CFG.joy.cy + joy.dy * CFG.joy.r, 34, 0, 7); ctx.fill();
+  const on = !!dialogue.open || !!decision.open;
+  ctx.fillStyle = on ? 'rgba(214,178,104,0.88)' : 'rgba(255,255,255,0.10)';
+  ctx.beginPath(); ctx.arc(CFG.act.cx, CFG.act.cy, CFG.act.r, 0, 7); ctx.fill();
+  ctx.fillStyle = on ? '#20180c' : 'rgba(226,236,248,0.45)';
+  ctx.font = '24px ' + CFG.font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(dialogue.open ? 'التالي' : 'تفاعل', CFG.act.cx, CFG.act.cy + 1);
+}
+function drawDayCard() {
+  if (state.screen !== 'daycard') return;
+  const d = dayData(state.day);
+  const left = dayCardUntil - performance.now();
+  const a = clamp(Math.min(left, 2100 - left) / 260, 0, 1);
+  ctx.fillStyle = 'rgba(5,8,12,' + (0.9 * a) + ')'; ctx.fillRect(0, 0, CFG.W, CFG.H);
+  ctx.globalAlpha = a;
+  ctx.fillStyle = '#efe4cc'; ctx.font = '58px ' + CFG.font;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+  ctx.fillText('اليوم ' + ar(state.day), CFG.W / 2, CFG.H / 2 - 36);
+  ctx.fillStyle = 'rgba(239,228,204,0.78)'; ctx.font = '34px ' + CFG.font;
+  ctx.fillText(d.title, CFG.W / 2, CFG.H / 2 + 28);
+  ctx.globalAlpha = 1;
 }
 
+/* ---------- 12. screens: title, settings, album, ending, closing, rotate ---------- */
+let uiButtons = [];
+function button(id, x, y, w, h, label, sub) {
+  uiButtons.push({ id, x, y, w, h });
+  ctx.fillStyle = 'rgba(20,27,38,0.92)'; roundRect(x, y, w, h, 16); ctx.fill();
+  ctx.strokeStyle = 'rgba(214,178,104,0.55)'; ctx.lineWidth = 2; roundRect(x, y, w, h, 16); ctx.stroke();
+  ctx.fillStyle = '#efe4cc'; ctx.font = '30px ' + CFG.font;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+  ctx.fillText(label, x + w / 2, y + h / 2 - (sub ? 12 : 0));
+  if (sub) { ctx.fillStyle = 'rgba(239,228,204,0.6)'; ctx.font = '18px ' + CFG.font; ctx.fillText(sub, x + w / 2, y + h / 2 + 18); }
+}
+function uiHit(p) {
+  for (const b of uiButtons) {
+    if (p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h) { doButton(b.id); return; }
+  }
+}
+function doButton(id) {
+  if (id === 'new') { newGame(); }
+  else if (id === 'continue') { if (loadSave()) { state.screen = 'play'; startDay(state.day); } }
+  else if (id === 'settings') { state.screen = 'settings'; }
+  else if (id === 'album') { state.screen = 'album'; }
+  else if (id === 'back') { state.screen = 'title'; saveSettings(); }
+  else if (id === 'sound') { settings.sound = !settings.sound; state.sound = settings.sound; Audio2.mute(!settings.sound); saveSettings(); }
+  else if (id === 'text') { settings.textSize = (settings.textSize + 1) % 3; state.textSize = settings.textSize; saveSettings(); }
+  else if (id === 'motion') { settings.reduceMotion = !settings.reduceMotion; saveSettings(); }
+  else if (id === 'resume') { state.screen = 'play'; }
+  else if (id === 'close') { state.screen = 'closing'; }
+  else if (id === 'wipe') { try { localStorage.removeItem(CFG.saveKey); } catch (e) {} }
+}
+function newGame() {
+  state.day = 1; state.meters = { hunger:78, cold:74, salma:88, morale:72 };
+  state.flags = {}; state.album = []; state.ending = null;
+  state.screen = 'play';
+  startDay(1);
+  save();
+}
+function drawTitle() {
+  uiButtons = [];
+  ctx.fillStyle = 'rgba(5,8,12,0.62)'; ctx.fillRect(0, 0, CFG.W, CFG.H);
+  ctx.fillStyle = '#f0e6d2'; ctx.font = '78px ' + CFG.font;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+  ctx.fillText('ليلة المطر', CFG.W / 2, 168);
+  ctx.fillStyle = 'rgba(240,230,210,0.62)'; ctx.font = '24px ' + CFG.font;
+  ctx.fillText('عشرة أيام في خيمة', CFG.W / 2, 224);
+  const x = CFG.W / 2 - 190;
+  if (hasSave()) button('continue', x, 292, 380, 82, 'متابعة', 'من آخر يوم محفوظ');
+  button('new', x, 392, 380, 82, 'لعبة جديدة');
+  button('album', x, 492, 380, 76, 'الألبوم');
+  button('settings', x, 584, 380, 76, 'الإعدادات');
+}
+function drawSettings() {
+  uiButtons = [];
+  ctx.fillStyle = 'rgba(5,8,12,0.86)'; ctx.fillRect(0, 0, CFG.W, CFG.H);
+  ctx.fillStyle = '#efe4cc'; ctx.font = '44px ' + CFG.font;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+  ctx.fillText('الإعدادات', CFG.W / 2, 110);
+  const x = CFG.W / 2 - 230;
+  button('sound', x, 190, 460, 84, 'الصوت: ' + (settings.sound ? 'مفتوح' : 'مكتوم'));
+  button('text', x, 292, 460, 84, 'حجم النص: ' + ['صغير', 'عادي', 'كبير'][settings.textSize]);
+  button('motion', x, 394, 460, 84, 'تقليل الحركة: ' + (settings.reduceMotion ? 'مفتوح' : 'مغلق'));
+  button('back', x, 510, 460, 76, 'رجوع');
+}
+function drawAlbum() {
+  uiButtons = [];
+  ctx.fillStyle = 'rgba(5,8,12,0.9)'; ctx.fillRect(0, 0, CFG.W, CFG.H);
+  ctx.fillStyle = '#efe4cc'; ctx.font = '40px ' + CFG.font;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+  ctx.fillText('ألبوم الذكريات', CFG.W / 2, 70);
+  const size = 200, gap = 22;
+  ALBUM.forEach((a, i) => {
+    const col = i % 5, x = CFG.W / 2 - (5 * size + 4 * gap) / 2 + col * (size + gap), y = 140;
+    const open = state.album.indexOf(i) >= 0;
+    if (open && IMG['alb_' + a.file]) {
+      ctx.drawImage(IMG['alb_' + a.file], x, y, size, size);
+    } else {
+      ctx.fillStyle = 'rgba(255,255,255,0.05)'; roundRect(x, y, size, size, 10); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.14)'; roundRect(x, y, size, size, 10); ctx.stroke();
+      ctx.fillStyle = 'rgba(226,236,248,0.35)'; ctx.font = '20px ' + CFG.font;
+      ctx.fillText('؟', x + size / 2, y + size / 2);
+    }
+    ctx.fillStyle = open ? '#efe4cc' : 'rgba(239,228,204,0.4)';
+    ctx.font = '20px ' + CFG.font;
+    ctx.fillText(a.title, x + size / 2, y + size + 26);
+  });
+  button('back', CFG.W / 2 - 200, 430, 400, 74, 'رجوع');
+}
+function drawEnding() {
+  uiButtons = [];
+  ctx.fillStyle = 'rgba(4,6,9,0.9)'; ctx.fillRect(0, 0, CFG.W, CFG.H);
+  const e = ENDINGS[state.ending || 0];
+  ctx.fillStyle = '#efe4cc'; ctx.font = '54px ' + CFG.font;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+  ctx.fillText(e.title, CFG.W / 2, 200);
+  ctx.fillStyle = 'rgba(239,228,204,0.85)'; ctx.font = '30px ' + CFG.font;
+  wrapText(e.body, CFG.W / 2 + 420, 300, 840, 44);
+  button('close', CFG.W / 2 - 220, 470, 440, 84, 'النهاية');
+}
+function drawClosing() {
+  uiButtons = [];
+  ctx.fillStyle = '#04060a'; ctx.fillRect(0, 0, CFG.W, CFG.H);
+  const lines = (BOOK.days[9].scenes[BOOK.days[9].scenes.length - 1].lines || [])
+    .filter(l => l.who === 'الراوي');
+  const text = lines.length ? lines[lines.length - 1].text : '';
+  ctx.fillStyle = 'rgba(232,238,246,0.92)'; ctx.font = '32px ' + CFG.font;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.direction = 'rtl';
+  const parts = text.split('\n');
+  parts.forEach((p, i) => ctx.fillText(p, CFG.W / 2, 220 + i * 52));
+  button('back', CFG.W / 2 - 200, 560, 400, 74, 'القائمة');
+}
+function drawRotate() {
+  ctx.fillStyle = '#05070a'; ctx.fillRect(0, 0, CFG.W, CFG.H);
+  ctx.fillStyle = '#efe4cc'; ctx.font = '40px ' + CFG.font;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+  ctx.fillText('لفّ الجهاز أفقياً', CFG.W / 2, CFG.H / 2 - 20);
+  ctx.fillStyle = 'rgba(239,228,204,0.6)'; ctx.font = '24px ' + CFG.font;
+  ctx.fillText('اللعبة مصمّمة للعرض الأفقي', CFG.W / 2, CFG.H / 2 + 40);
+}
+
+/* ---------- 13. helpers ---------- */
 function roundRect(x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -626,78 +2235,60 @@ function roundRect(x, y, w, h, r) {
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
 }
-
-function toArabicDigits(n) {
-  return String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
-}
-
 function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+function ar(n) { return String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]); }
 
-/* -----------------------------------------------------------------------------
-   12. MAIN LOOP — fixed-order update then draw. Pauses when the tab is hidden.
-   -------------------------------------------------------------------------- */
-let last = 0, paused = false;
+/* ---------- 14. loop ---------- */
+let last = 0;
 function frame(now) {
   if (paused) return;
-  // Frame delta, clamped both ways: some browsers hand the loop a frozen or
-  // identical timestamp on consecutive frames, and a zero delta would stall the
-  // typewriter and every animation. A small floor keeps them moving.
   const raw = (now - last) / 1000;
   const dt = Math.min(0.05, Math.max(1 / 240, raw || 0));
   last = now;
 
-  updateDialogue(dt);
-  if (state.screen === 'play' && !dialogue.open) updatePlayer(dt);
-
   ctx.clearRect(0, 0, CFG.W, CFG.H);
-  ctx.fillStyle = '#0b0f14';
-  ctx.fillRect(0, 0, CFG.W, CFG.H);
+  ctx.fillStyle = '#070a0e'; ctx.fillRect(0, 0, CFG.W, CFG.H);
+  uiButtons = [];
+  if (saveFlash > 0) saveFlash -= dt;
 
-  drawStrip();
-  drawLanternGlow(dt);
-  drawMarker(now);
-  drawPlayer();
-  drawRain(dt, 0.16);
-  drawVignette();
+  if (portrait) { drawRotate(); requestAnimationFrame(frame); return; }
 
-  // the lower area carries a soft gradient off the strip so it is not a dead band
-  const gg = ctx.createLinearGradient(0, CFG.strip.y + CFG.strip.h, 0, CFG.lower.y + CFG.lower.h);
-  gg.addColorStop(0, 'rgba(14,20,28,0.95)');
-  gg.addColorStop(1, 'rgba(7,10,14,1)');
-  ctx.fillStyle = gg;
-  ctx.fillRect(0, CFG.strip.y + CFG.strip.h, CFG.W, CFG.lower.h);
-
-  drawMeters();
-  drawTopBar(dt);
-  drawControls();
-  drawDialogue();
-  drawDayCard(now);
+  drawBackground();
+  drawLight(dt);
+  if (state.screen === 'play') {
+    updatePlayer(dt);
+    drawSalma();
+    drawPlayer();
+    drawFocusProp(dt);
+    drawRain(dt);
+    drawTop();
+    drawMeters();
+    drawDecision();
+    drawDialogue(dt);
+    drawControls();          // over the dialogue band, or the band would hide the two controls
+  }
+  if (state.screen === 'title') drawTitle();
+  if (state.screen === 'settings') drawSettings();
+  if (state.screen === 'album') drawAlbum();
+  if (state.screen === 'ending') drawEnding();
+  if (state.screen === 'closing') drawClosing();
+  drawDayCard();
 
   requestAnimationFrame(frame);
 }
 
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { paused = true; save(); }
-  else { paused = false; last = performance.now(); requestAnimationFrame(frame); }
-});
-
-/* -----------------------------------------------------------------------------
-   13. BOOT
-   -------------------------------------------------------------------------- */
+/* ---------- 15. boot ---------- */
 async function boot() {
-  fitCanvas();
-  await Promise.all(Object.keys(NEEDED).map(k => loadImage(k, NEEDED[k])));
-  setupBackground('bg_tent');
-  MARKER.y = groundLineY - 6;
-  state.player.y = clamp(state.player.y || groundLineY, farLineY, groundLineY);
-
-  const hadSave = load();
-  if (!hadSave) resetMeters();
-
-  // ENGINE TEST: show the dialogue once so the box is visible on first run.
-  setTimeout(() => say(DATA.testLines), 600);
-
-  console.log('[layla] assets ' + assetsReady + '/' + assetsTotal + ' loaded, save ' + (hadSave ? 'restored' : 'new'));
+  fit();
+  loadSettings();
+  findArabicVoice();
+  const list = [];
+  Object.keys(BGS).forEach(k => list.push(['bg_' + k, BGS[k].src]));
+  Object.keys(CHARS).forEach(k => list.push([k, CHARS[k]]));
+  ALBUM.forEach(a => list.push(['alb_' + a.file, a.file]));
+  ['obj_cup_blue.png','obj_bucket_yellow.png','obj_drawing.png'].forEach(f => list.push(['prop_' + f, 'assets/' + f]));
+  await preload(list);
+  console.log('[layla] images ' + loadedCount + '/' + list.length + ', days ' + BOOK.days.length);
   requestAnimationFrame(frame);
 }
 boot();
