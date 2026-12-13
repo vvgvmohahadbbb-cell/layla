@@ -39,6 +39,11 @@ jobs:
       - name: sync into the android project
         run: npx cap sync android
 
+      - name: pin the debug keystore
+        run: |
+          mkdir -p "$HOME/.android"
+          cp android/debug.keystore "$HOME/.android/debug.keystore"
+
       - name: build the debug apk
         run: |
           chmod +x android/gradlew
