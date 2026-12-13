@@ -1,0 +1,17 @@
+{
+  "name": "layla-almatar",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ليلة المطر - a 2D narrative game",
+  "scripts": {
+    "stage": "node -e \"const fs=require('fs');fs.rmSync('www',{recursive:true,force:true});fs.mkdirSync('www');fs.copyFileSync('index.html','www/index.html');for(const d of ['assets','data'])fs.cpSync(d,'www/'+d,{recursive:true});\"",
+    "sync": "npm run stage && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}
