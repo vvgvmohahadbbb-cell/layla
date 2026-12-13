@@ -29,6 +29,13 @@
   "scale is per background, not one global number with exceptions: every background entry in this manifest carries scale.ppm (pixels per metre at the plane characters stand on), scale.ppm_far (the same deeper in the image, for walking back), scale.ground_y (the y a pair of feet sits on) and scale.ref (the object or figure in that image the number came from). The medical point runs at about 115 px/m against the mid-ground 222. A background that has not arrived has no scale: measure it from something painted into it when it lands.",
   "obj_drawing.png came back as a blank creased sheet with no crayon marks on it, measured at zero pixels above 40 saturation against 48-65 percent on the bread, the aid box and the notebook. It is kept as it is: a blank sheet is the paper Yousef finds before he draws (book line 136). The drawn sheet is NOT a separate file: alb_salma_drawing.jpg is one full-frame square of the creased sheet with the drawing on it, and the same file is used both as the album frame and as the drawn paper in scene (lines 142 and 172). Do not ask for a second drawing.",
   "bg_tent_exterior_night carries a washing line on two of its own posts to the right of the tent, well clear of the canvas, so it is not the tent own guy-rope and the background is not rejected over it. The rope that snaps on the first day is obj_rope_stake placed in front, so a player can tell them apart by position.",
+  "bg_road is to be replaced by an empty version with no painted walkers: the populated plate reads as a crowd the moment a character stands in the left half of the near mud (walkers occupy x 400-680, y 292-482). When the empty one lands it takes the name bg_road.png, and the populated plate is kept on disk as assets/bg_road_populated.png, never overwritten and never referenced by a scene, in case it is wanted later as an establishing shot. No scene data is written against the populated road in the meantime.",
+  "the empty road keeps the same constants, 180 px/m at the near play plane, 115 deeper, ground line 640, unless something painted into the new plate gives a measurement to replace them.",
+  "bg_water_point has a painted queue along the concrete channel on the right, occupying x 500-1066 and y 178-420, with the tank and tap at x 380-560. A character at 180 px/m with feet at the ground line 600 reaches up to y 320, so anywhere at x 640 or further right they are drawn over the queue and read as standing in it; left of x 640 the near mud is clear. The tap itself is clear, so filling a bucket beside the tank works without covering anyone.",
+  "album frames arrived at 1024x1024 and alb_old_photo.jpg at 1254x1254, larger than the 768 the prompts asked for; the page and the manifest record the real size and the engine draws them scaled down, never up.",
+  "alb_father_pen.jpg was rejected and is not on disk: it came back as a realistic still-life with no line work and does not sit with the other five. Do not cut it and do not build the album from it. A rewritten prompt naming the mug frame as the style target is with the user.",
+  "alb_salma_drawing.jpg is both the album frame and the drawn paper used in scene: one file, drawn uncut at its own full frame, per the decision that the album frame and the drawn sheet are the same drawing.",
+  "the six-object grey sheet the user generated before the stop reached him is spare and unused. It is not cut and the album is not built from it.",
   "no scene may reference nurse_idle.png, nurse_kneel.png or grandma_sleep.png while they are marked redo. build/guard.py holds a QUARANTINE list and the build runs it over the scene data it is about to publish, refusing to write the manifest if any scene names one of them, so they are unreachable from scene data and not only greyed on this page. The files stay on disk so nothing falls back to a placeholder or a dotted box."
  ],
  "scenes": [
@@ -569,11 +576,16 @@
   {
    "file": "bg_water_point.png",
    "kind": "background",
-   "status": "miss",
-   "bytes": 0,
-   "w": null,
-   "h": null,
-   "scale": null
+   "status": "ok",
+   "bytes": 151190,
+   "w": 1408,
+   "h": 768,
+   "scale": {
+    "ppm": 180,
+    "ppm_far": 120,
+    "ground_y": 600,
+    "ref": "the painted queue along the concrete channel: the nearest figures are about 200 px head to foot for about 1.65 m, about 120 at their plane, and the jerrycans in the queue are about 35 px for 0.35 m, about 100. The near mud in front is set at 180 as a perspective estimate, nothing in it can be measured"
+   }
   },
   {
    "file": "bg_ruins_house.png",
@@ -620,11 +632,16 @@
   {
    "file": "bg_graves.png",
    "kind": "background",
-   "status": "miss",
-   "bytes": 0,
-   "w": null,
-   "h": null,
-   "scale": null
+   "status": "ok",
+   "bytes": 115878,
+   "w": 1376,
+   "h": 768,
+   "scale": {
+    "ppm": 165,
+    "ppm_far": 70,
+    "ground_y": 700,
+    "ref": "the near fence post in the foreground is about 168 px above the ground for about 1.0 m, about 165, and the grave markers in the field are about 45 px for about 0.65 m, about 70"
+   }
   },
   {
    "file": "bg_road.png",
@@ -761,10 +778,10 @@
   {
    "file": "alb_salma_drawing.jpg",
    "kind": "album",
-   "status": "miss",
-   "bytes": 0,
-   "w": null,
-   "h": null
+   "status": "ok",
+   "bytes": 104192,
+   "w": 1024,
+   "h": 1024
   },
   {
    "file": "alb_father_pen.jpg",
@@ -777,34 +794,34 @@
   {
    "file": "alb_old_photo.jpg",
    "kind": "album",
-   "status": "miss",
-   "bytes": 0,
-   "w": null,
-   "h": null
+   "status": "ok",
+   "bytes": 315946,
+   "w": 1254,
+   "h": 1254
   },
   {
    "file": "alb_cup_photo.jpg",
    "kind": "album",
-   "status": "miss",
-   "bytes": 0,
-   "w": null,
-   "h": null
+   "status": "ok",
+   "bytes": 94076,
+   "w": 1024,
+   "h": 1024
   },
   {
    "file": "alb_bucket_photo.jpg",
    "kind": "album",
-   "status": "miss",
-   "bytes": 0,
-   "w": null,
-   "h": null
+   "status": "ok",
+   "bytes": 132401,
+   "w": 1024,
+   "h": 1024
   },
   {
    "file": "alb_notebook_page.jpg",
    "kind": "album",
-   "status": "miss",
-   "bytes": 0,
-   "w": null,
-   "h": null
+   "status": "ok",
+   "bytes": 212316,
+   "w": 1024,
+   "h": 1024
   }
  ]
 }
