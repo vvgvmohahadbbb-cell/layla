@@ -10,6 +10,9 @@
  },
  "notes": [
   "teacher has no kneeling pose; the 4th is a crouch (teacher_crouch.png)",
+  "the nurse is the man in the sprite sheet, per the book (الممرض, day 4 line). The woman in hijab in bg_medical_point is a patient waiting, never the nurse: do not give her the nurse dialogue and do not describe her as the nurse anywhere.",
+  "day 4 places the male nurse sprite at the table outside the tent, not in the tent doorway, so he never stands where the patient is standing.",
+  "sprites are edge de-matted: partially transparent edge pixels take the nearest solid pixel colour so no grey halo shows on dark backgrounds. Alpha and every solid pixel are unchanged.",
   "bg_medical_point carries no symbol on the canvas, deliberately: no crescent, no cross, no emblem of any kind. The tent is plain white. Do not ask for a marked tent and do not add one later.",
   "day 5 shock: compose from bg_mud_morning with the Abu Saed tent out of frame + obj_cup_blue on the ground, no characters. No separate background will be made for it - do not ask for one."
  ],
@@ -18,7 +21,7 @@
    "day": 4,
    "beat": "the medical point",
    "background": "bg_medical_point",
-   "rule": "plain white tent, no emblem on the canvas at all; any nurse in frame is seen entirely from behind, face never visible"
+   "rule": "plain white tent, no emblem on the canvas at all. The woman in hijab in this background is a patient, not the nurse. The nurse is the male sprite, placed at the table outside, never in the tent doorway. Beat happens outside at the table, no interior scene."
   },
   {
    "day": 5,
@@ -44,7 +47,7 @@
    "character": "yousef",
    "pose": "idle",
    "status": "ok",
-   "bytes": 98949,
+   "bytes": 89116,
    "w": 161,
    "h": 441
   },
@@ -54,7 +57,7 @@
    "character": "yousef",
    "pose": "walk",
    "status": "ok",
-   "bytes": 113214,
+   "bytes": 102849,
    "w": 190,
    "h": 435
   },
@@ -64,7 +67,7 @@
    "character": "yousef",
    "pose": "kneel",
    "status": "ok",
-   "bytes": 90999,
+   "bytes": 83903,
    "w": 212,
    "h": 256
   },
@@ -74,7 +77,7 @@
    "character": "yousef",
    "pose": "sit",
    "status": "ok",
-   "bytes": 83518,
+   "bytes": 77532,
    "w": 205,
    "h": 254
   },
@@ -84,7 +87,7 @@
    "character": "yousef",
    "pose": "carry",
    "status": "ok",
-   "bytes": 98841,
+   "bytes": 90665,
    "w": 136,
    "h": 430
   },
@@ -104,7 +107,7 @@
    "character": "yousef",
    "pose": "sleep",
    "status": "ok",
-   "bytes": 70133,
+   "bytes": 64048,
    "w": 278,
    "h": 145
   },
@@ -124,7 +127,7 @@
    "character": "salma",
    "pose": "idle",
    "status": "ok",
-   "bytes": 138304,
+   "bytes": 125005,
    "w": 229,
    "h": 485
   },
@@ -134,7 +137,7 @@
    "character": "salma",
    "pose": "walk",
    "status": "ok",
-   "bytes": 134847,
+   "bytes": 123874,
    "w": 197,
    "h": 479
   },
@@ -144,7 +147,7 @@
    "character": "salma",
    "pose": "sit",
    "status": "ok",
-   "bytes": 99256,
+   "bytes": 92857,
    "w": 204,
    "h": 299
   },
@@ -154,7 +157,7 @@
    "character": "salma",
    "pose": "cry",
    "status": "ok",
-   "bytes": 125240,
+   "bytes": 115426,
    "w": 182,
    "h": 470
   },
@@ -164,7 +167,7 @@
    "character": "salma",
    "pose": "carry",
    "status": "ok",
-   "bytes": 128779,
+   "bytes": 118696,
    "w": 184,
    "h": 483
   },
@@ -174,7 +177,7 @@
    "character": "salma",
    "pose": "sleep",
    "status": "ok",
-   "bytes": 86321,
+   "bytes": 79590,
    "w": 282,
    "h": 178
   },
@@ -184,7 +187,7 @@
    "character": "grandma",
    "pose": "idle",
    "status": "ok",
-   "bytes": 97786,
+   "bytes": 91524,
    "w": 168,
    "h": 440
   },
@@ -194,7 +197,7 @@
    "character": "grandma",
    "pose": "walk",
    "status": "ok",
-   "bytes": 102766,
+   "bytes": 94411,
    "w": 184,
    "h": 414
   },
@@ -204,7 +207,7 @@
    "character": "grandma",
    "pose": "sit",
    "status": "ok",
-   "bytes": 78387,
+   "bytes": 72719,
    "w": 223,
    "h": 280
   },
@@ -214,7 +217,7 @@
    "character": "grandma",
    "pose": "cough",
    "status": "ok",
-   "bytes": 81572,
+   "bytes": 76093,
    "w": 184,
    "h": 299
   },
@@ -224,7 +227,7 @@
    "character": "grandma",
    "pose": "pray",
    "status": "ok",
-   "bytes": 75484,
+   "bytes": 70045,
    "w": 182,
    "h": 292
   },
@@ -234,7 +237,7 @@
    "character": "grandma",
    "pose": "sleep",
    "status": "ok",
-   "bytes": 62859,
+   "bytes": 57331,
    "w": 267,
    "h": 156
   },
@@ -244,7 +247,7 @@
    "character": "ahmed",
    "pose": "idle",
    "status": "ok",
-   "bytes": 103356,
+   "bytes": 92911,
    "w": 195,
    "h": 440
   },
@@ -254,7 +257,7 @@
    "character": "ahmed",
    "pose": "walk",
    "status": "ok",
-   "bytes": 111620,
+   "bytes": 99035,
    "w": 202,
    "h": 435
   },
@@ -264,7 +267,7 @@
    "character": "ahmed",
    "pose": "fill",
    "status": "ok",
-   "bytes": 87587,
+   "bytes": 80899,
    "w": 206,
    "h": 263
   },
@@ -274,7 +277,7 @@
    "character": "ahmed",
    "pose": "run",
    "status": "ok",
-   "bytes": 116441,
+   "bytes": 104156,
    "w": 249,
    "h": 402
   },
@@ -284,7 +287,7 @@
    "character": "ahmed",
    "pose": "show",
    "status": "ok",
-   "bytes": 108292,
+   "bytes": 97290,
    "w": 192,
    "h": 436
   },
@@ -294,7 +297,7 @@
    "character": "ahmed",
    "pose": "sit",
    "status": "ok",
-   "bytes": 86109,
+   "bytes": 79292,
    "w": 223,
    "h": 269
   },
@@ -304,7 +307,7 @@
    "character": "abusaed",
    "pose": "idle",
    "status": "ok",
-   "bytes": 98070,
+   "bytes": 87891,
    "w": 168,
    "h": 414
   },
@@ -314,7 +317,7 @@
    "character": "abusaed",
    "pose": "walk",
    "status": "ok",
-   "bytes": 94646,
+   "bytes": 85682,
    "w": 171,
    "h": 409
   },
@@ -324,7 +327,7 @@
    "character": "abusaed",
    "pose": "sit",
    "status": "ok",
-   "bytes": 93058,
+   "bytes": 84989,
    "w": 264,
    "h": 263
   },
@@ -334,7 +337,7 @@
    "character": "abusaed",
    "pose": "hunch",
    "status": "ok",
-   "bytes": 74029,
+   "bytes": 67751,
    "w": 202,
    "h": 248
   },
@@ -344,7 +347,7 @@
    "character": "abusaed",
    "pose": "offer",
    "status": "ok",
-   "bytes": 89109,
+   "bytes": 81314,
    "w": 158,
    "h": 408
   },
@@ -354,7 +357,7 @@
    "character": "abusaed",
    "pose": "sleep",
    "status": "ok",
-   "bytes": 65966,
+   "bytes": 57329,
    "w": 271,
    "h": 159
   },
@@ -364,7 +367,7 @@
    "character": "teacher",
    "pose": "idle",
    "status": "ok",
-   "bytes": 50021,
+   "bytes": 44305,
    "w": 110,
    "h": 325
   },
@@ -374,7 +377,7 @@
    "character": "teacher",
    "pose": "walk",
    "status": "ok",
-   "bytes": 60424,
+   "bytes": 53307,
    "w": 138,
    "h": 322
   },
@@ -384,7 +387,7 @@
    "character": "teacher",
    "pose": "point",
    "status": "ok",
-   "bytes": 63089,
+   "bytes": 54859,
    "w": 189,
    "h": 326
   },
@@ -394,7 +397,7 @@
    "character": "teacher",
    "pose": "crouch",
    "status": "ok",
-   "bytes": 56845,
+   "bytes": 50040,
    "w": 202,
    "h": 219
   },
@@ -404,7 +407,7 @@
    "character": "teacher",
    "pose": "hold",
    "status": "ok",
-   "bytes": 54936,
+   "bytes": 48250,
    "w": 134,
    "h": 325
   },
@@ -414,7 +417,7 @@
    "character": "teacher",
    "pose": "sit",
    "status": "ok",
-   "bytes": 51103,
+   "bytes": 45809,
    "w": 207,
    "h": 211
   },
@@ -424,7 +427,7 @@
    "character": "nurse",
    "pose": "idle",
    "status": "ok",
-   "bytes": 53199,
+   "bytes": 46942,
    "w": 119,
    "h": 334
   },
@@ -434,7 +437,7 @@
    "character": "nurse",
    "pose": "walk",
    "status": "ok",
-   "bytes": 66058,
+   "bytes": 58446,
    "w": 138,
    "h": 333
   },
@@ -444,7 +447,7 @@
    "character": "nurse",
    "pose": "kneel",
    "status": "ok",
-   "bytes": 66920,
+   "bytes": 61378,
    "w": 182,
    "h": 225
   },
@@ -454,7 +457,7 @@
    "character": "nurse",
    "pose": "bandage",
    "status": "ok",
-   "bytes": 69852,
+   "bytes": 63349,
    "w": 205,
    "h": 238
   },
@@ -464,7 +467,7 @@
    "character": "nurse",
    "pose": "point",
    "status": "ok",
-   "bytes": 73183,
+   "bytes": 64805,
    "w": 198,
    "h": 335
   },
@@ -474,7 +477,7 @@
    "character": "nurse",
    "pose": "write",
    "status": "ok",
-   "bytes": 54398,
+   "bytes": 47709,
    "w": 120,
    "h": 333
   },
