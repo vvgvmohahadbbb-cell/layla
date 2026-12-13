@@ -57,10 +57,10 @@ const CFG = {
   topBar:   { y: 8,   h: 44 },                 // day chip + time chip + save chip
   meters:   { y: 60,  h: 156, padX: 26 },      // four declining meters
   strip:    { y: 232, h: 405 },                // 16:9 strip: 720 / 16 * 9 = 405
-  lower:    { y: 637, h: 344 },                // control area, overlaps the strip edge
-  dialogue: { y: 981, h: 268 },                // Arabic RTL dialogue box
-  joy:      { cx: 168, cy: 826, r: 96 },       // virtual joystick
-  act:      { cx: 556, cy: 826, r: 82 },       // interact button
+  lower:    { y: 637, h: 175 },                // control area, right under the strip
+  dialogue: { y: 812, h: 440 },                // Arabic RTL dialogue box
+  joy:      { cx: 168, cy: 706, r: 96 },       // virtual joystick, over the strip edge
+  act:      { cx: 556, cy: 706, r: 82 },       // interact button
 
   walkSpeed: 132,         // strip pixels per second at the near plane
   yousefM: 1.30,          // Yousef is nine years old, about 1.30 m
@@ -576,11 +576,11 @@ function drawDialogue() {
 
   // tap to continue
   if (dialogue.shown >= dialogue.full.length) {
-    const pulse = 0.4 + 0.35 * Math.sin(performance.now() / 340);
-    ctx.fillStyle = 'rgba(233,238,246,' + pulse + ')';
-    ctx.font = '20px ' + CFG.font;
+    const pulse = 0.85 + 0.15 * Math.sin(performance.now() / 340);
+    ctx.fillStyle = 'rgba(240,244,250,' + pulse + ')';
+    ctx.font = '23px ' + CFG.font;
     ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
-    ctx.fillText('اضغط للمتابعة', 46, y + h - 20);
+    ctx.fillText('اضغط للمتابعة', 48, y + h - 22);
   }
   ctx.restore();
 }
