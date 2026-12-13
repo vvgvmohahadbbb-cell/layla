@@ -1,0 +1,729 @@
+{
+ "project": "layla_almatar",
+ "updated": null,
+ "rules": {
+  "women": "hijab, no hair showing anywhere",
+  "faces": "featureless, dolls included",
+  "one_pose_per_file": true,
+  "sheet_style": "flat mid-grey background, cut locally",
+  "no_code_art": "characters, backgrounds and props are images only"
+ },
+ "notes": [
+  "teacher has no kneeling pose; the 4th is a crouch (teacher_crouch.png)"
+ ],
+ "count": 78,
+ "assets": [
+  {
+   "file": "yousef_idle.png",
+   "kind": "character",
+   "character": "yousef",
+   "pose": "idle",
+   "status": "ok",
+   "bytes": 98949,
+   "w": 161,
+   "h": 441
+  },
+  {
+   "file": "yousef_walk.png",
+   "kind": "character",
+   "character": "yousef",
+   "pose": "walk",
+   "status": "ok",
+   "bytes": 113214,
+   "w": 190,
+   "h": 435
+  },
+  {
+   "file": "yousef_kneel.png",
+   "kind": "character",
+   "character": "yousef",
+   "pose": "kneel",
+   "status": "ok",
+   "bytes": 90999,
+   "w": 212,
+   "h": 256
+  },
+  {
+   "file": "yousef_sit.png",
+   "kind": "character",
+   "character": "yousef",
+   "pose": "sit",
+   "status": "ok",
+   "bytes": 83518,
+   "w": 205,
+   "h": 254
+  },
+  {
+   "file": "yousef_carry.png",
+   "kind": "character",
+   "character": "yousef",
+   "pose": "carry",
+   "status": "ok",
+   "bytes": 98841,
+   "w": 136,
+   "h": 430
+  },
+  {
+   "file": "yousef_cry.png",
+   "kind": "character",
+   "character": "yousef",
+   "pose": "cry",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "yousef_sleep.png",
+   "kind": "character",
+   "character": "yousef",
+   "pose": "sleep",
+   "status": "ok",
+   "bytes": 70133,
+   "w": 278,
+   "h": 145
+  },
+  {
+   "file": "yousef_fall.png",
+   "kind": "character",
+   "character": "yousef",
+   "pose": "fall",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "salma_idle.png",
+   "kind": "character",
+   "character": "salma",
+   "pose": "idle",
+   "status": "ok",
+   "bytes": 138304,
+   "w": 229,
+   "h": 485
+  },
+  {
+   "file": "salma_walk.png",
+   "kind": "character",
+   "character": "salma",
+   "pose": "walk",
+   "status": "ok",
+   "bytes": 134847,
+   "w": 197,
+   "h": 479
+  },
+  {
+   "file": "salma_sit.png",
+   "kind": "character",
+   "character": "salma",
+   "pose": "sit",
+   "status": "ok",
+   "bytes": 99256,
+   "w": 204,
+   "h": 299
+  },
+  {
+   "file": "salma_cry.png",
+   "kind": "character",
+   "character": "salma",
+   "pose": "cry",
+   "status": "ok",
+   "bytes": 125240,
+   "w": 182,
+   "h": 470
+  },
+  {
+   "file": "salma_carry.png",
+   "kind": "character",
+   "character": "salma",
+   "pose": "carry",
+   "status": "ok",
+   "bytes": 128779,
+   "w": 184,
+   "h": 483
+  },
+  {
+   "file": "salma_sleep.png",
+   "kind": "character",
+   "character": "salma",
+   "pose": "sleep",
+   "status": "ok",
+   "bytes": 86321,
+   "w": 282,
+   "h": 178
+  },
+  {
+   "file": "grandma_idle.png",
+   "kind": "character",
+   "character": "grandma",
+   "pose": "idle",
+   "status": "ok",
+   "bytes": 97786,
+   "w": 168,
+   "h": 440
+  },
+  {
+   "file": "grandma_walk.png",
+   "kind": "character",
+   "character": "grandma",
+   "pose": "walk",
+   "status": "ok",
+   "bytes": 102766,
+   "w": 184,
+   "h": 414
+  },
+  {
+   "file": "grandma_sit.png",
+   "kind": "character",
+   "character": "grandma",
+   "pose": "sit",
+   "status": "ok",
+   "bytes": 78387,
+   "w": 223,
+   "h": 280
+  },
+  {
+   "file": "grandma_cough.png",
+   "kind": "character",
+   "character": "grandma",
+   "pose": "cough",
+   "status": "ok",
+   "bytes": 81572,
+   "w": 184,
+   "h": 299
+  },
+  {
+   "file": "grandma_pray.png",
+   "kind": "character",
+   "character": "grandma",
+   "pose": "pray",
+   "status": "ok",
+   "bytes": 75484,
+   "w": 182,
+   "h": 292
+  },
+  {
+   "file": "grandma_sleep.png",
+   "kind": "character",
+   "character": "grandma",
+   "pose": "sleep",
+   "status": "ok",
+   "bytes": 62859,
+   "w": 267,
+   "h": 156
+  },
+  {
+   "file": "ahmed_idle.png",
+   "kind": "character",
+   "character": "ahmed",
+   "pose": "idle",
+   "status": "ok",
+   "bytes": 103356,
+   "w": 195,
+   "h": 440
+  },
+  {
+   "file": "ahmed_walk.png",
+   "kind": "character",
+   "character": "ahmed",
+   "pose": "walk",
+   "status": "ok",
+   "bytes": 111620,
+   "w": 202,
+   "h": 435
+  },
+  {
+   "file": "ahmed_fill.png",
+   "kind": "character",
+   "character": "ahmed",
+   "pose": "fill",
+   "status": "ok",
+   "bytes": 87587,
+   "w": 206,
+   "h": 263
+  },
+  {
+   "file": "ahmed_run.png",
+   "kind": "character",
+   "character": "ahmed",
+   "pose": "run",
+   "status": "ok",
+   "bytes": 116441,
+   "w": 249,
+   "h": 402
+  },
+  {
+   "file": "ahmed_show.png",
+   "kind": "character",
+   "character": "ahmed",
+   "pose": "show",
+   "status": "ok",
+   "bytes": 108292,
+   "w": 192,
+   "h": 436
+  },
+  {
+   "file": "ahmed_sit.png",
+   "kind": "character",
+   "character": "ahmed",
+   "pose": "sit",
+   "status": "ok",
+   "bytes": 86109,
+   "w": 223,
+   "h": 269
+  },
+  {
+   "file": "abusaed_idle.png",
+   "kind": "character",
+   "character": "abusaed",
+   "pose": "idle",
+   "status": "ok",
+   "bytes": 98070,
+   "w": 168,
+   "h": 414
+  },
+  {
+   "file": "abusaed_walk.png",
+   "kind": "character",
+   "character": "abusaed",
+   "pose": "walk",
+   "status": "ok",
+   "bytes": 94646,
+   "w": 171,
+   "h": 409
+  },
+  {
+   "file": "abusaed_sit.png",
+   "kind": "character",
+   "character": "abusaed",
+   "pose": "sit",
+   "status": "ok",
+   "bytes": 93058,
+   "w": 264,
+   "h": 263
+  },
+  {
+   "file": "abusaed_hunch.png",
+   "kind": "character",
+   "character": "abusaed",
+   "pose": "hunch",
+   "status": "ok",
+   "bytes": 74029,
+   "w": 202,
+   "h": 248
+  },
+  {
+   "file": "abusaed_offer.png",
+   "kind": "character",
+   "character": "abusaed",
+   "pose": "offer",
+   "status": "ok",
+   "bytes": 89109,
+   "w": 158,
+   "h": 408
+  },
+  {
+   "file": "abusaed_sleep.png",
+   "kind": "character",
+   "character": "abusaed",
+   "pose": "sleep",
+   "status": "ok",
+   "bytes": 65966,
+   "w": 271,
+   "h": 159
+  },
+  {
+   "file": "teacher_idle.png",
+   "kind": "character",
+   "character": "teacher",
+   "pose": "idle",
+   "status": "ok",
+   "bytes": 50021,
+   "w": 110,
+   "h": 325
+  },
+  {
+   "file": "teacher_walk.png",
+   "kind": "character",
+   "character": "teacher",
+   "pose": "walk",
+   "status": "ok",
+   "bytes": 60424,
+   "w": 138,
+   "h": 322
+  },
+  {
+   "file": "teacher_point.png",
+   "kind": "character",
+   "character": "teacher",
+   "pose": "point",
+   "status": "ok",
+   "bytes": 63089,
+   "w": 189,
+   "h": 326
+  },
+  {
+   "file": "teacher_crouch.png",
+   "kind": "character",
+   "character": "teacher",
+   "pose": "crouch",
+   "status": "ok",
+   "bytes": 56845,
+   "w": 202,
+   "h": 219
+  },
+  {
+   "file": "teacher_hold.png",
+   "kind": "character",
+   "character": "teacher",
+   "pose": "hold",
+   "status": "ok",
+   "bytes": 54936,
+   "w": 134,
+   "h": 325
+  },
+  {
+   "file": "teacher_sit.png",
+   "kind": "character",
+   "character": "teacher",
+   "pose": "sit",
+   "status": "ok",
+   "bytes": 51103,
+   "w": 207,
+   "h": 211
+  },
+  {
+   "file": "nurse_idle.png",
+   "kind": "character",
+   "character": "nurse",
+   "pose": "idle",
+   "status": "ok",
+   "bytes": 53199,
+   "w": 119,
+   "h": 334
+  },
+  {
+   "file": "nurse_walk.png",
+   "kind": "character",
+   "character": "nurse",
+   "pose": "walk",
+   "status": "ok",
+   "bytes": 66058,
+   "w": 138,
+   "h": 333
+  },
+  {
+   "file": "nurse_kneel.png",
+   "kind": "character",
+   "character": "nurse",
+   "pose": "kneel",
+   "status": "ok",
+   "bytes": 66920,
+   "w": 182,
+   "h": 225
+  },
+  {
+   "file": "nurse_bandage.png",
+   "kind": "character",
+   "character": "nurse",
+   "pose": "bandage",
+   "status": "ok",
+   "bytes": 69852,
+   "w": 205,
+   "h": 238
+  },
+  {
+   "file": "nurse_point.png",
+   "kind": "character",
+   "character": "nurse",
+   "pose": "point",
+   "status": "ok",
+   "bytes": 73183,
+   "w": 198,
+   "h": 335
+  },
+  {
+   "file": "nurse_write.png",
+   "kind": "character",
+   "character": "nurse",
+   "pose": "write",
+   "status": "ok",
+   "bytes": 54398,
+   "w": 120,
+   "h": 333
+  },
+  {
+   "file": "bg_tent.png",
+   "kind": "background",
+   "status": "ok",
+   "bytes": 956182,
+   "w": 1173,
+   "h": 660
+  },
+  {
+   "file": "bg_dawn.png",
+   "kind": "background",
+   "status": "ok",
+   "bytes": 1126666,
+   "w": 1173,
+   "h": 660
+  },
+  {
+   "file": "bg_mud_morning.png",
+   "kind": "background",
+   "status": "ok",
+   "bytes": 1170657,
+   "w": 1376,
+   "h": 768
+  },
+  {
+   "file": "bg_aid_queue.png",
+   "kind": "background",
+   "status": "ok",
+   "bytes": 1086113,
+   "w": 1408,
+   "h": 768
+  },
+  {
+   "file": "bg_school_tent.png",
+   "kind": "background",
+   "status": "ok",
+   "bytes": 1242632,
+   "w": 1408,
+   "h": 768
+  },
+  {
+   "file": "bg_water_point.png",
+   "kind": "background",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "bg_ruins.png",
+   "kind": "background",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "bg_medical_point.png",
+   "kind": "background",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "bg_aftermath.png",
+   "kind": "background",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "bg_graves.png",
+   "kind": "background",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "bg_road.png",
+   "kind": "background",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "bg_tent_exterior_night.png",
+   "kind": "background",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "obj_schoolbag.png",
+   "kind": "prop",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "obj_doll_layla.png",
+   "kind": "prop",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "obj_bucket_yellow.png",
+   "kind": "prop",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "obj_cup_blue.png",
+   "kind": "prop",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "obj_notebook.png",
+   "kind": "prop",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "obj_lantern.png",
+   "kind": "prop",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "obj_blanket.png",
+   "kind": "prop",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "obj_aid_box.png",
+   "kind": "prop",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "obj_wood_bundle.png",
+   "kind": "prop",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "obj_cart.png",
+   "kind": "prop",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "obj_chalkboard.png",
+   "kind": "prop",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "obj_jerrycan.png",
+   "kind": "prop",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "obj_medicine.png",
+   "kind": "prop",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "obj_bread.png",
+   "kind": "prop",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "obj_rope_stake.png",
+   "kind": "prop",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "obj_drawing.png",
+   "kind": "prop",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "alb_salma_drawing.jpg",
+   "kind": "album",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "alb_father_pen.jpg",
+   "kind": "album",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "alb_old_photo.jpg",
+   "kind": "album",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "alb_cup_photo.jpg",
+   "kind": "album",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "alb_bucket_photo.jpg",
+   "kind": "album",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  },
+  {
+   "file": "alb_notebook_page.jpg",
+   "kind": "album",
+   "status": "miss",
+   "bytes": 0,
+   "w": null,
+   "h": null
+  }
+ ]
+}
