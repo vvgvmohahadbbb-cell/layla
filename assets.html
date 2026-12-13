@@ -66,6 +66,7 @@ footer{color:var(--dim);font-size:12.5px;text-align:center;padding:24px 14px 40p
 <li>المعلمة هدى: حجاب رمادي غامق، معطف أخضر طويل، أكمام طويلة. سلمى: منديل رأس صغير بلون فاتح. الجدة: منديل غامق أو أبيض مع ثوب طويل.</li>
 <li>الأسلوب ثابت: وجوه بلا ملامح، لوحة رمادية زرقاء باهتة، نفس الخط الذي في صورك.</li>
 <li><b>صورة واحدة لكل وضع</b> — لا ورقة أوضاع. كل ملف PNG شفاف.</li>
+<li><b>الدمى أيضاً بلا ملامح.</b> دمية ليلى وجهها قماش فارغ: بلا أزرار، بلا عيون مخيّطة. التعبير من الوضع والحركة والصوت فقط.</li>
 <li>لا شخصية ولا خلفية ولا غرض يُرسم بالكود. الكود للرسم فقط: المطر، الماء، الضباب، النار، الإضاءة، والواجهة.</li>
 </ul>
 </div>
@@ -92,14 +93,17 @@ footer{color:var(--dim);font-size:12.5px;text-align:center;padding:24px 14px 40p
 <p class="meta">حجم ما هو جاهز على القرص الآن ٤٫٨ ميغابايت. الصور تُصغَّر عند الرسم ولا تُكبَّر.</p>
 
 <h2 id="fixed">٤) الجملة الثابتة في النهاية</h2>
-<p>هذه هي، حرفياً، آخر سطر في كل برومبت شخصية أو غرض أو صورة ألبوم:</p>
+<p>هذه، حرفياً، آخر سطر في كل برومبت فيه شخصية أو دمية أو غرض أو صورة ألبوم:</p>
 <div class="card"><div class="promptwrap"><button class="copy" data-t="psuf">نسخ</button>
-<pre id="psuf">Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
-<p>وللخلفيات فقط، لأنها ليست شفافة:</p>
+<pre id="psuf">Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+<p>وللخلفيات التي فيها ناس:</p>
+<div class="card"><div class="promptwrap"><button class="copy" data-t="psufbgp">نسخ</button>
+<pre id="psufbgp">Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Opaque full-frame background, no transparency, no text. Respectful, realistic, no blood or violence.</pre></div></div>
+<p>وللخلفيات الفارغة، بلا ناس، لأنها ليست شفافة:</p>
 <div class="card"><div class="promptwrap"><button class="copy" data-t="psufbg">نسخ</button>
 <pre id="psufbg">Keep the exact same art style, colors and proportions as the reference image. Opaque full-frame background, no transparency, no text. Respectful, realistic, no blood or violence.</pre></div></div>
-<div class="note">السبب: جملة «Transparent background» تجعل الخلفية تُفرَّغ، وهذا خطأ في خلفية. لذلك أبدلتها في الخلفيات بجملة تقول العكس. إن أردتها حرفية في الخلفيات أيضاً، قل لي وأغيّرها.</div>
-
+<div class="note">جملة «Transparent background» تجعل الخلفية تُفرَّغ، وهذا خطأ في خلفية. لذلك أبدلتها في الخلفيات بجملة تقول العكس، وبقيت بقية الجملة كما هي.</div>
+<div class="note"><b>سطر الوجه الجديد:</b> «Featureless face» صار «Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes.» — في كل بطاقة، وفي برومبت الدمية، وفي كل خلفية فيها إنسان.</div>
 <h2 id="chars">٥) الشخصيات — صورة لكل وضع</h2>
 <h3>يوسف <small>9 سنوات — الولد الذي نلعبه</small></h3>
 <div class="card"><div class="row"><span class="fname">الملابس — yousef</span><span class="badge d">تُلصق في كل وضع</span></div><div class="promptwrap"><button class="copy" data-t="p1">نسخ</button><pre id="p1">Clothing and character: a nine-year-old boy, short dark brown hair, warm pale skin, slightly underfed with thin wrists. He wears an olive-green field jacket with flap pockets and small buttons over a plain grey shirt, dark grey-blue trousers, worn brown leather lace-up boots, and a small olive canvas backpack worn on both shoulders with the straps visible at the front.</pre></div></div>
@@ -109,56 +113,56 @@ Pose: Standing still, weight even on both feet, arms relaxed at his sides, looki
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">yousef_walk.png</span><span class="badge e">جاهزة</span><span class="badge">110 KB</span></div><p class="desc">يوسف — walk</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p3">نسخ البرومبت</button><pre id="p3">Clothing and character: a nine-year-old boy, short dark brown hair, warm pale skin, slightly underfed with thin wrists. He wears an olive-green field jacket with flap pockets and small buttons over a plain grey shirt, dark grey-blue trousers, worn brown leather lace-up boots, and a small olive canvas backpack worn on both shoulders with the straps visible at the front.
 
 Pose: Walking to the right in profile, left leg forward and right arm forward, the jacket hem swinging slightly.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">yousef_kneel.png</span><span class="badge e">جاهزة</span><span class="badge">88 KB</span></div><p class="desc">يوسف — kneel</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p4">نسخ البرومبت</button><pre id="p4">Clothing and character: a nine-year-old boy, short dark brown hair, warm pale skin, slightly underfed with thin wrists. He wears an olive-green field jacket with flap pockets and small buttons over a plain grey shirt, dark grey-blue trousers, worn brown leather lace-up boots, and a small olive canvas backpack worn on both shoulders with the straps visible at the front.
 
 Pose: Kneeling on both knees on the ground, one hand flat on the ground for balance, head lowered.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">yousef_sit.png</span><span class="badge e">جاهزة</span><span class="badge">81 KB</span></div><p class="desc">يوسف — sit</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p5">نسخ البرومبت</button><pre id="p5">Clothing and character: a nine-year-old boy, short dark brown hair, warm pale skin, slightly underfed with thin wrists. He wears an olive-green field jacket with flap pockets and small buttons over a plain grey shirt, dark grey-blue trousers, worn brown leather lace-up boots, and a small olive canvas backpack worn on both shoulders with the straps visible at the front.
 
 Pose: Sitting on the ground with his knees drawn up, both arms wrapped around them.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">yousef_carry.png</span><span class="badge e">جاهزة</span><span class="badge">96 KB</span></div><p class="desc">يوسف — carry</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p6">نسخ البرومبت</button><pre id="p6">Clothing and character: a nine-year-old boy, short dark brown hair, warm pale skin, slightly underfed with thin wrists. He wears an olive-green field jacket with flap pockets and small buttons over a plain grey shirt, dark grey-blue trousers, worn brown leather lace-up boots, and a small olive canvas backpack worn on both shoulders with the straps visible at the front.
 
 Pose: Standing, holding the canvas backpack in front of him with both hands, looking down at it.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">yousef_cry.png</span><span class="badge o">ناقصة</span></div><p class="desc">يوسف — cry</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p7">نسخ البرومبت</button><pre id="p7">Clothing and character: a nine-year-old boy, short dark brown hair, warm pale skin, slightly underfed with thin wrists. He wears an olive-green field jacket with flap pockets and small buttons over a plain grey shirt, dark grey-blue trousers, worn brown leather lace-up boots, and a small olive canvas backpack worn on both shoulders with the straps visible at the front.
 
 Pose: Standing with his shoulders dropped and his head bowed, one hand pressed over his face.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">yousef_sleep.png</span><span class="badge e">جاهزة</span><span class="badge">68 KB</span></div><p class="desc">يوسف — sleep</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p8">نسخ البرومبت</button><pre id="p8">Clothing and character: a nine-year-old boy, short dark brown hair, warm pale skin, slightly underfed with thin wrists. He wears an olive-green field jacket with flap pockets and small buttons over a plain grey shirt, dark grey-blue trousers, worn brown leather lace-up boots, and a small olive canvas backpack worn on both shoulders with the straps visible at the front.
 
 Pose: Lying on his side asleep, knees slightly bent, one arm under his head, the backpack beside him.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">yousef_fall.png</span><span class="badge o">ناقصة</span></div><p class="desc">يوسف — fall</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p9">نسخ البرومبت</button><pre id="p9">Clothing and character: a nine-year-old boy, short dark brown hair, warm pale skin, slightly underfed with thin wrists. He wears an olive-green field jacket with flap pockets and small buttons over a plain grey shirt, dark grey-blue trousers, worn brown leather lace-up boots, and a small olive canvas backpack worn on both shoulders with the straps visible at the front.
 
 Pose: Losing his balance backwards, arms flung out to the sides, both feet off the ground.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <h3>سلمى <small>5 سنوات — أخت يوسف. ورقتها الحالية مرفوضة لأن شعرها ظاهر.</small></h3>
 <div class="card"><div class="row"><span class="fname">الملابس — salma</span><span class="badge d">تُلصق في كل وضع</span></div><div class="promptwrap"><button class="copy" data-t="p10">نسخ</button><pre id="p10">Clothing and character: a five-year-old girl, warm pale skin, small. She wears a pale cream headscarf wrapped close over her hair and tied under her chin so that no hair shows at all, a soft dusty-pink wool coat with a rounded collar and long sleeves down to her wrists, grey leggings, and small dark shoes. She holds a small cloth rag doll in one hand.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">salma_idle.png</span><span class="badge r">تُعاد</span><span class="badge r">الملف الحالي مرفوض ويُستبدل</span></div><p class="desc">سلمى — idle</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p11">نسخ البرومبت</button><pre id="p11">Clothing and character: a five-year-old girl, warm pale skin, small. She wears a pale cream headscarf wrapped close over her hair and tied under her chin so that no hair shows at all, a soft dusty-pink wool coat with a rounded collar and long sleeves down to her wrists, grey leggings, and small dark shoes. She holds a small cloth rag doll in one hand.
@@ -167,42 +171,42 @@ Pose: Standing still, the doll held in one hand at her side, the other hand hang
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">salma_walk.png</span><span class="badge r">تُعاد</span><span class="badge r">الملف الحالي مرفوض ويُستبدل</span></div><p class="desc">سلمى — walk</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p12">نسخ البرومبت</button><pre id="p12">Clothing and character: a five-year-old girl, warm pale skin, small. She wears a pale cream headscarf wrapped close over her hair and tied under her chin so that no hair shows at all, a soft dusty-pink wool coat with a rounded collar and long sleeves down to her wrists, grey leggings, and small dark shoes. She holds a small cloth rag doll in one hand.
 
 Pose: Walking to the right in profile, the doll held against her chest with both arms.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">salma_sit.png</span><span class="badge r">تُعاد</span><span class="badge r">الملف الحالي مرفوض ويُستبدل</span></div><p class="desc">سلمى — sit</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p13">نسخ البرومبت</button><pre id="p13">Clothing and character: a five-year-old girl, warm pale skin, small. She wears a pale cream headscarf wrapped close over her hair and tied under her chin so that no hair shows at all, a soft dusty-pink wool coat with a rounded collar and long sleeves down to her wrists, grey leggings, and small dark shoes. She holds a small cloth rag doll in one hand.
 
 Pose: Sitting on the ground with her legs folded to one side, the doll on her lap.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">salma_cry.png</span><span class="badge r">تُعاد</span><span class="badge r">الملف الحالي مرفوض ويُستبدل</span></div><p class="desc">سلمى — cry</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p14">نسخ البرومبت</button><pre id="p14">Clothing and character: a five-year-old girl, warm pale skin, small. She wears a pale cream headscarf wrapped close over her hair and tied under her chin so that no hair shows at all, a soft dusty-pink wool coat with a rounded collar and long sleeves down to her wrists, grey leggings, and small dark shoes. She holds a small cloth rag doll in one hand.
 
 Pose: Standing with both hands over her face, shoulders raised, body turned slightly away.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">salma_carry.png</span><span class="badge r">تُعاد</span><span class="badge r">الملف الحالي مرفوض ويُستبدل</span></div><p class="desc">سلمى — carry</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p15">نسخ البرومبت</button><pre id="p15">Clothing and character: a five-year-old girl, warm pale skin, small. She wears a pale cream headscarf wrapped close over her hair and tied under her chin so that no hair shows at all, a soft dusty-pink wool coat with a rounded collar and long sleeves down to her wrists, grey leggings, and small dark shoes. She holds a small cloth rag doll in one hand.
 
 Pose: Standing, holding the doll up against her shoulder with both arms, head tilted toward it.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">salma_sleep.png</span><span class="badge r">تُعاد</span><span class="badge r">الملف الحالي مرفوض ويُستبدل</span></div><p class="desc">سلمى — sleep</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p16">نسخ البرومبت</button><pre id="p16">Clothing and character: a five-year-old girl, warm pale skin, small. She wears a pale cream headscarf wrapped close over her hair and tied under her chin so that no hair shows at all, a soft dusty-pink wool coat with a rounded collar and long sleeves down to her wrists, grey leggings, and small dark shoes. She holds a small cloth rag doll in one hand.
 
 Pose: Lying curled on her side asleep, the doll tucked under her arm.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <h3>أم محمود — الجدة <small>سبعون سنة — صابرة، تسعل، تدعو بصوت خافت</small></h3>
 <div class="card"><div class="row"><span class="fname">الملابس — grandma</span><span class="badge d">تُلصق في كل وضع</span></div><div class="promptwrap"><button class="copy" data-t="p17">نسخ</button><pre id="p17">Clothing and character: an elderly woman in her seventies, stooped, thin-shouldered, warm pale skin. She wears a dark charcoal-grey scarf wrapped over her hair, ears and neck and falling over her shoulders, a long loose dark grey house dress down to the ankles with long sleeves, a dark shawl over her shoulders, dark socks and worn dark shoes.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">grandma_idle.png</span><span class="badge e">جاهزة</span><span class="badge">95 KB</span></div><p class="desc">أم محمود — الجدة — idle</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p18">نسخ البرومبت</button><pre id="p18">Clothing and character: an elderly woman in her seventies, stooped, thin-shouldered, warm pale skin. She wears a dark charcoal-grey scarf wrapped over her hair, ears and neck and falling over her shoulders, a long loose dark grey house dress down to the ankles with long sleeves, a dark shawl over her shoulders, dark socks and worn dark shoes.
@@ -211,42 +215,42 @@ Pose: Standing still, hands folded in front of her waist, shoulders slightly sto
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">grandma_walk.png</span><span class="badge e">جاهزة</span><span class="badge">100 KB</span></div><p class="desc">أم محمود — الجدة — walk</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p19">نسخ البرومبت</button><pre id="p19">Clothing and character: an elderly woman in her seventies, stooped, thin-shouldered, warm pale skin. She wears a dark charcoal-grey scarf wrapped over her hair, ears and neck and falling over her shoulders, a long loose dark grey house dress down to the ankles with long sleeves, a dark shawl over her shoulders, dark socks and worn dark shoes.
 
 Pose: Walking to the right in profile with a slight stoop, one hand on her lower back.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">grandma_sit.png</span><span class="badge e">جاهزة</span><span class="badge">76 KB</span></div><p class="desc">أم محمود — الجدة — sit</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p20">نسخ البرومبت</button><pre id="p20">Clothing and character: an elderly woman in her seventies, stooped, thin-shouldered, warm pale skin. She wears a dark charcoal-grey scarf wrapped over her hair, ears and neck and falling over her shoulders, a long loose dark grey house dress down to the ankles with long sleeves, a dark shawl over her shoulders, dark socks and worn dark shoes.
 
 Pose: Sitting on the ground with her legs folded to one side, both hands on her knees.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">grandma_cough.png</span><span class="badge e">جاهزة</span><span class="badge">79 KB</span></div><p class="desc">أم محمود — الجدة — cough</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p21">نسخ البرومبت</button><pre id="p21">Clothing and character: an elderly woman in her seventies, stooped, thin-shouldered, warm pale skin. She wears a dark charcoal-grey scarf wrapped over her hair, ears and neck and falling over her shoulders, a long loose dark grey house dress down to the ankles with long sleeves, a dark shawl over her shoulders, dark socks and worn dark shoes.
 
 Pose: Sitting bent forward, one hand pressed to her chest, shoulders raised in a cough, head down.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">grandma_pray.png</span><span class="badge e">جاهزة</span><span class="badge">73 KB</span></div><p class="desc">أم محمود — الجدة — pray</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p22">نسخ البرومبت</button><pre id="p22">Clothing and character: an elderly woman in her seventies, stooped, thin-shouldered, warm pale skin. She wears a dark charcoal-grey scarf wrapped over her hair, ears and neck and falling over her shoulders, a long loose dark grey house dress down to the ankles with long sleeves, a dark shawl over her shoulders, dark socks and worn dark shoes.
 
 Pose: Kneeling on the ground, both hands raised open in front of her chest in prayer, head bowed.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">grandma_sleep.png</span><span class="badge e">جاهزة</span><span class="badge">61 KB</span></div><p class="desc">أم محمود — الجدة — sleep</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p23">نسخ البرومبت</button><pre id="p23">Clothing and character: an elderly woman in her seventies, stooped, thin-shouldered, warm pale skin. She wears a dark charcoal-grey scarf wrapped over her hair, ears and neck and falling over her shoulders, a long loose dark grey house dress down to the ankles with long sleeves, a dark shawl over her shoulders, dark socks and worn dark shoes.
 
 Pose: Lying on her side asleep under a thin blanket, only the scarf and the top of her shoulders showing.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <h3>أحمد <small>10 سنوات — صديق يوسف، الدلو الأصفر</small></h3>
 <div class="card"><div class="row"><span class="fname">الملابس — ahmed</span><span class="badge d">تُلصق في كل وضع</span></div><div class="promptwrap"><button class="copy" data-t="p24">نسخ</button><pre id="p24">Clothing and character: a ten-year-old boy, short dark hair, warm skin. He wears a blue hooded sweatshirt with a front pocket and the hood down, dark grey trousers, and yellow rubber boots, and he carries a yellow plastic bucket by its handle.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">ahmed_idle.png</span><span class="badge e">جاهزة</span><span class="badge">100 KB</span></div><p class="desc">أحمد — idle</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p25">نسخ البرومبت</button><pre id="p25">Clothing and character: a ten-year-old boy, short dark hair, warm skin. He wears a blue hooded sweatshirt with a front pocket and the hood down, dark grey trousers, and yellow rubber boots, and he carries a yellow plastic bucket by its handle.
@@ -255,42 +259,42 @@ Pose: Standing still with the bucket in one hand, the other hand on his hip.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">ahmed_walk.png</span><span class="badge e">جاهزة</span><span class="badge">109 KB</span></div><p class="desc">أحمد — walk</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p26">نسخ البرومبت</button><pre id="p26">Clothing and character: a ten-year-old boy, short dark hair, warm skin. He wears a blue hooded sweatshirt with a front pocket and the hood down, dark grey trousers, and yellow rubber boots, and he carries a yellow plastic bucket by its handle.
 
 Pose: Walking to the right in profile carrying the bucket, the bucket swinging slightly.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">ahmed_fill.png</span><span class="badge e">جاهزة</span><span class="badge">85 KB</span></div><p class="desc">أحمد — fill</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p27">نسخ البرومبت</button><pre id="p27">Clothing and character: a ten-year-old boy, short dark hair, warm skin. He wears a blue hooded sweatshirt with a front pocket and the hood down, dark grey trousers, and yellow rubber boots, and he carries a yellow plastic bucket by its handle.
 
 Pose: Crouching low, both hands on the bucket tipped toward a thin stream of water, a few drops splashing.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">ahmed_run.png</span><span class="badge e">جاهزة</span><span class="badge">113 KB</span></div><p class="desc">أحمد — run</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p28">نسخ البرومبت</button><pre id="p28">Clothing and character: a ten-year-old boy, short dark hair, warm skin. He wears a blue hooded sweatshirt with a front pocket and the hood down, dark grey trousers, and yellow rubber boots, and he carries a yellow plastic bucket by its handle.
 
 Pose: Running to the right, the bucket in one hand, one foot off the ground, the hood bouncing.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">ahmed_show.png</span><span class="badge e">جاهزة</span><span class="badge">105 KB</span></div><p class="desc">أحمد — show</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p29">نسخ البرومبت</button><pre id="p29">Clothing and character: a ten-year-old boy, short dark hair, warm skin. He wears a blue hooded sweatshirt with a front pocket and the hood down, dark grey trousers, and yellow rubber boots, and he carries a yellow plastic bucket by its handle.
 
 Pose: Standing, holding the bucket up at chest height with both hands, looking at it.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">ahmed_sit.png</span><span class="badge e">جاهزة</span><span class="badge">84 KB</span></div><p class="desc">أحمد — sit</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p30">نسخ البرومبت</button><pre id="p30">Clothing and character: a ten-year-old boy, short dark hair, warm skin. He wears a blue hooded sweatshirt with a front pocket and the hood down, dark grey trousers, and yellow rubber boots, and he carries a yellow plastic bucket by its handle.
 
 Pose: Sitting on the ground with his legs crossed, the bucket in front of him, both hands on its rim.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <h3>أبو سعيد <small>الجار العجوز — الكوب الأزرق لا يفارقه</small></h3>
 <div class="card"><div class="row"><span class="fname">الملابس — abusaed</span><span class="badge d">تُلصق في كل وضع</span></div><div class="promptwrap"><button class="copy" data-t="p31">نسخ</button><pre id="p31">Clothing and character: an old man in his seventies, thin, grey hair at the sides, warm pale skin. He wears a brown tweed flat cap, a brown wool three-piece suit with a waistcoat, a pale shirt and a tie, and worn brown shoes. He holds a wooden walking cane in his right hand and a small blue enamel mug in his left.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">abusaed_idle.png</span><span class="badge e">جاهزة</span><span class="badge">95 KB</span></div><p class="desc">أبو سعيد — idle</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p32">نسخ البرومبت</button><pre id="p32">Clothing and character: an old man in his seventies, thin, grey hair at the sides, warm pale skin. He wears a brown tweed flat cap, a brown wool three-piece suit with a waistcoat, a pale shirt and a tie, and worn brown shoes. He holds a wooden walking cane in his right hand and a small blue enamel mug in his left.
@@ -299,42 +303,42 @@ Pose: Standing still, leaning his weight on the cane, the mug held in his other 
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">abusaed_walk.png</span><span class="badge e">جاهزة</span><span class="badge">92 KB</span></div><p class="desc">أبو سعيد — walk</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p33">نسخ البرومبت</button><pre id="p33">Clothing and character: an old man in his seventies, thin, grey hair at the sides, warm pale skin. He wears a brown tweed flat cap, a brown wool three-piece suit with a waistcoat, a pale shirt and a tie, and worn brown shoes. He holds a wooden walking cane in his right hand and a small blue enamel mug in his left.
 
 Pose: Walking to the right in profile, leaning on the cane, one leg dragging slightly.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">abusaed_sit.png</span><span class="badge e">جاهزة</span><span class="badge">90 KB</span></div><p class="desc">أبو سعيد — sit</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p34">نسخ البرومبت</button><pre id="p34">Clothing and character: an old man in his seventies, thin, grey hair at the sides, warm pale skin. He wears a brown tweed flat cap, a brown wool three-piece suit with a waistcoat, a pale shirt and a tie, and worn brown shoes. He holds a wooden walking cane in his right hand and a small blue enamel mug in his left.
 
 Pose: Sitting on the ground with his legs stretched out, the cane across his lap, the mug on the ground beside him.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">abusaed_hunch.png</span><span class="badge e">جاهزة</span><span class="badge">72 KB</span></div><p class="desc">أبو سعيد — hunch</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p35">نسخ البرومبت</button><pre id="p35">Clothing and character: an old man in his seventies, thin, grey hair at the sides, warm pale skin. He wears a brown tweed flat cap, a brown wool three-piece suit with a waistcoat, a pale shirt and a tie, and worn brown shoes. He holds a wooden walking cane in his right hand and a small blue enamel mug in his left.
 
 Pose: Sitting hunched forward with his elbows on his knees, the cane between his hands, head down.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">abusaed_offer.png</span><span class="badge e">جاهزة</span><span class="badge">87 KB</span></div><p class="desc">أبو سعيد — offer</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p36">نسخ البرومبت</button><pre id="p36">Clothing and character: an old man in his seventies, thin, grey hair at the sides, warm pale skin. He wears a brown tweed flat cap, a brown wool three-piece suit with a waistcoat, a pale shirt and a tie, and worn brown shoes. He holds a wooden walking cane in his right hand and a small blue enamel mug in his left.
 
 Pose: Standing, holding the blue mug forward with both hands as if offering it to someone.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">abusaed_sleep.png</span><span class="badge e">جاهزة</span><span class="badge">64 KB</span></div><p class="desc">أبو سعيد — sleep</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p37">نسخ البرومبت</button><pre id="p37">Clothing and character: an old man in his seventies, thin, grey hair at the sides, warm pale skin. He wears a brown tweed flat cap, a brown wool three-piece suit with a waistcoat, a pale shirt and a tie, and worn brown shoes. He holds a wooden walking cane in his right hand and a small blue enamel mug in his left.
 
 Pose: Lying on his side on the ground asleep, the cane beside him, a thin blanket over his legs.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <h3>المعلمة هدى <small>تعلّم الأطفال في خيمة المدرسة</small></h3>
 <div class="card"><div class="row"><span class="fname">الملابس — teacher</span><span class="badge d">تُلصق في كل وضع</span></div><div class="promptwrap"><button class="copy" data-t="p38">نسخ</button><pre id="p38">Clothing and character: a woman in her thirties, upright and calm, warm pale skin. She wears a dark grey hijab wrapped closely over her hair, ears and neck and pinned at the shoulder so that no hair shows, and a long dark green coat down to the ankles with long sleeves and a high buttoned front, dark trousers and dark flat shoes.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">teacher_idle.png</span><span class="badge o">ناقصة</span></div><p class="desc">المعلمة هدى — idle</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p39">نسخ البرومبت</button><pre id="p39">Clothing and character: a woman in her thirties, upright and calm, warm pale skin. She wears a dark grey hijab wrapped closely over her hair, ears and neck and pinned at the shoulder so that no hair shows, and a long dark green coat down to the ankles with long sleeves and a high buttoned front, dark trousers and dark flat shoes.
@@ -343,42 +347,42 @@ Pose: Standing still, both hands folded in front of her coat, upright and calm.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">teacher_walk.png</span><span class="badge o">ناقصة</span></div><p class="desc">المعلمة هدى — walk</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p40">نسخ البرومبت</button><pre id="p40">Clothing and character: a woman in her thirties, upright and calm, warm pale skin. She wears a dark grey hijab wrapped closely over her hair, ears and neck and pinned at the shoulder so that no hair shows, and a long dark green coat down to the ankles with long sleeves and a high buttoned front, dark trousers and dark flat shoes.
 
 Pose: Walking to the right in profile, one hand holding the edge of her coat.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">teacher_sit.png</span><span class="badge o">ناقصة</span></div><p class="desc">المعلمة هدى — sit</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p41">نسخ البرومبت</button><pre id="p41">Clothing and character: a woman in her thirties, upright and calm, warm pale skin. She wears a dark grey hijab wrapped closely over her hair, ears and neck and pinned at the shoulder so that no hair shows, and a long dark green coat down to the ankles with long sleeves and a high buttoned front, dark trousers and dark flat shoes.
 
 Pose: Sitting on a low stool with her knees together, both hands resting on her knees.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">teacher_point.png</span><span class="badge o">ناقصة</span></div><p class="desc">المعلمة هدى — point</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p42">نسخ البرومبت</button><pre id="p42">Clothing and character: a woman in her thirties, upright and calm, warm pale skin. She wears a dark grey hijab wrapped closely over her hair, ears and neck and pinned at the shoulder so that no hair shows, and a long dark green coat down to the ankles with long sleeves and a high buttoned front, dark trousers and dark flat shoes.
 
 Pose: Standing with her right arm raised, pointing to the right at something out of frame, body turned slightly.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">teacher_hold.png</span><span class="badge o">ناقصة</span></div><p class="desc">المعلمة هدى — hold</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p43">نسخ البرومبت</button><pre id="p43">Clothing and character: a woman in her thirties, upright and calm, warm pale skin. She wears a dark grey hijab wrapped closely over her hair, ears and neck and pinned at the shoulder so that no hair shows, and a long dark green coat down to the ankles with long sleeves and a high buttoned front, dark trousers and dark flat shoes.
 
 Pose: Standing, holding a small open notebook in both hands at chest height, looking down at it.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">teacher_kneel.png</span><span class="badge o">ناقصة</span></div><p class="desc">المعلمة هدى — kneel</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p44">نسخ البرومبت</button><pre id="p44">Clothing and character: a woman in her thirties, upright and calm, warm pale skin. She wears a dark grey hijab wrapped closely over her hair, ears and neck and pinned at the shoulder so that no hair shows, and a long dark green coat down to the ankles with long sleeves and a high buttoned front, dark trousers and dark flat shoes.
 
 Pose: Kneeling on one knee on the ground, one hand resting on the other knee, leaning forward.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <h3>الممرض <small>النقطة الطبية — تعبان لكنه طيب</small></h3>
 <div class="card"><div class="row"><span class="fname">الملابس — nurse</span><span class="badge d">تُلصق في كل وضع</span></div><div class="promptwrap"><button class="copy" data-t="p45">نسخ</button><pre id="p45">Clothing and character: a man in his thirties, thin, warm brown skin, tired posture. He wears a pale grey-blue medical tunic with short sleeves over a long-sleeved grey shirt, dark trousers and worn dark shoes, a stethoscope around his neck and a small roll of gauze in his chest pocket.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">nurse_idle.png</span><span class="badge o">ناقصة</span></div><p class="desc">الممرض — idle</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p46">نسخ البرومبت</button><pre id="p46">Clothing and character: a man in his thirties, thin, warm brown skin, tired posture. He wears a pale grey-blue medical tunic with short sleeves over a long-sleeved grey shirt, dark trousers and worn dark shoes, a stethoscope around his neck and a small roll of gauze in his chest pocket.
@@ -387,42 +391,42 @@ Pose: Standing still, arms at his sides, shoulders tired and slightly dropped.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">nurse_walk.png</span><span class="badge o">ناقصة</span></div><p class="desc">الممرض — walk</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p47">نسخ البرومبت</button><pre id="p47">Clothing and character: a man in his thirties, thin, warm brown skin, tired posture. He wears a pale grey-blue medical tunic with short sleeves over a long-sleeved grey shirt, dark trousers and worn dark shoes, a stethoscope around his neck and a small roll of gauze in his chest pocket.
 
 Pose: Walking to the right in profile, a small medical bag in one hand.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">nurse_kneel.png</span><span class="badge o">ناقصة</span></div><p class="desc">الممرض — kneel</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p48">نسخ البرومبت</button><pre id="p48">Clothing and character: a man in his thirties, thin, warm brown skin, tired posture. He wears a pale grey-blue medical tunic with short sleeves over a long-sleeved grey shirt, dark trousers and worn dark shoes, a stethoscope around his neck and a small roll of gauze in his chest pocket.
 
 Pose: Kneeling on one knee on the ground, leaning forward toward a patient lying out of frame.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">nurse_bandage.png</span><span class="badge o">ناقصة</span></div><p class="desc">الممرض — bandage</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p49">نسخ البرومبت</button><pre id="p49">Clothing and character: a man in his thirties, thin, warm brown skin, tired posture. He wears a pale grey-blue medical tunic with short sleeves over a long-sleeved grey shirt, dark trousers and worn dark shoes, a stethoscope around his neck and a small roll of gauze in his chest pocket.
 
 Pose: Kneeling, both hands wrapping a white bandage around a forearm held out in front of him.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">nurse_point.png</span><span class="badge o">ناقصة</span></div><p class="desc">الممرض — point</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p50">نسخ البرومبت</button><pre id="p50">Clothing and character: a man in his thirties, thin, warm brown skin, tired posture. He wears a pale grey-blue medical tunic with short sleeves over a long-sleeved grey shirt, dark trousers and worn dark shoes, a stethoscope around his neck and a small roll of gauze in his chest pocket.
 
 Pose: Standing with his right arm raised, pointing to the left.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">nurse_write.png</span><span class="badge o">ناقصة</span></div><p class="desc">الممرض — write</p><div class="meta">وضع واحد · 512×768 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p51">نسخ البرومبت</button><pre id="p51">Clothing and character: a man in his thirties, thin, warm brown skin, tired posture. He wears a pale grey-blue medical tunic with short sleeves over a long-sleeved grey shirt, dark trousers and worn dark shoes, a stethoscope around his neck and a small roll of gauze in his chest pocket.
 
 Pose: Standing, writing on a clipboard held in one hand, head down.
 
 Full body, feet at the bottom edge of the frame, character centred, facing the viewer at a slight three-quarter angle, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the feet and no other shadow, no props other than the ones listed, PNG 512x768.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <h2 id="bgs">٦) الخلفيات</h2>
 <p>عريضة، كاملة الإطار، بلا شفافية. أي خلفية فيها ناس تحمل وصف الملابس والحجاب في أولها.</p>
 <div class="card"><div class="row"><span class="fname">bg_tent.png</span><span class="badge e">جاهزة</span><span class="badge">933 KB</span></div><p class="desc">داخل الخيمة — ليل</p><div class="meta">1173x660, wide landscape, drawn full-bleed</div><div class="promptwrap"><button class="copy" data-t="p52">نسخ البرومبت</button><pre id="p52">Scene: the inside of a small displacement tent at night. A metal frame pole in the middle, damp canvas walls with grey patches, a thin mattress on the ground with two folded blankets, a small wooden crate used as a table, a kerosene lantern hanging from the pole and giving the only warm light, a plastic jerrycan and a pair of small boots by the entrance flap. Cold blue light through the gap of the flap, wet ground, no people.
@@ -441,28 +445,28 @@ Scene: the muddy alley between two rows of tents in the morning. Deep wet mud wi
 
 Format: 1536x864, wide landscape, full-frame, no text, no lettering, no watermark.
 
-Keep the exact same art style, colors and proportions as the reference image. Opaque full-frame background, no transparency, no text. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Opaque full-frame background, no transparency, no text. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">bg_aid_queue.png</span><span class="badge o">ناقصة</span></div><p class="desc">طابور المساعدات</p><div class="meta">1536x864, wide landscape</div><div class="promptwrap"><button class="copy" data-t="p55">نسخ البرومبت</button><pre id="p55">People in this scene: a queue of about a dozen people seen from the side at a distance, among them women and girls each wearing a hijab covering hair, ears and neck completely and a long loose coat or dress with long sleeves, some holding empty containers. No woman in this image has her hair showing. Children in worn jackets and rubber boots, men in old coats.
 
 Scene: a food distribution queue beside a wire fence and the back of a truck, cardboard boxes and sacks stacked on a pallet, muddy ground, cold overcast light.
 
 Format: 1536x864, wide landscape, full-frame, no text, no lettering, no watermark.
 
-Keep the exact same art style, colors and proportions as the reference image. Opaque full-frame background, no transparency, no text. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Opaque full-frame background, no transparency, no text. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">bg_school_tent.png</span><span class="badge o">ناقصة</span></div><p class="desc">خيمة المدرسة</p><div class="meta">1536x864, wide landscape</div><div class="promptwrap"><button class="copy" data-t="p56">نسخ البرومبت</button><pre id="p56">People in this scene: a woman teacher standing at the back wearing a dark grey hijab covering her hair, ears and neck completely and a long dark green coat with long sleeves. A few children sit on the ground in front of her. No woman in this image has her hair showing.
 
 Scene: the inside of a tent used as a classroom. A small chalkboard leaning against the canvas, a strip of carpet on the ground for the children to sit on, a cardboard box of notebooks, daylight coming through the open flap.
 
 Format: 1536x864, wide landscape, full-frame, no text, no lettering, no watermark.
 
-Keep the exact same art style, colors and proportions as the reference image. Opaque full-frame background, no transparency, no text. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Opaque full-frame background, no transparency, no text. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">bg_water_point.png</span><span class="badge o">ناقصة</span></div><p class="desc">نقطة الماء</p><div class="meta">1536x864, wide landscape</div><div class="promptwrap"><button class="copy" data-t="p57">نسخ البرومبت</button><pre id="p57">People in this scene: a short queue of women and children seen from behind at a distance, each woman and girl wearing a hijab covering hair, ears and neck completely, with a long loose coat or dress and long sleeves. No woman in this image has her hair showing.
 
 Scene: a standpipe in a concrete base at the edge of the camp, yellow and blue plastic jerrycans and buckets queued along the ground, a wet dark patch spreading around the pipe, a low wall behind, cold morning light.
 
 Format: 1536x864, wide landscape, full-frame, no text, no lettering, no watermark.
 
-Keep the exact same art style, colors and proportions as the reference image. Opaque full-frame background, no transparency, no text. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Opaque full-frame background, no transparency, no text. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">bg_ruins.png</span><span class="badge o">ناقصة</span></div><p class="desc">الخراب</p><div class="meta">1536x864, wide landscape</div><div class="promptwrap"><button class="copy" data-t="p58">نسخ البرومبت</button><pre id="p58">Scene: the edge of a destroyed neighbourhood seen from a distance. Collapsed concrete floors stacked on each other, a bent rebar line against the sky, rubble and dust, one standing wall with an empty window frame, no bodies, no blood, no people, no text.
 
 Format: 1536x864, wide landscape, full-frame, no text, no lettering, no watermark.
@@ -474,7 +478,7 @@ Scene: the inside of a first-aid tent. A folding table with a metal tray, gauze 
 
 Format: 1536x864, wide landscape, full-frame, no text, no lettering, no watermark.
 
-Keep the exact same art style, colors and proportions as the reference image. Opaque full-frame background, no transparency, no text. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Opaque full-frame background, no transparency, no text. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">bg_aftermath.png</span><span class="badge o">ناقصة</span></div><p class="desc">بعد الانهيار</p><div class="meta">1536x864, wide landscape</div><div class="promptwrap"><button class="copy" data-t="p60">نسخ البرومبت</button><pre id="p60">Scene: a collapsed tent after a night of wind and rain. The canvas torn and folded over on itself, a bent frame pole sticking out, bedding and a pillow in the mud, a scattered pair of shoes, water pooled in the folds, grey dawn light, no people.
 
 Format: 1536x864, wide landscape, full-frame, no text, no lettering, no watermark.
@@ -486,14 +490,14 @@ Scene: a bare rise of ground at the edge of the camp with a row of small unmarke
 
 Format: 1536x864, wide landscape, full-frame, no text, no lettering, no watermark.
 
-Keep the exact same art style, colors and proportions as the reference image. Opaque full-frame background, no transparency, no text. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Opaque full-frame background, no transparency, no text. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">bg_road.png</span><span class="badge o">ناقصة</span></div><p class="desc">الطريق — النزوح</p><div class="meta">1536x864, wide landscape</div><div class="promptwrap"><button class="copy" data-t="p62">نسخ البرومبت</button><pre id="p62">People in this scene: a column of displaced people walking away from the viewer at a distance, among them women and girls each wearing a hijab covering hair, ears and neck completely and a long loose coat with long sleeves, carrying bundles and plastic bags. No woman in this image has her hair showing.
 
 Scene: a wet coastal road at dusk, a line of people and one hand cart moving away along the shoulder, low scrub on both sides, a grey sea sky, tyre ruts full of water.
 
 Format: 1536x864, wide landscape, full-frame, no text, no lettering, no watermark.
 
-Keep the exact same art style, colors and proportions as the reference image. Opaque full-frame background, no transparency, no text. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Opaque full-frame background, no transparency, no text. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">bg_tent_exterior_night.png</span><span class="badge o">ناقصة</span></div><p class="desc">الخيمة من الخارج — ليل</p><div class="meta">1536x864, wide landscape</div><div class="promptwrap"><button class="copy" data-t="p63">نسخ البرومبت</button><pre id="p63">Scene: the outside of a small tent at night in the rain. The canvas dark with water, a rope and two stakes, a warm line of lantern light under the entrance flap, rain falling through the beam, mud and puddles in front, the dark shapes of other tents behind, no people.
 
 Format: 1536x864, wide landscape, full-frame, no text, no lettering, no watermark.
@@ -507,112 +511,112 @@ Style: muted desaturated palette of slate blue-grey, warm ochre and dusty rose; 
 
 Single object, centred, three-quarter view, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the object and no other shadow, no text, no labels, PNG 512x512.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">obj_doll_layla.png</span><span class="badge o">ناقصة</span></div><p class="desc">دمية ليلى — دمية سلمى القماشية</p><div class="meta">غرض واحد · 512×512 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p65">نسخ البرومبت</button><pre id="p65">Object: small handmade cloth rag doll with a stitched body, a scrap-fabric dress and yarn hair, lying on its side.
 
 Style: muted desaturated palette of slate blue-grey, warm ochre and dusty rose; soft hand-drawn line work with digital gouache texture, low contrast, subtle paper grain, gentle edges, no harsh highlights, no pure black, the quiet look of a picture book for adults.
 
 Single object, centred, three-quarter view, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the object and no other shadow, no text, no labels, PNG 512x512.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">obj_bucket_yellow.png</span><span class="badge o">ناقصة</span></div><p class="desc">دلو أحمد الأصفر</p><div class="meta">غرض واحد · 512×512 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p66">نسخ البرومبت</button><pre id="p66">Object: yellow plastic bucket with a thin metal handle, worn rim, three-quarter view.
 
 Style: muted desaturated palette of slate blue-grey, warm ochre and dusty rose; soft hand-drawn line work with digital gouache texture, low contrast, subtle paper grain, gentle edges, no harsh highlights, no pure black, the quiet look of a picture book for adults.
 
 Single object, centred, three-quarter view, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the object and no other shadow, no text, no labels, PNG 512x512.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">obj_cup_blue.png</span><span class="badge o">ناقصة</span></div><p class="desc">كوب أبي سعيد الأزرق</p><div class="meta">غرض واحد · 512×512 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p67">نسخ البرومبت</button><pre id="p67">Object: small blue enamel mug with a chipped white rim and a dark interior, three-quarter view.
 
 Style: muted desaturated palette of slate blue-grey, warm ochre and dusty rose; soft hand-drawn line work with digital gouache texture, low contrast, subtle paper grain, gentle edges, no harsh highlights, no pure black, the quiet look of a picture book for adults.
 
 Single object, centred, three-quarter view, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the object and no other shadow, no text, no labels, PNG 512x512.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">obj_notebook.png</span><span class="badge o">ناقصة</span></div><p class="desc">دفتر يوسف</p><div class="meta">غرض واحد · 512×512 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p68">نسخ البرومبت</button><pre id="p68">Object: small school notebook with a bent cover and a pencil tucked into the spine, closed, three-quarter view.
 
 Style: muted desaturated palette of slate blue-grey, warm ochre and dusty rose; soft hand-drawn line work with digital gouache texture, low contrast, subtle paper grain, gentle edges, no harsh highlights, no pure black, the quiet look of a picture book for adults.
 
 Single object, centred, three-quarter view, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the object and no other shadow, no text, no labels, PNG 512x512.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">obj_lantern.png</span><span class="badge o">ناقصة</span></div><p class="desc">الفانوس</p><div class="meta">غرض واحد · 512×512 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p69">نسخ البرومبت</button><pre id="p69">Object: kerosene lantern with a glass globe and a wire handle, lit, warm glow inside the glass.
 
 Style: muted desaturated palette of slate blue-grey, warm ochre and dusty rose; soft hand-drawn line work with digital gouache texture, low contrast, subtle paper grain, gentle edges, no harsh highlights, no pure black, the quiet look of a picture book for adults.
 
 Single object, centred, three-quarter view, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the object and no other shadow, no text, no labels, PNG 512x512.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">obj_blanket.png</span><span class="badge o">ناقصة</span></div><p class="desc">البطانية</p><div class="meta">غرض واحد · 512×512 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p70">نسخ البرومبت</button><pre id="p70">Object: thin folded wool blanket with a faded pattern and a worn edge.
 
 Style: muted desaturated palette of slate blue-grey, warm ochre and dusty rose; soft hand-drawn line work with digital gouache texture, low contrast, subtle paper grain, gentle edges, no harsh highlights, no pure black, the quiet look of a picture book for adults.
 
 Single object, centred, three-quarter view, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the object and no other shadow, no text, no labels, PNG 512x512.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">obj_aid_box.png</span><span class="badge o">ناقصة</span></div><p class="desc">صندوق المساعدات</p><div class="meta">غرض واحد · 512×512 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p71">نسخ البرومبت</button><pre id="p71">Object: flattened cardboard aid box with a stencilled mark and damp corners, no readable text.
 
 Style: muted desaturated palette of slate blue-grey, warm ochre and dusty rose; soft hand-drawn line work with digital gouache texture, low contrast, subtle paper grain, gentle edges, no harsh highlights, no pure black, the quiet look of a picture book for adults.
 
 Single object, centred, three-quarter view, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the object and no other shadow, no text, no labels, PNG 512x512.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">obj_wood_bundle.png</span><span class="badge o">ناقصة</span></div><p class="desc">حزمة الحطب</p><div class="meta">غرض واحد · 512×512 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p72">نسخ البرومبت</button><pre id="p72">Object: small bundle of wet firewood tied with a piece of rope.
 
 Style: muted desaturated palette of slate blue-grey, warm ochre and dusty rose; soft hand-drawn line work with digital gouache texture, low contrast, subtle paper grain, gentle edges, no harsh highlights, no pure black, the quiet look of a picture book for adults.
 
 Single object, centred, three-quarter view, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the object and no other shadow, no text, no labels, PNG 512x512.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">obj_cart.png</span><span class="badge o">ناقصة</span></div><p class="desc">العربة</p><div class="meta">غرض واحد · 512×512 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p73">نسخ البرومبت</button><pre id="p73">Object: small hand-pulled two-wheel cart with a wooden bed and rusty wheels, empty.
 
 Style: muted desaturated palette of slate blue-grey, warm ochre and dusty rose; soft hand-drawn line work with digital gouache texture, low contrast, subtle paper grain, gentle edges, no harsh highlights, no pure black, the quiet look of a picture book for adults.
 
 Single object, centred, three-quarter view, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the object and no other shadow, no text, no labels, PNG 512x512.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">obj_chalkboard.png</span><span class="badge o">ناقصة</span></div><p class="desc">اللوح</p><div class="meta">غرض واحد · 512×512 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p74">نسخ البرومبت</button><pre id="p74">Object: small chalkboard on a wooden easel, blank surface, a stub of chalk on the ledge.
 
 Style: muted desaturated palette of slate blue-grey, warm ochre and dusty rose; soft hand-drawn line work with digital gouache texture, low contrast, subtle paper grain, gentle edges, no harsh highlights, no pure black, the quiet look of a picture book for adults.
 
 Single object, centred, three-quarter view, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the object and no other shadow, no text, no labels, PNG 512x512.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">obj_jerrycan.png</span><span class="badge o">ناقصة</span></div><p class="desc">الجالون</p><div class="meta">غرض واحد · 512×512 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p75">نسخ البرومبت</button><pre id="p75">Object: blue plastic water jerrycan with a screw cap and a handle, scuffed, three-quarter view.
 
 Style: muted desaturated palette of slate blue-grey, warm ochre and dusty rose; soft hand-drawn line work with digital gouache texture, low contrast, subtle paper grain, gentle edges, no harsh highlights, no pure black, the quiet look of a picture book for adults.
 
 Single object, centred, three-quarter view, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the object and no other shadow, no text, no labels, PNG 512x512.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">obj_medicine.png</span><span class="badge o">ناقصة</span></div><p class="desc">علبة الدواء</p><div class="meta">غرض واحد · 512×512 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p76">نسخ البرومبت</button><pre id="p76">Object: small white medicine box with a blister strip beside it, no readable text.
 
 Style: muted desaturated palette of slate blue-grey, warm ochre and dusty rose; soft hand-drawn line work with digital gouache texture, low contrast, subtle paper grain, gentle edges, no harsh highlights, no pure black, the quiet look of a picture book for adults.
 
 Single object, centred, three-quarter view, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the object and no other shadow, no text, no labels, PNG 512x512.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">obj_bread.png</span><span class="badge o">ناقصة</span></div><p class="desc">الخبز</p><div class="meta">غرض واحد · 512×512 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p77">نسخ البرومبت</button><pre id="p77">Object: two flat loaves of bread wrapped in a thin cloth, one broken open.
 
 Style: muted desaturated palette of slate blue-grey, warm ochre and dusty rose; soft hand-drawn line work with digital gouache texture, low contrast, subtle paper grain, gentle edges, no harsh highlights, no pure black, the quiet look of a picture book for adults.
 
 Single object, centred, three-quarter view, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the object and no other shadow, no text, no labels, PNG 512x512.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">obj_rope_stake.png</span><span class="badge o">ناقصة</span></div><p class="desc">الحبل والوتد</p><div class="meta">غرض واحد · 512×512 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p78">نسخ البرومبت</button><pre id="p78">Object: coil of thin rope with two bent metal tent stakes.
 
 Style: muted desaturated palette of slate blue-grey, warm ochre and dusty rose; soft hand-drawn line work with digital gouache texture, low contrast, subtle paper grain, gentle edges, no harsh highlights, no pure black, the quiet look of a picture book for adults.
 
 Single object, centred, three-quarter view, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the object and no other shadow, no text, no labels, PNG 512x512.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">obj_drawing.png</span><span class="badge o">ناقصة</span></div><p class="desc">رسمة يوسف</p><div class="meta">غرض واحد · 512×512 · شفاف</div><div class="promptwrap"><button class="copy" data-t="p79">نسخ البرومبت</button><pre id="p79">Object: a child&#x27;s crayon drawing on a creased sheet of paper: a small square house with one large window, a sun and a tree, no lettering.
 
 Style: muted desaturated palette of slate blue-grey, warm ochre and dusty rose; soft hand-drawn line work with digital gouache texture, low contrast, subtle paper grain, gentle edges, no harsh highlights, no pure black, the quiet look of a picture book for adults.
 
 Single object, centred, three-quarter view, clean flat line work with soft cel shading, fully transparent background, soft even light from the upper left, one soft contact shadow under the object and no other shadow, no text, no labels, PNG 512x512.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <h2 id="album">٨) الألبوم</h2>
 <p>الصور التي تظهر في شاشة الذكريات. غير شفافة، مربّعة.</p>
 <div class="card"><div class="row"><span class="fname">alb_salma_drawing.jpg</span><span class="badge o">ناقصة</span></div><p class="desc">رسمة سلمى — بيت له نافذة</p><div class="meta">مربّعة · 768×768 · بلا شفافية</div><div class="promptwrap"><button class="copy" data-t="p80">نسخ البرومبت</button><pre id="p80">Image: a child&#x27;s crayon drawing on creased paper: a small house with one big window, a sun, a tree, and two stick figures holding hands, no lettering.
@@ -621,42 +625,42 @@ Style: muted desaturated palette of slate blue-grey, warm ochre and dusty rose; 
 
 Square 768x768, full-frame, no border, no text, no lettering, soft even light, muted palette, the look of a worn printed photograph or a page from a notebook.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">alb_father_pen.jpg</span><span class="badge o">ناقصة</span></div><p class="desc">قلم الأب</p><div class="meta">مربّعة · 768×768 · بلا شفافية</div><div class="promptwrap"><button class="copy" data-t="p81">نسخ البرومبت</button><pre id="p81">Image: a worn black fountain pen lying on a folded white handkerchief, close view, soft daylight.
 
 Style: muted desaturated palette of slate blue-grey, warm ochre and dusty rose; soft hand-drawn line work with digital gouache texture, low contrast, subtle paper grain, gentle edges, no harsh highlights, no pure black, the quiet look of a picture book for adults.
 
 Square 768x768, full-frame, no border, no text, no lettering, soft even light, muted palette, the look of a worn printed photograph or a page from a notebook.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">alb_old_photo.jpg</span><span class="badge o">ناقصة</span></div><p class="desc">صورة قديمة</p><div class="meta">مربّعة · 768×768 · بلا شفافية</div><div class="promptwrap"><button class="copy" data-t="p82">نسخ البرومبت</button><pre id="p82">Image: a creased family photograph lying on a dark cloth, faded, the faces turned away from the camera and out of focus, no readable text.
 
 Style: muted desaturated palette of slate blue-grey, warm ochre and dusty rose; soft hand-drawn line work with digital gouache texture, low contrast, subtle paper grain, gentle edges, no harsh highlights, no pure black, the quiet look of a picture book for adults.
 
 Square 768x768, full-frame, no border, no text, no lettering, soft even light, muted palette, the look of a worn printed photograph or a page from a notebook.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">alb_cup_photo.jpg</span><span class="badge o">ناقصة</span></div><p class="desc">كوب أبي سعيد</p><div class="meta">مربّعة · 768×768 · بلا شفافية</div><div class="promptwrap"><button class="copy" data-t="p83">نسخ البرومبت</button><pre id="p83">Image: the blue enamel mug standing on a wooden crate beside a window, morning light.
 
 Style: muted desaturated palette of slate blue-grey, warm ochre and dusty rose; soft hand-drawn line work with digital gouache texture, low contrast, subtle paper grain, gentle edges, no harsh highlights, no pure black, the quiet look of a picture book for adults.
 
 Square 768x768, full-frame, no border, no text, no lettering, soft even light, muted palette, the look of a worn printed photograph or a page from a notebook.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">alb_bucket_photo.jpg</span><span class="badge o">ناقصة</span></div><p class="desc">دلو أحمد</p><div class="meta">مربّعة · 768×768 · بلا شفافية</div><div class="promptwrap"><button class="copy" data-t="p84">نسخ البرومبت</button><pre id="p84">Image: the yellow bucket left alone on wet ground, rain rings in the puddle around it.
 
 Style: muted desaturated palette of slate blue-grey, warm ochre and dusty rose; soft hand-drawn line work with digital gouache texture, low contrast, subtle paper grain, gentle edges, no harsh highlights, no pure black, the quiet look of a picture book for adults.
 
 Square 768x768, full-frame, no border, no text, no lettering, soft even light, muted palette, the look of a worn printed photograph or a page from a notebook.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <div class="card"><div class="row"><span class="fname">alb_notebook_page.jpg</span><span class="badge o">ناقصة</span></div><p class="desc">صفحة من دفتر يوسف</p><div class="meta">مربّعة · 768×768 · بلا شفافية</div><div class="promptwrap"><button class="copy" data-t="p85">نسخ البرومبت</button><pre id="p85">Image: an open school notebook page with a child&#x27;s pencil drawing of a house and a window, no readable lettering.
 
 Style: muted desaturated palette of slate blue-grey, warm ochre and dusty rose; soft hand-drawn line work with digital gouache texture, low contrast, subtle paper grain, gentle edges, no harsh highlights, no pure black, the quiet look of a picture book for adults.
 
 Square 768x768, full-frame, no border, no text, no lettering, soft even light, muted palette, the look of a worn printed photograph or a page from a notebook.
 
-Keep the exact same art style, colors and proportions as the reference image. Featureless face. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
+Keep the exact same art style, colors and proportions as the reference image. Featureless face: completely blank, no eyes, no nose, no mouth, no buttons that look like eyes. Transparent background. Respectful, realistic, no blood or violence.</pre></div></div>
 <h2 id="files">٩) كل الأسماء — للنسخ</h2>
 <div class="card"><div class="promptwrap"><button class="copy" data-t="pnames">نسخ</button><pre id="pnames">yousef: yousef_idle.png, yousef_walk.png, yousef_kneel.png, yousef_sit.png, yousef_carry.png, yousef_cry.png, yousef_sleep.png, yousef_fall.png
 salma: salma_idle.png, salma_walk.png, salma_sit.png, salma_cry.png, salma_carry.png, salma_sleep.png
@@ -668,7 +672,15 @@ nurse: nurse_idle.png, nurse_walk.png, nurse_kneel.png, nurse_bandage.png, nurse
 bg: bg_tent.png, bg_dawn.png, bg_mud_morning.png, bg_aid_queue.png, bg_school_tent.png, bg_water_point.png, bg_ruins.png, bg_medical_point.png, bg_aftermath.png, bg_graves.png, bg_road.png, bg_tent_exterior_night.png
 obj: obj_schoolbag.png, obj_doll_layla.png, obj_bucket_yellow.png, obj_cup_blue.png, obj_notebook.png, obj_lantern.png, obj_blanket.png, obj_aid_box.png, obj_wood_bundle.png, obj_cart.png, obj_chalkboard.png, obj_jerrycan.png, obj_medicine.png, obj_bread.png, obj_rope_stake.png, obj_drawing.png
 album: alb_salma_drawing.jpg, alb_father_pen.jpg, alb_old_photo.jpg, alb_cup_photo.jpg, alb_bucket_photo.jpg, alb_notebook_page.jpg</pre></div></div>
-<h2 id="voices">١٠) الأصوات</h2>
+<h2 id="never">١٠) ما لا يفعله الكود أبداً</h2>
+<div class="note ok"><ul>
+<li><b>القصّ ليس رسماً.</b> سكربت القصّ يفعل ثلاثة أشياء فقط: يفتح الصورة، يفرّغ الخلفية الرمادية (مفتاح لوني)، ويقصّ حول الشكل مع تنعيم حافة ١–٢ بكسل. لا يعيد التلوين، ولا يحدّد الخطوط، ولا يرسم، ولا يضيف أي شيء.</li>
+<li><b>لا وجه يُرسم بالكود.</b> لا في الشخصيات ولا في الدمى: لا عيون، لا فم، لا أزرار. الشاشة ترسم الصور كما هي، وإن غابت الصورة ترسم مربّعاً منقّطاً باسم الملف.</li>
+<li><b>لا إضافة ملامح إلى أي صورة تأتي منك.</b> ما ترسله يُعرض كما هو، مصغّراً عند الحاجة، بنسبته الأصلية.</li>
+<li>الكود يرسم فقط: المطر، الماء، الضباب، النار، الإضاءة، الظل التماسي، والواجهة العربية.</li>
+</ul></div>
+
+<h2 id="voices">١١) الأصوات</h2>
 <p>لا موسيقى في اللعبة إطلاقاً. الصوت كله يُصنع بالكود: المطر، الريح، الدلو، الكوب، خطوة في الطين، صمت. الاستثناء الوحيد أسطر منطوقة قصيرة، بصوت هادئ ومسجّل مرة واحدة لكل شخصية.</p>
 <ul>
 <li><b>يوسف:</b> «يلا يا سلمى…» — «أنا مش خايف.»</li>
