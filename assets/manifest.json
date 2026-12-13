@@ -18,7 +18,14 @@
   "obj_jerrycan is dropped, not missing: bg_mud_morning already has a blue plastic jerrycan painted in at right of centre and the tent interior carries one too, so a separate jerrycan sprite would put a second one in the same frame. Do not generate it.",
   "obj_bucket_yellow stays and is not the same object as the bucket in bg_mud_morning: that one is a galvanised metal bucket standing in the puddles, this one is the bright yellow plastic bucket Ahmed carries. Keep them apart in any scene that uses both.",
   "face check before a sheet is cut: every head is looked at at native pixels (build/nativecheck.py). A sheet is rejected if any face carries eyes, lids, a nose or a mouth, in sleeping, kneeling and back-turned poses too. Do not judge heads from a smoothed upscale - it invents lines that are not in the pixels.",
-  "nurse_idle.png and nurse_kneel.png are the two sprites that fail the face check: nurse_idle has a drawn mouth, nurse_kneel a drawn nose and mouth. Every other sprite passes, including the whole grandmother and Abusaed sets. The nurse row needs one regeneration; the two files stay in place until the new row is cut."
+  "nurse_idle.png and nurse_kneel.png are the two sprites that fail the face check: nurse_idle has a drawn mouth, nurse_kneel a drawn nose and mouth. Every other sprite passes, including the whole grandmother and Abusaed sets. The nurse row needs one regeneration.",
+  "known-bad, file kept on purpose: nurse_idle.png, nurse_kneel.png and grandma_sleep.png are marked redo. The rejected files stay in place until their replacements are cut, so nothing falls back to a missing file or to a placeholder; do not delete them and do not cut a new row over them until the new sheet has passed the native-pixel face check.",
+  "obj_chalkboard is dropped, not missing: bg_school_tent already has a worn chalkboard on a wooden easel painted in, and the board only ever appears in that tent. Do not generate it.",
+  "obj_lantern is dropped, not missing: bg_tent already has a lit kerosene lantern hanging from the centre pole and bg_tent_exterior_night carries one at the entrance. The beat where the lantern nearly goes out is the painted lantern plus the code light, not a separate sprite. Do not generate it.",
+  "bg_road prompt edited: no hand cart is painted into it. The cart the family loads is obj_cart in front of the background, so a second cart in the painting would double it.",
+  "bg_tent_exterior_night prompt edited: two bare wooden stakes and no rope between them. The rope that snaps in the first day is obj_rope_stake in front, so the painting must not show a rope already tied there.",
+  "obj_blanket stays even though bg_tent has a blanket on the bed: the blanket is handed to Abu Saed and lifted off Salma in the morning, so it has to exist away from that bed.",
+  "obj_aid_box stays even though bg_aid_queue has boxes in the truck bed: those are stacked and distant, while the story box is carried to the tent and opened there."
  ],
  "scenes": [
   {
@@ -43,7 +50,7 @@
    "rule": "pick from 2-3 existing backgrounds before building; never generate a new one"
   }
  ],
- "count": 77,
+ "count": 75,
  "assets": [
   {
    "file": "yousef_idle.png",
@@ -240,7 +247,7 @@
    "kind": "character",
    "character": "grandma",
    "pose": "sleep",
-   "status": "ok",
+   "status": "redo",
    "bytes": 57331,
    "w": 267,
    "h": 156
@@ -430,7 +437,7 @@
    "kind": "character",
    "character": "nurse",
    "pose": "idle",
-   "status": "ok",
+   "status": "redo",
    "bytes": 46942,
    "w": 119,
    "h": 334
@@ -450,7 +457,7 @@
    "kind": "character",
    "character": "nurse",
    "pose": "kneel",
-   "status": "ok",
+   "status": "redo",
    "bytes": 61378,
    "w": 182,
    "h": 225
@@ -622,14 +629,6 @@
    "h": null
   },
   {
-   "file": "obj_lantern.png",
-   "kind": "prop",
-   "status": "miss",
-   "bytes": 0,
-   "w": null,
-   "h": null
-  },
-  {
    "file": "obj_blanket.png",
    "kind": "prop",
    "status": "miss",
@@ -655,14 +654,6 @@
   },
   {
    "file": "obj_cart.png",
-   "kind": "prop",
-   "status": "miss",
-   "bytes": 0,
-   "w": null,
-   "h": null
-  },
-  {
-   "file": "obj_chalkboard.png",
    "kind": "prop",
    "status": "miss",
    "bytes": 0,
