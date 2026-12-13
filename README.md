@@ -75,3 +75,7 @@ DPR محدود بـ 2، لا تخصيص داخل حلقة الرسم، الصو�
 كل بناء كان بيطلع بتوقيع مختلف، لأن Gradle بيولّد `~/.android/debug.keystore` جديد على رنر GitHub النظيف كل مرة — فتثبيت بناء فوق بناء قديم بيفشل بـ«App not installed». الحل: `android/debug.keystore` صار ملف واحد محفوظ بالريبو (alias `androiddebugkey`، storepass وkeypass `android`، صلاحية ٣٠ سنة)، والوركفلو بينسخه لـ`$HOME/.android/debug.keystore` قبل gradle، فكل البناءات الجاية بتصير بنفس التوقيع وبتركب فوق بعضها.
 
 هاد مفتاح debug عادي، مش مفتاح نشر، وما بيستخدم لأي شي غير التوقيع محلياً وللتجربة. التطبيق مجاني وبلا backend، فوجود المفتاح بالريبو مقبول.
+
+## ٩. نسخة الإصدار 1.0.1 (versionCode 2)
+
+البناء صار `assembleRelease` موقّع بنفس `android/debug.keystore` المثبّت، بلا تصغير ولا تقليص موارد (`minifyEnabled false`، `shrinkResources false`) حتى ما يلمس R8 ملفات Capacitor أو الجافاسكربت. الملف بينشر باسم `layla-release.apk`. رقم الإصدار ظاهر على شاشة البداية تحت العنوان («إصدار 1.0.1 (2)») حتى يُعرف أي بناء شغّال.
