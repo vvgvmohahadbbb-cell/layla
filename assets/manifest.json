@@ -9,7 +9,25 @@
   "no_code_art": "characters, backgrounds and props are images only"
  },
  "notes": [
-  "teacher has no kneeling pose; the 4th is a crouch (teacher_crouch.png)"
+  "teacher has no kneeling pose; the 4th is a crouch (teacher_crouch.png)",
+  "day 5 shock: compose from bg_mud_morning with the Abu Saed tent out of frame + obj_cup_blue on the ground, no characters. No separate background will be made for it - do not ask for one."
+ ],
+ "scenes": [
+  {
+   "day": 5,
+   "beat": "the empty place",
+   "background": "bg_mud_morning",
+   "props": [
+    "obj_cup_blue"
+   ],
+   "rule": "no characters in frame; the tent must be out of frame; the cup is the only thing left"
+  },
+  {
+   "day": "title",
+   "beat": "title screen",
+   "background": "composed from an existing background, no new image",
+   "rule": "pick from 2-3 existing backgrounds before building; never generate a new one"
+  }
  ],
  "count": 78,
  "assets": [
