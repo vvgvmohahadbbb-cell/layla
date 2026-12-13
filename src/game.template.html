@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07090c">
+<title>ليلة المطر</title>
+<style>
+  html,body{margin:0;padding:0;height:100%;background:#05070a;overflow:hidden;
+            -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+            touch-action:none;overscroll-behavior:none}
+  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  canvas{display:block;background:#0b0f14}
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="game" width="1280" height="720"></canvas></div>
+<script>
+"use strict";
+/* ============================================================================
+   ليلة المطر — اللعبة الكاملة
+   ----------------------------------------------------------------------------
+   One HTML file, no libraries, no music, every sound synthesised with the Web
+   Audio API. Landscape 1280x720, letterboxed, orientation-locked.
+
+   The dialogue text is NOT written here: it is the user's own file, parsed to
+   days[].scenes[].lines[] and inlined by build/inject_data.py at the token
+   below. Not one word is edited by this file.
+
+   Art rules: every character, background and prop is a painted image from
+   assets/ drawn with drawImage. Code draws only rain, light, fog, water and the
+   interface. Missing images become a visible placeholder, never a silent gap.
+
+   Build decisions and their reasons are in README.md next to this file.
+   ========================================================================== */
+
+/* ---------- 0. the user's dialogue data, inlined at build time ---------- */
+const BOOK = __DIALOGUES__;
+
+/* ---------- 1. config: landscape, one block ---------- */
+const CFG = {
+  W: 1280, H: 720, maxDPR: 2,
+  font: '"Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif',
+  topbar:   { y: 10, h: 46 },
+  meters:   { x: 16, y: 62, w: 250, rowH: 30 },
+  dialogue: { y: 500, h: 208, padX: 28 },
+  joy:      { cx: 96,  cy: 604, r: 62 },
+  act:      { cx: 1184, cy: 604, r: 62 },
+  textBox:  { left: 178, right: 1104 },   // the dialogue text never runs under the two controls
+  walk:     150,                 // strip px per second at the near plane
+  saveKey:  'layla_save_v2',
+  settingsKey: 'layla_settings_v1'
+};
+
+/* ---------- 2. backgrounds: the manifest's per-background scale constants ---------- */
+const BGS = {
+  bg_tent:              { src:'assets/bg_tent.png',              w:1173, h:660, ppm:220, ppmFar:150, groundY:650 },
+  bg_mud_morning:       { src:'assets/bg_mud_morning.png',       w:1376, h:768, ppm:222, ppmFar:145, groundY:540 },
+  bg_aid_queue:         { src:'assets/bg_aid_queue.png',         w:1408, h:768, ppm:115, ppmFar:95,  groundY:400 },
+  bg_school_tent:       { src:'assets/bg_school_tent.png',       w:1408, h:768, ppm:115, ppmFar:100, groundY:530 },
+  bg_water_point:       { src:'assets/bg_water_point.png',       w:1408, h:768, ppm:180, ppmFar:120, groundY:600 },
+  bg_ruins_house:       { src:'assets/bg_ruins_house.png',       w:1376, h:768, ppm:100, ppmFar:180, groundY:440 },
+  bg_dawn:              { src:'assets/bg_dawn.png',              w:1173, h:660, ppm:80,  ppmFar:60,  groundY:470 },
+  bg_medical_point:     { src:'assets/bg_medical_point.png',     w:1376, h:768, ppm:115, ppmFar:100, groundY:485 },
+  bg_aftermath:         { src:'assets/bg_aftermath.png',         w:1376, h:768, ppm:240, ppmFar:190, groundY:700 },
+  bg_road:              { src:'assets/bg_road.png',              w:1376, h:768, ppm:180, ppmFar:115, groundY:640 },
+  bg_graves:            { src:'assets/bg_graves.png',            w:1376, h:768, ppm:165, ppmFar:70,  groundY:700 },
+  bg_tent_exterior_night:{src:'assets/bg_tent_exterior_night.png',w:1376,h:768, ppm:165, ppmFar:105, groundY:545 }
+};
+
+/* Which background each day opens on, and which one the day ends on.
+   A build decision: the dialogue file carries stage directions but no plates. */
+const DAY_BG = {
+  1:['bg_tent','bg_tent'], 2:['bg_mud_morning','bg_mud_morning'], 3:['bg_aid_queue','bg_aid_queue'],
+  4:['bg_tent','bg_medical_point'], 5:['bg_tent','bg_aftermath'], 6:['bg_road','bg_road'],
+  7:['bg_school_tent','bg_school_tent'], 8:['bg_water_point','bg_water_point'],
+  9:['bg_tent','bg_graves'], 10:['bg_dawn','bg_graves']
+};
+
+/* Objects the camera pushes in on. day -> prop drawn large and slow. */
+const FOCUS = {
+  5:  { prop:'obj_cup_blue.png',      line:2, dur:4.2 },   // the cup left behind
+  8:  { prop:'obj_bucket_yellow.png', line:1, dur:5.0 },   // Ahmed's bucket alone
+  10: { prop:'obj_drawing.png',       line:2, dur:4.0 }    // the drawing on the ground
+};
+
+const CHARS = {
+  yousef_idle:'assets/yousef_idle.png', yousef_walk:'assets/yousef_walk.png',
+  salma_idle:'assets/salma_idle.png',   salma_walk:'assets/salma_walk.png',
+  grandma_sit:'assets/grandma_sit.png', abusaed_idle:'assets/abusaed_idle.png',
+  ahmed_idle:'assets/ahmed_idle.png',   teacher_idle:'assets/teacher_idle.png',
+  nurse_write:'assets/nurse_write.png'
+};
+const ALBUM = [
+  { file:'assets/alb_salma_drawing.jpg', title:'رسمة سلمى', day:7 },
+  { file:'assets/alb_cup_photo.jpg',     title:'كوب أبو سعيد', day:5 },
+  { file:'assets/alb_bucket_photo.jpg',  title:'دلو أحمد', day:8 },
+  { file:'assets/alb_notebook_page.jpg', title:'صفحة من الدفتر', day:9 },
+  { file:'assets/alb_old_photo.jpg',     title:'صورة قديمة', day:2 }
+];
+
+/* ---------- 3. state ---------- */
+const METERS = [
+  { key:'hunger', label:'جوع', colour:'#c9a227' },
+  { key:'cold',   label:'برد', colour:'#5aa0d8' },
+  { key:'salma',  label:'صحة سلمى', colour:'#d76a6a' },
+  { key:'morale', label:'معنويات', colour:'#9b8ad4' }
+];
+const DECAY = { hunger:7, cold:8, salma:5, morale:6 };
+
+const state = {
+  screen:'title',        // title | settings | play | album | ending | closing
+  day:1, scene:0, beat:0,
+  meters:{ hunger:78, cold:74, salma:88, morale:72 },
+  flags:{},
+  album:[],
+  player:{ x:640, y:0, facing:1, moving:false },
+  ending:null,
+  textSize:1,            // 0 small, 1 normal, 2 large
+  sound:true
+};
+const settings = { sound:true, textSize:1, reduceMotion:false };
+
+/* ---------- 4. images ---------- */
+const IMG = {};
+let toLoad = [], loadedCount = 0;
+function preload(list) {
+  return Promise.all(list.map(([k, src]) => new Promise(res => {
+    const im = new Image();
+    im.onload = () => { IMG[k] = im; loadedCount++; res(); };
+    im.onerror = () => { IMG[k] = null; loadedCount++; res(); };
+    im.src = src;
+  })));
+}
+
+/* ---------- 5. save / load ---------- */
+function save() {
+  try {
+    localStorage.setItem(CFG.saveKey, JSON.stringify({
+      day:state.day, scene:state.scene, beat:state.beat, meters:state.meters,
+      flags:state.flags, album:state.album, ending:state.ending,
+      at:new Date().toISOString()
+    }));
+    saveFlash = 1.4;
+  } catch (e) {}
+}
+function hasSave() { try { return !!localStorage.getItem(CFG.saveKey); } catch (e) { return false; } }
+function loadSave() {
+  try {
+    const s = JSON.parse(localStorage.getItem(CFG.saveKey) || 'null');
+    if (!s) return false;
+    state.day = s.day || 1; state.scene = s.scene || 0; state.beat = s.beat || 0;
+    state.meters = s.meters || state.meters;
+    state.flags = s.flags || {};
+    state.album = s.album || [];
+    state.ending = s.ending || null;
+    return true;
+  } catch (e) { return false; }
+}
+function loadSettings() {
+  try {
+    const s = JSON.parse(localStorage.getItem(CFG.settingsKey) || 'null');
+    if (s) { settings.sound = !!s.sound; settings.textSize = s.textSize | 0; settings.reduceMotion = !!s.reduceMotion; }
+  } catch (e) {}
+  state.sound = settings.sound; state.textSize = settings.textSize;
+}
+function saveSettings() {
+  try { localStorage.setItem(CFG.settingsKey, JSON.stringify(settings)); } catch (e) {}
+}
+
+/* ---------- 6. audio: everything synthesised, no files, no music ---------- */
+const Audio2 = (() => {
+  let ac = null, master = null, comp = null, buses = {}, noiseBuf = null, rev = null;
+  let rainGain = null, windGain = null, ambOn = false, ducked = false, muted = false;
+  const live = new Set();
+
+  function impulse(seconds, decay) {
+    const rate = ac.sampleRate, len = Math.floor(rate * seconds);
+    const buf = ac.createBuffer(2, len, rate);
+    for (let c = 0; c < 2; c++) {
+      const d = buf.getChannelData(c);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+    }
+    return buf;
+  }
+  function init() {
+    if (ac) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ac = new AC();
+    comp = ac.createDynamicsCompressor();
+    comp.threshold.value = -18; comp.knee.value = 24; comp.ratio.value = 6;
+    master = ac.createGain(); master.gain.value = 0.9;
+    comp.connect(master); master.connect(ac.destination);
+    ['ambience','sfx','voice','body'].forEach(n => {
+      const g = ac.createGain(); g.connect(comp); buses[n] = g;
+    });
+    rev = ac.createConvolver(); rev.buffer = impulse(2.2, 2.6);
+    const rg = ac.createGain(); rg.gain.value = 0.35; rev.connect(rg); rg.connect(comp);
+    // one noise buffer reused by every noise-based sound
+    const n = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate);
+    const d = n.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    noiseBuf = n;
+    buildAmbience();
+  }
+  function noise(dur, filterType, freq, q, gainVal, bus, when) {
+    if (!ac || muted) return null;
+    const t0 = (when || ac.currentTime);
+    const src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    const f = ac.createBiquadFilter(); f.type = filterType; f.frequency.value = freq; f.Q.value = q || 1;
+    const g = ac.createGain(); g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(gainVal, t0 + Math.min(0.05, dur * 0.2));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(f); f.connect(g); g.connect(buses[bus || 'sfx']);
+    src.start(t0); src.stop(t0 + dur + 0.05);
+    const node = { src, g };
+    live.add(node); src.onended = () => live.delete(node);
+    return node;
+  }
+  function tone(freq, dur, type, gainVal, bus, when, glideTo) {
+    if (!ac || muted) return;
+    const t0 = when || ac.currentTime;
+    const o = ac.createOscillator(); o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t0);
+    if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t0 + dur);
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(gainVal, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(buses[bus || 'sfx']);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+  function buildAmbience() {
+    // rain on the tent canvas: bandpassed noise, two layers so it never sounds looped
+    const mk = (freq, q, gain) => {
+      const src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+      const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+      const g = ac.createGain(); g.gain.value = 0;
+      src.connect(f); f.connect(g); g.connect(buses.ambience);
+      src.start(); return g;
+    };
+    rainGain = mk(2200, 0.7, 0);
+    const rainLow = mk(700, 0.9, 0);
+    windGain = mk(320, 0.5, 0);
+    rainGain._low = rainLow;
+    ambOn = true;
+  }
+  function ambience(level) {            // 0..1 rain, plus wind tied to it
+    if (!ac || !rainGain) return;
+    const t = ac.currentTime;
+    rainGain.gain.setTargetAtTime(0.10 * level, t, 1.2);
+    rainGain._low.gain.setTargetAtTime(0.16 * level, t, 1.6);
+    windGain.gain.setTargetAtTime(0.05 + 0.10 * level, t, 2.0);
+  }
+  function duck(on) {
+    if (!ac || ducked === on) return;
+    ducked = on;
+    const t = ac.currentTime, v = on ? 0.25 : 1;
+    buses.ambience.gain.setTargetAtTime(v, t, 0.35);
+    buses.sfx.gain.setTargetAtTime(on ? 0.5 : 1, t, 0.35);
+  }
+  function setReverb(kind) {
+    if (!ac || !rev) return;
+    const secs = kind === 'out' ? 3.2 : kind === 'school' ? 1.8 : 1.2;
+    rev.buffer = impulse(secs, kind === 'out' ? 2.2 : 3.0);
+  }
+  function mute(on) { muted = on; if (master) master.gain.value = on ? 0 : 0.9; }
+
+  /* --- one-shots --- */
+  const S = {
+    step(surface) {
+      const f = surface === 'water' ? 1400 : surface === 'cloth' ? 2600 : 800;
+      noise(0.13, 'lowpass', f, 1, 0.16, 'body');
+      if (surface === 'water') noise(0.20, 'bandpass', 3200, 1.2, 0.07, 'body');
+    },
+    cough(who) {
+      const base = who === 'grandma' ? 150 : 210;
+      noise(0.18, 'bandpass', base * 3.2, 2.2, 0.22, 'body');
+      tone(base, 0.16, 'sawtooth', 0.05, 'body');
+    },
+    breath(hard) { noise(0.28, 'bandpass', hard ? 900 : 620, 1.4, hard ? 0.10 : 0.05, 'body'); },
+    drop() { tone(1600 + Math.random() * 900, 0.10, 'sine', 0.05, 'ambience'); },
+    thunder(far) {
+      const d = far ? 2.6 : 1.4;
+      noise(d, 'lowpass', far ? 180 : 320, 0.8, far ? 0.14 : 0.30, 'ambience');
+      tone(far ? 46 : 62, d, 'sine', far ? 0.10 : 0.20, 'ambience', null, 28);
+    },
+    fire() { noise(0.05, 'highpass', 2400, 1, 0.05, 'ambience'); },
+    heartbeat(n) {
+      for (let i = 0; i < (n || 2); i++) {
+        const t = ac.currentTime + i * 0.62;
+        tone(52, 0.16, 'sine', 0.24, 'body', t);
+        tone(44, 0.14, 'sine', 0.16, 'body', t + 0.22);
+      }
+    },
+    tinnitus(secs) { tone(3100, secs, 'sine', 0.06, 'sfx'); },
+    birds() { for (let i = 0; i < 4; i++) tone(2200 + Math.random() * 900, 0.14, 'sine', 0.035, 'ambience', ac.currentTime + i * 0.35); },
+    blip(who) {                        // the soft line tone, per character
+      const map = { 'يوسف':330, 'سلمى':480, 'الجدة':240, 'أبو سعيد':280, 'أحمد':420,
+                    'المعلمة هدى':380, 'الممرض':300, 'أم خليل':360, 'الراوي':200 };
+      tone(map[who] || 340, 0.14, 'triangle', 0.045, 'voice');
+    },
+    silence(secs) {                    // the dramatic tool: cut everything
+      if (!ac) return;
+      const t = ac.currentTime;
+      buses.ambience.gain.setTargetAtTime(0.0001, t, 0.15);
+      setTimeout(() => { if (!ducked) buses.ambience.gain.setTargetAtTime(1, ac.currentTime, 1.6); }, secs * 1000);
+    }
+  };
+  return { init, ambience, duck, setReverb, mute, S,
+           get ready() { return !!ac; },
+           get ctx() { return ac; } };
+})();
+
+/* the speech button exists only when the device really has an Arabic voice */
+let arVoice = null;
+function findArabicVoice() {
+  if (!('speechSynthesis' in window)) return;
+  const pick = () => {
+    const vs = speechSynthesis.getVoices() || [];
+    arVoice = vs.find(v => /^ar/i.test(v.lang)) || null;
+  };
+  pick();
+  speechSynthesis.onvoiceschanged = pick;
+}
+function speak(text, who) {
+  if (!arVoice || !settings.sound) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.voice = arVoice; u.lang = arVoice.lang;
+  const kid = who === 'سلمى', old = who === 'الجدة';
+  u.pitch = kid ? 1.5 : old ? 0.75 : 1;
+  u.rate = kid ? 1.15 : old ? 0.82 : 0.95;
+  Audio2.duck(true);
+  u.onend = () => Audio2.duck(false);
+  speechSynthesis.speak(u);
+}
+
+/* ---------- 7. canvas, layout, orientation ---------- */
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+function fit() {
+  const dpr = Math.min(window.devicePixelRatio || 1, CFG.maxDPR);
+  canvas.width = CFG.W * dpr; canvas.height = CFG.H * dpr;
+  const s = Math.min(window.innerWidth / CFG.W, window.innerHeight / CFG.H);
+  canvas.style.width = (CFG.W * s) + 'px';
+  canvas.style.height = (CFG.H * s) + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.direction = 'rtl';
+  portrait = window.innerHeight > window.innerWidth * 1.05;
+}
+let portrait = false;
+addEventListener('resize', fit);
+addEventListener('orientationchange', () => setTimeout(fit, 120));
+
+/* ---------- 8. input ---------- */
+const keys = Object.create(null);
+const joy = { on:false, id:null, dx:0, dy:0 };
+function toGame(ev) {
+  const r = canvas.getBoundingClientRect();
+  return { x:(ev.clientX - r.left) / r.width * CFG.W, y:(ev.clientY - r.top) / r.height * CFG.H };
+}
+function inCircle(p, c, k) { return Math.hypot(p.x - c.cx, p.y - c.cy) <= c.r * (k || 1.35); }
+
+canvas.addEventListener('pointerdown', ev => {
+  Audio2.init();
+  const p = toGame(ev);
+  if (portrait) { fit(); return; }
+  if (state.screen === 'play') {
+    if (inCircle(p, CFG.joy) && joy.id === null) { joy.on = true; joy.id = ev.pointerId; setJoy(p); return; }
+    if (inCircle(p, CFG.act)) { if (dialogue.open) nextLine(); else if (decision.open) {} else interact(); return; }
+    if (decision.open) { decisionHit(p); return; }
+    if (speechBtn && p.x > speechBtn.x && p.x < speechBtn.x + speechBtn.w &&
+        p.y > speechBtn.y && p.y < speechBtn.y + speechBtn.h) {
+      speak(dialogue.full, dialogue.who); return;
+    }
+    if (dialogue.open) { nextLine(); return; }
+    if (p.y > CFG.topbar.y + CFG.topbar.h && p.x < 60) { /* corner: nothing */ }
+  }
+  uiHit(p);
+});
+canvas.addEventListener('pointermove', ev => { if (ev.pointerId === joy.id) setJoy(toGame(ev)); });
+function release(ev) { if (ev.pointerId === joy.id) { joy.on = false; joy.id = null; joy.dx = 0; joy.dy = 0; } }
+canvas.addEventListener('pointerup', release);
+canvas.addEventListener('pointercancel', release);
+function setJoy(p) {
+  let dx = p.x - CFG.joy.cx, dy = p.y - CFG.joy.cy;
+  const d = Math.hypot(dx, dy), m = CFG.joy.r;
+  if (d > m) { dx = dx / d * m; dy = dy / d * m; }
+  joy.dx = dx / m; joy.dy = dy / m;
+}
+addEventListener('keydown', e => {
+  Audio2.init();
+  const k = e.key.toLowerCase();
+  keys[k] = true;
+  if (k === ' ' || k === 'enter') { e.preventDefault(); if (state.screen === 'play') { dialogue.open ? nextLine() : interact(); } }
+  if (k === 'escape' && state.screen === 'play') { save(); state.screen = 'title'; }
+});
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (state.screen === 'play') save(); paused = true; }
+  else { paused = false; last = performance.now(); requestAnimationFrame(frame); }
+});
+let paused = false;
+
+/* ---------- 9. the day engine: scenes -> beats ---------- */
+let beats = [], beatIdx = 0, curBg = 'bg_tent';
+const dialogue = { open:false, lines:[], i:0, shown:0, full:'', who:'', t:0, hold:false };
+const decision = { open:false, prompt:'', options:[], hover:-1 };
+
+function dayData(n) { return BOOK.days.find(d => d.n === n) || BOOK.days[0]; }
+
+/* Turn one day's scenes into a flat list of beats the player walks through. */
+function buildBeats(day) {
+  const list = [];
+  const d = dayData(day);
+  d.scenes.forEach((sc, si) => {
+    if (sc.stage && sc.stage.length) list.push({ kind:'stage', stage:sc.stage });
+    if (sc.type === 'decision') {
+      list.push({ kind:'decision', prompt:sc.prompt, id:sc.id, options:sc.options });
+    } else if (sc.lines.length) {
+      list.push({ kind:'lines', lines:sc.lines });
+    }
+  });
+  list.push({ kind:'endday' });
+  return list;
+}
+
+function startDay(n) {
+  state.day = n;
+  beats = buildBeats(n);
+  beatIdx = 0;
+  curBg = (DAY_BG[n] || ['bg_tent'])[0];
+  Audio2.ambience(n >= 5 ? 0.85 : n >= 2 ? 0.55 : 0.7);
+  Audio2.setReverb(curBg === 'bg_tent' ? 'tent' : 'out');
+  state.player.x = CFG.W / 2; state.player.y = groundLine();
+  advanceBeat();
+}
+
+function advanceBeat() {
+  if (beatIdx >= beats.length) { endDay(); return; }
+  const b = beats[beatIdx];
+  if (b.kind === 'stage') { beatIdx++; advanceBeat(); return; }
+  if (b.kind === 'lines') {
+    const f = FOCUS[state.day];
+    if (f && beatIdx === f.line) focusProp = { file:f.prop, t:0, dur:f.dur };
+    sayLines(b.lines);
+    return;
+  }
+  if (b.kind === 'decision') { openDecision(b); return; }
+  if (b.kind === 'endday') { endDay(); }
+}
+
+function sayLines(lines) {
+  dialogue.lines = lines.slice();
+  dialogue.i = 0; dialogue.open = true;
+  beginLine();
+}
+function beginLine() {
+  const l = dialogue.lines[dialogue.i];
+  dialogue.full = l.text; dialogue.who = l.who;
+  dialogue.shown = 0; dialogue.t = 0;
+  Audio2.S.blip(l.who);
+  Audio2.duck(l.who !== 'الراوي');
+  if (state.sound && !settings.reduceMotion) { /* no-op, keeps the branch readable */ }
+  if (l.who === 'الراوي') Audio2.S.silence(1.2);
+}
+function nextLine() {
+  const l = dialogue.lines[dialogue.i];
+  if (dialogue.shown < dialogue.full.length) { dialogue.shown = dialogue.full.length; return; }
+  dialogue.i++;
+  if (dialogue.i >= dialogue.lines.length) {
+    dialogue.open = false;
+    Audio2.duck(false);
+    beatIdx++;
+    advanceBeat();
+  } else beginLine();
+}
+
+function interact() {
+  if (state.screen !== 'play') return;
+  if (dialogue.open) { nextLine(); return; }
+  if (decision.open) return;              // the choice is made on the two option cards
+  beatIdx++; advanceBeat();               // nothing pending: step the day forward
+}
+
+function openDecision(b) {
+  decision.open = true;
+  decision.prompt = b.prompt;
+  decision.options = b.options;
+  dialogue.open = false;
+  Audio2.duck(false);
+  Audio2.S.blip('يوسف');
+}
+function decisionHit(p) {
+  const n = decision.options.length;
+  for (let i = 0; i < n; i++) {
+    const r = optionRect(i, n);
+    if (p.x > r.x && p.x < r.x + r.w && p.y > r.y && p.y < r.y + r.h) { pickOption(i); return; }
+  }
+}
+function optionRect(i, n) {
+  const w = 520, h = 96, gap = 28;
+  const total = n * w + (n - 1) * gap;
+  return { x: CFG.W / 2 - total / 2 + i * (w + gap), y: 300, w, h };
+}
+function pickOption(i) {
+  const o = decision.options[i];
+  decision.open = false;
+  // apply the meters silently: no number moves on screen during the choice
+  Object.keys(o.effects || {}).forEach(k => {
+    state.meters[k] = clamp((state.meters[k] || 0) + o.effects[k], 0, 100);
+  });
+  (o.flags || []).forEach(f => { state.flags[f] = true; });
+  state.flags['chose_' + (o.key || i)] = true;
+  beatIdx++;
+  if (o.lines && o.lines.length) {
+    const rest = beats.slice(beatIdx);
+    beats = beats.slice(0, beatIdx).concat([{ kind:'lines', lines:o.lines }], rest);
+  }
+  advanceBeat();
+}
+
+function endDay() {
+  // day decay: the family gets worse whatever the player did
+  METERS.forEach(m => { state.meters[m.key] = clamp(state.meters[m.key] - (DECAY[m.key] || 0), 0, 100); });
+  if (state.day === 5) { Audio2.S.thunder(false); Audio2.S.tinnitus(3.5); }
+  if (state.day === 9) { Audio2.S.silence(2); }
+  unlockAlbum(state.day);
+  save();
+  if (state.day >= 10) { finishGame(); return; }
+  state.screen = 'daycard'; dayCardUntil = performance.now() + 2100;
+  setTimeout(() => { if (state.screen === 'daycard') { startDay(state.day + 1); state.screen = 'play'; } }, 2100);
+}
+
+function unlockAlbum(day) {
+  ALBUM.forEach((a, i) => { if (a.day <= day && state.album.indexOf(i) < 0) state.album.push(i); });
+}
+
+/* the four endings from the book, chosen by meters and by how the player chose */
+function finishGame() {
+  const m = state.meters;
+  let e;
+  if (m.salma < 32) e = 2;                          // الفقد الكبير
+  else if (m.morale < 34) e = 3;                    // الصمت
+  else if (m.salma >= 62 && m.morale >= 62) e = 0;  // الأمل
+  else e = 1;                                       // الصمود
+  state.ending = e;
+  state.screen = 'ending';
+  save();
+  Audio2.ambience(0.25);
+  if (e === 3) Audio2.S.silence(3);
+  if (e === 0) Audio2.S.birds();
+}
+const ENDINGS = [
+  { title:'نهاية الأمل', body:'طلع الصبح، ويوسف ابتسم ابتسامة صغيرة أول مرة من عشرة أيام.' },
+  { title:'نهاية الصمود', body:'نجوا بصعوبة. يمسك يوسف يد سلمى، ويكمّلوا.' },
+  { title:'نهاية الفقد الكبير', body:'سلمى تعبت أكتر من قدر الخيمة. تحتاج مستشفى بعيد، والطريق طويل.' },
+  { title:'نهاية الصمت', body:'يجلس يوسف صامتاً عند باب الخيمة، والمطر يرجع.' }
+];
+
+/* ---------- 10. player ---------- */
+let focusProp = null;
+/* The dialogue band covers the bottom of the plate, so the walkable ground line
+   is capped just above it. Without this the character stands behind the box. */
+function groundLine() {
+  const b = BGS[curBg];
+  const painted = b ? CFG.H * (b.groundY / b.h) : CFG.H * 0.8;
+  return Math.min(painted, CFG.dialogue.y - 26);
+}
+function farLine() {
+  return Math.min(groundLine() - 150, CFG.H * 0.46);
+}
+function ppmAt(y) {
+  const b = BGS[curBg] || BGS.bg_tent;
+  const near = groundLine(), far = farLine();
+  const t = clamp((y - far) / Math.max(1, near - far), 0, 1);
+  return b.ppmFar + (b.ppm - b.ppmFar) * t;
+}
+function updatePlayer(dt) {
+  let ix = 0, iy = 0;
+  if (joy.on) { ix = joy.dx; iy = joy.dy; }
+  if (keys['arrowleft'] || keys['a']) ix = -1;
+  if (keys['arrowright'] || keys['d']) ix = 1;
+  if (keys['arrowup'] || keys['w']) iy = -1;
+  if (keys['arrowdown'] || keys['s']) iy = 1;
+  const mag = Math.hypot(ix, iy);
+  state.player.moving = mag > 0.15;
+  if (state.player.moving) {
+    const nx = ix / (mag || 1), ny = iy / (mag || 1);
+    state.player.x = clamp(state.player.x + nx * CFG.walk * dt, 70, CFG.W - 70);
+    state.player.y = clamp(state.player.y + ny * CFG.walk * dt * 0.5, farLine(), groundLine());
+    if (Math.abs(nx) > 0.2) state.player.facing = nx > 0 ? 1 : -1;
+    stepTimer -= dt;
+    if (stepTimer <= 0) { stepTimer = 0.42; Audio2.S.step(state.day >= 2 ? 'mud' : 'cloth'); }
+  }
+}
+let stepTimer = 0;
+
+/* ---------- 11. drawing ---------- */
+let rain = [], lantern = 0, saveFlash = 0, dayCardUntil = 0;
+for (let i = 0; i < 160; i++) rain.push({ x: Math.random() * CFG.W, y: Math.random() * CFG.H, l: 8 + Math.random() * 18, s: 500 + Math.random() * 500 });
+
+function drawBackground() {
+  const b = BGS[curBg];
+  const key = 'bg_' + curBg;
+  ctx.save();
+  if (IMG[key]) {
+    // cover-fit: fills 1280x720 with at most a 3% centred crop, art untouched
+    const s = Math.max(CFG.W / IMG[key].width, CFG.H / IMG[key].height);
+    const w = IMG[key].width * s, h = IMG[key].height * s;
+    ctx.drawImage(IMG[key], (CFG.W - w) / 2, (CFG.H - h) / 2, w, h);
+  } else placeholder(0, 0, CFG.W, CFG.H, b ? b.src : 'background');
+  ctx.restore();
+}
+function placeholder(x, y, w, h, name) {
+  ctx.save();
+  ctx.setLineDash([9, 8]); ctx.strokeStyle = 'rgba(210,220,235,0.5)'; ctx.lineWidth = 2;
+  ctx.strokeRect(x + 2, y + 2, w - 4, h - 4); ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(210,220,235,0.7)'; ctx.font = '18px ' + CFG.font;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(name, x + w / 2, y + h / 2);
+  ctx.restore();
+}
+function drawRain(dt) {
+  ctx.save();
+  ctx.strokeStyle = 'rgba(190,214,236,0.18)'; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (const r of rain) {
+    r.y += r.s * dt; r.x -= r.s * dt * 0.15;
+    if (r.y > CFG.H) { r.y = -20; r.x = Math.random() * (CFG.W + 60); }
+    if (r.x < -20) r.x = CFG.W + 20;
+    ctx.moveTo(r.x, r.y); ctx.lineTo(r.x - r.l * 0.15, r.y + r.l);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+function drawLight(dt) {
+  lantern += dt;
+  const flick = 0.86 + Math.sin(lantern * 3.1) * 0.05 + Math.sin(lantern * 7.7) * 0.03;
+  const warm = curBg === 'bg_tent' || curBg === 'bg_tent_exterior_night';
+  const cx = warm ? CFG.W * 0.5 : CFG.W * 0.62, cy = warm ? CFG.H * 0.3 : CFG.H * 0.18;
+  const g = ctx.createRadialGradient(cx, cy, 8, cx, cy, 420 * flick);
+  g.addColorStop(0, warm ? 'rgba(255,196,110,' + (0.26 * flick) + ')' : 'rgba(190,205,225,0.10)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g;
+  ctx.fillRect(0, 0, CFG.W, CFG.H); ctx.restore();
+  const v = ctx.createRadialGradient(CFG.W / 2, CFG.H * 0.45, CFG.H * 0.3, CFG.W / 2, CFG.H * 0.45, CFG.H * 0.95);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.5)');
+  ctx.fillStyle = v; ctx.fillRect(0, 0, CFG.W, CFG.H);
+}
+function drawChar(key, x, y, h, facing) {
+  const im = IMG[key];
+  const w = im ? h * im.width / im.height : h * 0.45;
+  ctx.save();
+  if (facing < 0) { ctx.translate(x, 0); ctx.scale(-1, 1); ctx.translate(-x, 0); }
+  if (im) ctx.drawImage(im, x - w / 2, y - h, w, h);
+  else placeholder(x - w / 2, y - h, w, h, key + '.png');
+  ctx.restore();
+}
+function drawPlayer() {
+  const h = 1.30 * ppmAt(state.player.y) * (CFG.H / (BGS[curBg] ? BGS[curBg].h : 720));
+  drawChar(state.player.moving ? 'yousef_walk' : 'yousef_idle', state.player.x, state.player.y, h, state.player.facing);
+}
+function drawSalma() {
+  if (state.day < 2) return;
+  const h = 1.05 * ppmAt(state.player.y) * (CFG.H / (BGS[curBg] ? BGS[curBg].h : 720));
+  const x = state.player.x - 120 * state.player.facing;
+  drawChar(state.player.moving ? 'salma_walk' : 'salma_idle', x, state.player.y + 4, h, state.player.facing);
+}
+function drawFocusProp(dt) {
+  if (!focusProp) return;
+  focusProp.t += dt;
+  const k = Math.min(1, focusProp.t / focusProp.dur);
+  const im = IMG['prop_' + focusProp.file];
+  const size = 150 + 190 * k;
+  const a = k < 0.15 ? k / 0.15 : (k > 0.85 ? (1 - k) / 0.15 : 1);
+  ctx.save(); ctx.globalAlpha = clamp(a, 0, 1);
+  if (im) ctx.drawImage(im, CFG.W / 2 - size / 2, CFG.H * 0.62 - size * 0.75, size, size * im.height / im.width);
+  else placeholder(CFG.W / 2 - size / 2, CFG.H * 0.62 - size * 0.75, size, size, focusProp.file);
+  ctx.restore();
+  if (k >= 1) focusProp = null;
+}
+function drawTop() {
+  const d = dayData(state.day);
+  chip(CFG.W - 18, CFG.topbar.y, 168, CFG.topbar.h, 'اليوم ' + ar(state.day), '#e8dcc2');
+  chip(CFG.W - 18 - 176, CFG.topbar.y, 132, CFG.topbar.h, d.title.length > 14 ? d.title.slice(0, 14) + '…' : d.title, '#b9c8da');
+  if (saveFlash > 0) { chip(18, CFG.topbar.y, 108, CFG.topbar.h, 'حُفظ', '#8fbf9a', true); }
+}
+function chip(rightX, y, w, h, text, colour, leftSide) {
+  const x = leftSide ? rightX : rightX - w;
+  ctx.fillStyle = 'rgba(12,17,24,0.72)'; roundRect(x, y, w, h, 12); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.lineWidth = 1; roundRect(x, y, w, h, 12); ctx.stroke();
+  ctx.fillStyle = colour; ctx.font = '21px ' + CFG.font;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+  ctx.fillText(text, x + w / 2, y + h / 2 + 1);
+}
+/* Living meters: a quiet little icon per need, never a number. The icons are
+   plain interface glyphs (no characters, no faces), drawn dim so they sit under
+   the art instead of shouting over it. */
+function meterIcon(kind, cx, cy, r, col) {
+  ctx.save();
+  ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+  if (kind === 'hunger') {                       // a shallow bowl
+    ctx.beginPath(); ctx.arc(cx, cy - r * 0.15, r * 0.82, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - r * 0.8, cy - r * 0.15); ctx.lineTo(cx + r * 0.8, cy - r * 0.15); ctx.stroke();
+  } else if (kind === 'cold') {                  // a snowflake
+    for (let i = 0; i < 3; i++) {
+      const a = i * Math.PI / 3;
+      ctx.beginPath();
+      ctx.moveTo(cx - Math.cos(a) * r, cy - Math.sin(a) * r);
+      ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+      ctx.stroke();
+    }
+  } else if (kind === 'salma') {                 // a heart
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + r * 0.7);
+    ctx.bezierCurveTo(cx - r * 1.3, cy - r * 0.15, cx - r * 0.5, cy - r * 1.05, cx, cy - r * 0.32);
+    ctx.bezierCurveTo(cx + r * 0.5, cy - r * 1.05, cx + r * 1.3, cy - r * 0.15, cx, cy + r * 0.7);
+    ctx.closePath(); ctx.stroke();
+  } else {                                       // a small sun
+    ctx.beginPath(); ctx.arc(cx, cy, r * 0.46, 0, 7); ctx.stroke();
+    for (let i = 0; i < 8; i++) {
+      const a = i * Math.PI / 4;
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * r * 0.72, cy + Math.sin(a) * r * 0.72);
+      ctx.lineTo(cx + Math.cos(a) * r * 1.02, cy + Math.sin(a) * r * 1.02);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+function drawMeters() {
+  const { x, y, w, rowH } = CFG.meters;
+  METERS.forEach((m, i) => {
+    const ry = y + i * rowH, v = state.meters[m.key];
+    const icy = m.key === 'cold' ? 'rgba(150,186,214,0.8)' : m.key === 'hunger' ? 'rgba(214,178,104,0.75)'
+              : m.key === 'salma' ? 'rgba(206,132,132,0.8)' : 'rgba(178,186,206,0.8)';
+    meterIcon(m.key, x + w - 12, ry + rowH / 2, 11, icy);
+    const bx = x + 46, bw = 96, bh = 8, by = ry + rowH / 2 - bh / 2;
+    ctx.fillStyle = 'rgba(255,255,255,0.12)'; roundRect(bx, by, bw, bh, 4); ctx.fill();
+    ctx.fillStyle = m.colour;
+    const fw = Math.max(0, v / 100) * bw;
+    roundRect(bx + bw - fw, by, fw, bh, 4); ctx.fill();
+  });
+}
+function drawDialogue(dt) {
+  if (!dialogue.open) return;
+  const { y, h, padX } = CFG.dialogue;
+  dialogue.t += dt;
+  const cps = 32;
+  dialogue.shown = Math.min(dialogue.full.length, Math.floor(dialogue.t * cps));
+  const narrator = dialogue.who === 'الراوي';
+  ctx.save();
+  if (narrator) {
+    // the book asks for the narrator on a black screen: no art, no interface
+    ctx.fillStyle = 'rgba(2,3,5,0.985)'; ctx.fillRect(0, 0, CFG.W, CFG.H);
+    ctx.fillStyle = 'rgba(232,238,246,0.94)';
+    ctx.font = (state.textSize === 2 ? 40 : state.textSize === 0 ? 28 : 34) + 'px ' + CFG.font;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+    const shown = dialogue.full.slice(0, dialogue.shown).split('\n');
+    shown.forEach((t, i) => ctx.fillText(t, CFG.W / 2, CFG.H / 2 - (shown.length - 1) * 26 + i * 52));
+    if (dialogue.shown >= dialogue.full.length) {
+      ctx.fillStyle = 'rgba(240,244,250,' + (0.5 + 0.3 * Math.sin(performance.now() / 400)) + ')';
+      ctx.font = '20px ' + CFG.font;
+      ctx.fillText('اضغط للمتابعة', CFG.W / 2, CFG.H - 60);
+    }
+    ctx.restore();
+    return;
+  }
+  ctx.fillStyle = 'rgba(10,14,20,0.90)';
+  roundRect(24, y, CFG.W - 48, h, 18); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.lineWidth = 1.5;
+  roundRect(24, y, CFG.W - 48, h, 18); ctx.stroke();
+  const sizes = [26, 31, 36];
+  const fs = sizes[state.textSize] || 31;
+  const TB = CFG.textBox;
+  if (!narrator) {
+    ctx.font = '23px ' + CFG.font; ctx.direction = 'rtl';
+    const nw = Math.max(120, ctx.measureText(dialogue.who).width + 44), nh = 38;
+    const nx = TB.right - nw;
+    ctx.fillStyle = 'rgba(214,178,104,0.94)';
+    roundRect(nx, y + 10, nw, nh, 10); ctx.fill();
+    ctx.fillStyle = '#1b1409'; ctx.font = '23px ' + CFG.font;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+    ctx.fillText(dialogue.who, nx + nw / 2, y + 10 + nh / 2 + 1);
+  }
+  ctx.fillStyle = narrator ? '#dfe7f2' : '#e9eef6';
+  ctx.font = fs + 'px ' + CFG.font;
+  ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.direction = 'rtl';
+  const top = narrator ? y + 26 : y + 62;
+  wrapText(dialogue.full.slice(0, dialogue.shown), TB.right, top, TB.right - TB.left, fs + 12);
+  if (dialogue.shown >= dialogue.full.length) {
+    ctx.fillStyle = 'rgba(240,244,250,' + (0.82 + 0.18 * Math.sin(performance.now() / 340)) + ')';
+    ctx.font = '21px ' + CFG.font; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+    ctx.fillText('اضغط للمتابعة', TB.left, y + h - 14);
+  }
+  if (arVoice && !narrator) {
+    ctx.fillStyle = 'rgba(226,236,248,0.85)'; ctx.font = '20px ' + CFG.font;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText('🔊', TB.left + 8, y + h - 24);
+    speechBtn = { x: TB.left - 8, y: y + h - 46, w: 44, h: 40 };
+  } else speechBtn = null;
+  ctx.restore();
+}
+let speechBtn = null;
+function wrapText(text, x, y, maxW, lineH) {
+  ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+  const words = text.split(/(\s+|\n)/);
+  let line = '', out = [];
+  for (const w of words) {
+    if (w === '\n') { out.push(line); line = ''; continue; }
+    const test = line + w;
+    if (ctx.measureText(test).width > maxW && line) { out.push(line); line = w.trim(); }
+    else line = test;
+  }
+  if (line) out.push(line);
+  out.forEach((t, i) => ctx.fillText(t, x, y + i * lineH));
+}
+function drawDecision() {
+  if (!decision.open) return;
+  ctx.fillStyle = 'rgba(6,9,13,0.72)'; ctx.fillRect(0, 0, CFG.W, CFG.H);
+  ctx.fillStyle = '#efe4cc'; ctx.font = '34px ' + CFG.font;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+  wrapText(decision.prompt, CFG.W / 2 + 300, 170, 640, 46);
+  decision.options.forEach((o, i) => {
+    const r = optionRect(i, decision.options.length);
+    ctx.fillStyle = 'rgba(24,32,44,0.95)'; roundRect(r.x, r.y, r.w, r.h, 16); ctx.fill();
+    ctx.strokeStyle = 'rgba(214,178,104,0.7)'; ctx.lineWidth = 2;
+    roundRect(r.x, r.y, r.w, r.h, 16); ctx.stroke();
+    ctx.fillStyle = '#efe4cc'; ctx.font = '27px ' + CFG.font;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(o.label, r.x + r.w / 2, r.y + r.h / 2);
+  });
+}
+function drawControls() {
+  if (dialogue.open && dialogue.who === 'الراوي') return;   // the narrator gets a bare screen
+  ctx.fillStyle = 'rgba(12,17,24,0.45)';
+  ctx.beginPath(); ctx.arc(CFG.joy.cx, CFG.joy.cy, CFG.joy.r, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(CFG.joy.cx, CFG.joy.cy, CFG.joy.r, 0, 7); ctx.stroke();
+  ctx.fillStyle = 'rgba(226,236,248,0.7)';
+  ctx.beginPath(); ctx.arc(CFG.joy.cx + joy.dx * CFG.joy.r, CFG.joy.cy + joy.dy * CFG.joy.r, 34, 0, 7); ctx.fill();
+  const on = !!dialogue.open || !!decision.open;
+  ctx.fillStyle = on ? 'rgba(214,178,104,0.88)' : 'rgba(255,255,255,0.10)';
+  ctx.beginPath(); ctx.arc(CFG.act.cx, CFG.act.cy, CFG.act.r, 0, 7); ctx.fill();
+  ctx.fillStyle = on ? '#20180c' : 'rgba(226,236,248,0.45)';
+  ctx.font = '24px ' + CFG.font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(dialogue.open ? 'التالي' : 'تفاعل', CFG.act.cx, CFG.act.cy + 1);
+}
+function drawDayCard() {
+  if (state.screen !== 'daycard') return;
+  const d = dayData(state.day);
+  const left = dayCardUntil - performance.now();
+  const a = clamp(Math.min(left, 2100 - left) / 260, 0, 1);
+  ctx.fillStyle = 'rgba(5,8,12,' + (0.9 * a) + ')'; ctx.fillRect(0, 0, CFG.W, CFG.H);
+  ctx.globalAlpha = a;
+  ctx.fillStyle = '#efe4cc'; ctx.font = '58px ' + CFG.font;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+  ctx.fillText('اليوم ' + ar(state.day), CFG.W / 2, CFG.H / 2 - 36);
+  ctx.fillStyle = 'rgba(239,228,204,0.78)'; ctx.font = '34px ' + CFG.font;
+  ctx.fillText(d.title, CFG.W / 2, CFG.H / 2 + 28);
+  ctx.globalAlpha = 1;
+}
+
+/* ---------- 12. screens: title, settings, album, ending, closing, rotate ---------- */
+let uiButtons = [];
+function button(id, x, y, w, h, label, sub) {
+  uiButtons.push({ id, x, y, w, h });
+  ctx.fillStyle = 'rgba(20,27,38,0.92)'; roundRect(x, y, w, h, 16); ctx.fill();
+  ctx.strokeStyle = 'rgba(214,178,104,0.55)'; ctx.lineWidth = 2; roundRect(x, y, w, h, 16); ctx.stroke();
+  ctx.fillStyle = '#efe4cc'; ctx.font = '30px ' + CFG.font;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+  ctx.fillText(label, x + w / 2, y + h / 2 - (sub ? 12 : 0));
+  if (sub) { ctx.fillStyle = 'rgba(239,228,204,0.6)'; ctx.font = '18px ' + CFG.font; ctx.fillText(sub, x + w / 2, y + h / 2 + 18); }
+}
+function uiHit(p) {
+  for (const b of uiButtons) {
+    if (p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h) { doButton(b.id); return; }
+  }
+}
+function doButton(id) {
+  if (id === 'new') { newGame(); }
+  else if (id === 'continue') { if (loadSave()) { state.screen = 'play'; startDay(state.day); } }
+  else if (id === 'settings') { state.screen = 'settings'; }
+  else if (id === 'album') { state.screen = 'album'; }
+  else if (id === 'back') { state.screen = 'title'; saveSettings(); }
+  else if (id === 'sound') { settings.sound = !settings.sound; state.sound = settings.sound; Audio2.mute(!settings.sound); saveSettings(); }
+  else if (id === 'text') { settings.textSize = (settings.textSize + 1) % 3; state.textSize = settings.textSize; saveSettings(); }
+  else if (id === 'motion') { settings.reduceMotion = !settings.reduceMotion; saveSettings(); }
+  else if (id === 'resume') { state.screen = 'play'; }
+  else if (id === 'close') { state.screen = 'closing'; }
+  else if (id === 'wipe') { try { localStorage.removeItem(CFG.saveKey); } catch (e) {} }
+}
+function newGame() {
+  state.day = 1; state.meters = { hunger:78, cold:74, salma:88, morale:72 };
+  state.flags = {}; state.album = []; state.ending = null;
+  state.screen = 'play';
+  startDay(1);
+  save();
+}
+function drawTitle() {
+  uiButtons = [];
+  ctx.fillStyle = 'rgba(5,8,12,0.62)'; ctx.fillRect(0, 0, CFG.W, CFG.H);
+  ctx.fillStyle = '#f0e6d2'; ctx.font = '78px ' + CFG.font;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+  ctx.fillText('ليلة المطر', CFG.W / 2, 168);
+  ctx.fillStyle = 'rgba(240,230,210,0.62)'; ctx.font = '24px ' + CFG.font;
+  ctx.fillText('عشرة أيام في خيمة', CFG.W / 2, 224);
+  const x = CFG.W / 2 - 190;
+  if (hasSave()) button('continue', x, 292, 380, 82, 'متابعة', 'من آخر يوم محفوظ');
+  button('new', x, 392, 380, 82, 'لعبة جديدة');
+  button('album', x, 492, 380, 76, 'الألبوم');
+  button('settings', x, 584, 380, 76, 'الإعدادات');
+}
+function drawSettings() {
+  uiButtons = [];
+  ctx.fillStyle = 'rgba(5,8,12,0.86)'; ctx.fillRect(0, 0, CFG.W, CFG.H);
+  ctx.fillStyle = '#efe4cc'; ctx.font = '44px ' + CFG.font;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+  ctx.fillText('الإعدادات', CFG.W / 2, 110);
+  const x = CFG.W / 2 - 230;
+  button('sound', x, 190, 460, 84, 'الصوت: ' + (settings.sound ? 'مفتوح' : 'مكتوم'));
+  button('text', x, 292, 460, 84, 'حجم النص: ' + ['صغير', 'عادي', 'كبير'][settings.textSize]);
+  button('motion', x, 394, 460, 84, 'تقليل الحركة: ' + (settings.reduceMotion ? 'مفتوح' : 'مغلق'));
+  button('back', x, 510, 460, 76, 'رجوع');
+}
+function drawAlbum() {
+  uiButtons = [];
+  ctx.fillStyle = 'rgba(5,8,12,0.9)'; ctx.fillRect(0, 0, CFG.W, CFG.H);
+  ctx.fillStyle = '#efe4cc'; ctx.font = '40px ' + CFG.font;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+  ctx.fillText('ألبوم الذكريات', CFG.W / 2, 70);
+  const size = 200, gap = 22;
+  ALBUM.forEach((a, i) => {
+    const col = i % 5, x = CFG.W / 2 - (5 * size + 4 * gap) / 2 + col * (size + gap), y = 140;
+    const open = state.album.indexOf(i) >= 0;
+    if (open && IMG['alb_' + a.file]) {
+      ctx.drawImage(IMG['alb_' + a.file], x, y, size, size);
+    } else {
+      ctx.fillStyle = 'rgba(255,255,255,0.05)'; roundRect(x, y, size, size, 10); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.14)'; roundRect(x, y, size, size, 10); ctx.stroke();
+      ctx.fillStyle = 'rgba(226,236,248,0.35)'; ctx.font = '20px ' + CFG.font;
+      ctx.fillText('؟', x + size / 2, y + size / 2);
+    }
+    ctx.fillStyle = open ? '#efe4cc' : 'rgba(239,228,204,0.4)';
+    ctx.font = '20px ' + CFG.font;
+    ctx.fillText(a.title, x + size / 2, y + size + 26);
+  });
+  button('back', CFG.W / 2 - 200, 430, 400, 74, 'رجوع');
+}
+function drawEnding() {
+  uiButtons = [];
+  ctx.fillStyle = 'rgba(4,6,9,0.9)'; ctx.fillRect(0, 0, CFG.W, CFG.H);
+  const e = ENDINGS[state.ending || 0];
+  ctx.fillStyle = '#efe4cc'; ctx.font = '54px ' + CFG.font;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+  ctx.fillText(e.title, CFG.W / 2, 200);
+  ctx.fillStyle = 'rgba(239,228,204,0.85)'; ctx.font = '30px ' + CFG.font;
+  wrapText(e.body, CFG.W / 2 + 420, 300, 840, 44);
+  button('close', CFG.W / 2 - 220, 470, 440, 84, 'النهاية');
+}
+function drawClosing() {
+  uiButtons = [];
+  ctx.fillStyle = '#04060a'; ctx.fillRect(0, 0, CFG.W, CFG.H);
+  const lines = (BOOK.days[9].scenes[BOOK.days[9].scenes.length - 1].lines || [])
+    .filter(l => l.who === 'الراوي');
+  const text = lines.length ? lines[lines.length - 1].text : '';
+  ctx.fillStyle = 'rgba(232,238,246,0.92)'; ctx.font = '32px ' + CFG.font;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.direction = 'rtl';
+  const parts = text.split('\n');
+  parts.forEach((p, i) => ctx.fillText(p, CFG.W / 2, 220 + i * 52));
+  button('back', CFG.W / 2 - 200, 560, 400, 74, 'القائمة');
+}
+function drawRotate() {
+  ctx.fillStyle = '#05070a'; ctx.fillRect(0, 0, CFG.W, CFG.H);
+  ctx.fillStyle = '#efe4cc'; ctx.font = '40px ' + CFG.font;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+  ctx.fillText('لفّ الجهاز أفقياً', CFG.W / 2, CFG.H / 2 - 20);
+  ctx.fillStyle = 'rgba(239,228,204,0.6)'; ctx.font = '24px ' + CFG.font;
+  ctx.fillText('اللعبة مصمّمة للعرض الأفقي', CFG.W / 2, CFG.H / 2 + 40);
+}
+
+/* ---------- 13. helpers ---------- */
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+function ar(n) { return String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]); }
+
+/* ---------- 14. loop ---------- */
+let last = 0;
+function frame(now) {
+  if (paused) return;
+  const raw = (now - last) / 1000;
+  const dt = Math.min(0.05, Math.max(1 / 240, raw || 0));
+  last = now;
+
+  ctx.clearRect(0, 0, CFG.W, CFG.H);
+  ctx.fillStyle = '#070a0e'; ctx.fillRect(0, 0, CFG.W, CFG.H);
+  uiButtons = [];
+  if (saveFlash > 0) saveFlash -= dt;
+
+  if (portrait) { drawRotate(); requestAnimationFrame(frame); return; }
+
+  drawBackground();
+  drawLight(dt);
+  if (state.screen === 'play') {
+    updatePlayer(dt);
+    drawSalma();
+    drawPlayer();
+    drawFocusProp(dt);
+    drawRain(dt);
+    drawTop();
+    drawMeters();
+    drawDecision();
+    drawDialogue(dt);
+    drawControls();          // over the dialogue band, or the band would hide the two controls
+  }
+  if (state.screen === 'title') drawTitle();
+  if (state.screen === 'settings') drawSettings();
+  if (state.screen === 'album') drawAlbum();
+  if (state.screen === 'ending') drawEnding();
+  if (state.screen === 'closing') drawClosing();
+  drawDayCard();
+
+  requestAnimationFrame(frame);
+}
+
+/* ---------- 15. boot ---------- */
+async function boot() {
+  fit();
+  loadSettings();
+  findArabicVoice();
+  const list = [];
+  Object.keys(BGS).forEach(k => list.push(['bg_' + k, BGS[k].src]));
+  Object.keys(CHARS).forEach(k => list.push([k, CHARS[k]]));
+  ALBUM.forEach(a => list.push(['alb_' + a.file, a.file]));
+  ['obj_cup_blue.png','obj_bucket_yellow.png','obj_drawing.png'].forEach(f => list.push(['prop_' + f, 'assets/' + f]));
+  await preload(list);
+  console.log('[layla] images ' + loadedCount + '/' + list.length + ', days ' + BOOK.days.length);
+  requestAnimationFrame(frame);
+}
+boot();
+</script>
+</body>
+</html>
