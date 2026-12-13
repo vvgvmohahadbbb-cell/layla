@@ -1,0 +1,58 @@
+name: android
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'assets/**'
+      - 'data/**'
+      - 'android/**'
+      - 'capacitor.config.json'
+      - 'package.json'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: install and stage the web build
+        run: |
+          npm install --no-audit --no-fund
+          npm run stage
+
+      - name: sync into the android project
+        run: npx cap sync android
+
+      - name: build the debug apk
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: keep the apk as an artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: layla-almatar-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: publish it as a release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: ليلة المطر - build ${{ github.run_number }}
+          body: نسخة تجريبية من لعبة ليلة المطر، أفقية، بلا موسيقى.
+          files: android/app/build/outputs/apk/debug/app-debug.apk
