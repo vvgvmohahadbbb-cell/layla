@@ -25,14 +25,18 @@
   "bg_road prompt edited: no hand cart is painted into it. The cart the family loads is obj_cart in front of the background, so a second cart in the painting would double it.",
   "bg_tent_exterior_night prompt edited: two bare wooden stakes and no rope between them. The rope that snaps in the first day is obj_rope_stake in front, so the painting must not show a rope already tied there.",
   "obj_blanket stays even though bg_tent has a blanket on the bed: the blanket is handed to Abu Saed and lifted off Salma in the morning, so it has to exist away from that bed.",
-  "obj_aid_box stays even though bg_aid_queue has boxes in the truck bed: those are stacked and distant, while the story box is carried to the tent and opened there."
+  "obj_aid_box stays even though bg_aid_queue has boxes in the truck bed: those are stacked and distant, while the story box is carried to the tent and opened there.",
+  "scale is per background, not one global number with exceptions: every background entry in this manifest carries scale.ppm (pixels per metre at the plane characters stand on), scale.ppm_far (the same deeper in the image, for walking back), scale.ground_y (the y a pair of feet sits on) and scale.ref (the object or figure in that image the number came from). The medical point runs at about 115 px/m against the mid-ground 222. A background that has not arrived has no scale: measure it from something painted into it when it lands.",
+  "obj_drawing.png came back as a blank creased sheet with no crayon marks on it, measured at zero pixels above 40 saturation against 48-65 percent on the bread, the aid box and the notebook. It is kept as it is: a blank sheet is the paper Yousef finds before he draws (book line 136). The drawn sheet is NOT a separate file: alb_salma_drawing.jpg is one full-frame square of the creased sheet with the drawing on it, and the same file is used both as the album frame and as the drawn paper in scene (lines 142 and 172). Do not ask for a second drawing.",
+  "bg_tent_exterior_night carries a washing line on two of its own posts to the right of the tent, well clear of the canvas, so it is not the tent own guy-rope and the background is not rejected over it. The rope that snaps on the first day is obj_rope_stake placed in front, so a player can tell them apart by position.",
+  "no scene may reference nurse_idle.png, nurse_kneel.png or grandma_sleep.png while they are marked redo. build/guard.py holds a QUARANTINE list and the build runs it over the scene data it is about to publish, refusing to write the manifest if any scene names one of them, so they are unreachable from scene data and not only greyed on this page. The files stay on disk so nothing falls back to a placeholder or a dotted box."
  ],
  "scenes": [
   {
    "day": 4,
    "beat": "the medical point",
    "background": "bg_medical_point",
-   "rule": "plain white tent, no emblem on the canvas at all. The woman in hijab in this background is a patient, not the nurse. The nurse is the male sprite, placed at the table outside, never in the tent doorway. Beat happens outside at the table, no interior scene."
+   "rule": "plain white tent, no emblem on the canvas at all. The woman in hijab in this background is a patient, not the nurse. The nurse is the male sprite, placed at the table outside, never in the tent doorway. The sprite used is nurse_write.png; nurse_idle.png and nurse_kneel.png are rejected and quarantined. Beat happens outside at the table, no interior scene."
   },
   {
    "day": 5,
@@ -498,7 +502,13 @@
    "status": "ok",
    "bytes": 956182,
    "w": 1173,
-   "h": 660
+   "h": 660,
+   "scale": {
+    "ppm": 220,
+    "ppm_far": 150,
+    "ground_y": 650,
+    "ref": "approved night mock-up: Salma at 1.55 m stands correctly at the front of the interior (222). The mattress painted at the back measures 280 px for 1.90 m, about 147, so the back of the tent is the far plane"
+   }
   },
   {
    "file": "bg_dawn.png",
@@ -506,7 +516,13 @@
    "status": "ok",
    "bytes": 1126666,
    "w": 1173,
-   "h": 660
+   "h": 660,
+   "scale": {
+    "ppm": 80,
+    "ppm_far": 60,
+    "ground_y": 470,
+    "ref": "the tent openings along the walkway in the same row as the path measure about 150 px for a 1.9 m opening, about 80. A wide establishing shot, no close plane in it"
+   }
   },
   {
    "file": "bg_mud_morning.png",
@@ -514,7 +530,13 @@
    "status": "ok",
    "bytes": 1170657,
    "w": 1376,
-   "h": 768
+   "h": 768,
+   "scale": {
+    "ppm": 222,
+    "ppm_far": 145,
+    "ground_y": 540,
+    "ref": "approved day-1 mock-up, Salma at 222 on the front plane. The painted metal bucket at mid distance is 44 px for 0.30 m (about 147) and the crate 42 px for 0.50 m (about 84), so the two objects in this image disagree and the front plane comes from the approved mock-up"
+   }
   },
   {
    "file": "bg_aid_queue.png",
@@ -522,7 +544,13 @@
    "status": "ok",
    "bytes": 1086113,
    "w": 1408,
-   "h": 768
+   "h": 768,
+   "scale": {
+    "ppm": 115,
+    "ppm_far": 95,
+    "ground_y": 400,
+    "ref": "the painted queue figures measure about 185 px head to foot for about 1.62 m, about 115"
+   }
   },
   {
    "file": "bg_school_tent.png",
@@ -530,7 +558,13 @@
    "status": "ok",
    "bytes": 1242632,
    "w": 1408,
-   "h": 768
+   "h": 768,
+   "scale": {
+    "ppm": 115,
+    "ppm_far": 100,
+    "ground_y": 530,
+    "ref": "the painted front bench seat is 48 px high for 0.45 m, about 107; 115 used for the children sitting plane. The teacher painted at the back of this image reads about 1.5x too large for the tent, so its own people are not consistent and are not the reference"
+   }
   },
   {
    "file": "bg_water_point.png",
@@ -538,7 +572,8 @@
    "status": "miss",
    "bytes": 0,
    "w": null,
-   "h": null
+   "h": null,
+   "scale": null
   },
   {
    "file": "bg_ruins_house.png",
@@ -546,7 +581,13 @@
    "status": "ok",
    "bytes": 1107391,
    "w": 1376,
-   "h": 768
+   "h": 768,
+   "scale": {
+    "ppm": 100,
+    "ppm_far": 180,
+    "ground_y": 440,
+    "ref": "the painted doorway in the standing wall measures about 130 px for a 2.0 m opening, about 65 at the wall. The wall sits behind the open foreground where characters stand, so the play plane is 100 and rises to about 180 at the bottom edge"
+   }
   },
   {
    "file": "bg_medical_point.png",
@@ -554,15 +595,27 @@
    "status": "ok",
    "bytes": 1109090,
    "w": 1376,
-   "h": 768
+   "h": 768,
+   "scale": {
+    "ppm": 115,
+    "ppm_far": 100,
+    "ground_y": 485,
+    "ref": "the figure standing in the tent doorway measures about 190 px for about 1.62 m (about 117) and the folding table is 80 px from top to ground for 0.75 m (about 113). This is the medical point at about 115, not the mid-ground 222"
+   }
   },
   {
    "file": "bg_aftermath.png",
    "kind": "background",
-   "status": "miss",
-   "bytes": 0,
-   "w": null,
-   "h": null
+   "status": "ok",
+   "bytes": 215360,
+   "w": 1376,
+   "h": 768,
+   "scale": {
+    "ppm": 240,
+    "ppm_far": 190,
+    "ground_y": 700,
+    "ref": "the metal basin is 85 px wide for about 0.45 m (about 190) and the tipped crate 120 px wide for about 0.55 m (about 218) at the objects plane; the play plane in the mud in front of the collapsed tent is set at 240"
+   }
   },
   {
    "file": "bg_graves.png",
@@ -570,127 +623,140 @@
    "status": "miss",
    "bytes": 0,
    "w": null,
-   "h": null
+   "h": null,
+   "scale": null
   },
   {
    "file": "bg_road.png",
    "kind": "background",
-   "status": "miss",
-   "bytes": 0,
-   "w": null,
-   "h": null
+   "status": "ok",
+   "bytes": 160703,
+   "w": 1376,
+   "h": 768,
+   "scale": {
+    "ppm": 180,
+    "ppm_far": 115,
+    "ground_y": 640,
+    "ref": "the painted line of walkers: the nearest is about 190 px tall for about 1.65 m, about 115 at their plane. Nothing in the near mud can be measured, so the near play plane at 180 is a perspective estimate, not a measured number, and it is the one constant here that is a judgement"
+   }
   },
   {
    "file": "bg_tent_exterior_night.png",
    "kind": "background",
-   "status": "miss",
-   "bytes": 0,
-   "w": null,
-   "h": null
+   "status": "ok",
+   "bytes": 159820,
+   "w": 1376,
+   "h": 768,
+   "scale": {
+    "ppm": 165,
+    "ppm_far": 105,
+    "ground_y": 545,
+    "ref": "the jerrycan at the entrance is 60 px tall for about 0.35 m (about 170) and the bucket beside it 50 px for about 0.30 m (about 165); the tent opening itself is 190 px for about 1.9 m (about 100) at the canvas plane, so the entrance foreground is 165 and the canvas behind is 105"
+   }
   },
   {
    "file": "obj_schoolbag.png",
    "kind": "prop",
-   "status": "miss",
-   "bytes": 0,
-   "w": null,
-   "h": null
+   "status": "ok",
+   "bytes": 127802,
+   "w": 295,
+   "h": 354
   },
   {
    "file": "obj_doll_layla.png",
    "kind": "prop",
-   "status": "miss",
-   "bytes": 0,
-   "w": null,
-   "h": null
+   "status": "ok",
+   "bytes": 87472,
+   "w": 197,
+   "h": 298
   },
   {
    "file": "obj_bucket_yellow.png",
    "kind": "prop",
-   "status": "miss",
-   "bytes": 0,
-   "w": null,
-   "h": null
+   "status": "ok",
+   "bytes": 138059,
+   "w": 264,
+   "h": 328
   },
   {
    "file": "obj_cup_blue.png",
    "kind": "prop",
-   "status": "miss",
-   "bytes": 0,
-   "w": null,
-   "h": null
+   "status": "ok",
+   "bytes": 38909,
+   "w": 180,
+   "h": 172
   },
   {
    "file": "obj_notebook.png",
    "kind": "prop",
-   "status": "miss",
-   "bytes": 0,
-   "w": null,
-   "h": null
+   "status": "ok",
+   "bytes": 85741,
+   "w": 231,
+   "h": 300
   },
   {
    "file": "obj_blanket.png",
    "kind": "prop",
-   "status": "miss",
-   "bytes": 0,
-   "w": null,
-   "h": null
+   "status": "ok",
+   "bytes": 142634,
+   "w": 378,
+   "h": 314
   },
   {
    "file": "obj_aid_box.png",
    "kind": "prop",
-   "status": "miss",
-   "bytes": 0,
-   "w": null,
-   "h": null
+   "status": "ok",
+   "bytes": 94421,
+   "w": 303,
+   "h": 267
   },
   {
    "file": "obj_wood_bundle.png",
    "kind": "prop",
-   "status": "miss",
-   "bytes": 0,
-   "w": null,
-   "h": null
+   "status": "ok",
+   "bytes": 134296,
+   "w": 224,
+   "h": 415
   },
   {
    "file": "obj_cart.png",
    "kind": "prop",
-   "status": "miss",
-   "bytes": 0,
-   "w": null,
-   "h": null
+   "status": "ok",
+   "bytes": 108688,
+   "w": 343,
+   "h": 248
   },
   {
    "file": "obj_medicine.png",
    "kind": "prop",
-   "status": "miss",
-   "bytes": 0,
-   "w": null,
-   "h": null
+   "status": "ok",
+   "bytes": 77739,
+   "w": 261,
+   "h": 247
   },
   {
    "file": "obj_bread.png",
    "kind": "prop",
-   "status": "miss",
-   "bytes": 0,
-   "w": null,
-   "h": null
+   "status": "ok",
+   "bytes": 99462,
+   "w": 328,
+   "h": 232
   },
   {
    "file": "obj_rope_stake.png",
    "kind": "prop",
-   "status": "miss",
-   "bytes": 0,
-   "w": null,
-   "h": null
+   "status": "ok",
+   "bytes": 134325,
+   "w": 274,
+   "h": 353
   },
   {
    "file": "obj_drawing.png",
    "kind": "prop",
-   "status": "miss",
-   "bytes": 0,
-   "w": null,
-   "h": null
+   "status": "ok",
+   "bytes": 77488,
+   "w": 210,
+   "h": 276
   },
   {
    "file": "alb_salma_drawing.jpg",
