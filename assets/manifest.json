@@ -10,9 +10,16 @@
  },
  "notes": [
   "teacher has no kneeling pose; the 4th is a crouch (teacher_crouch.png)",
+  "bg_medical_point carries no symbol on the canvas, deliberately: no crescent, no cross, no emblem of any kind. The tent is plain white. Do not ask for a marked tent and do not add one later.",
   "day 5 shock: compose from bg_mud_morning with the Abu Saed tent out of frame + obj_cup_blue on the ground, no characters. No separate background will be made for it - do not ask for one."
  ],
  "scenes": [
+  {
+   "day": 4,
+   "beat": "the medical point",
+   "background": "bg_medical_point",
+   "rule": "plain white tent, no emblem on the canvas at all; any nurse in frame is seen entirely from behind, face never visible"
+  },
   {
    "day": 5,
    "beat": "the empty place",
