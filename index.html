@@ -1532,6 +1532,7 @@ const Audio2 = (() => {
     },
     fire() { noise(0.05, 'highpass', 2400, 1, 0.05, 'ambience'); },
     heartbeat(n) {
+      if (!ac || muted) return;          // before the first tap there is no AudioContext
       for (let i = 0; i < (n || 2); i++) {
         const t = ac.currentTime + i * 0.62;
         tone(52, 0.16, 'sine', 0.24, 'body', t);
@@ -1539,7 +1540,7 @@ const Audio2 = (() => {
       }
     },
     tinnitus(secs) { tone(3100, secs, 'sine', 0.06, 'sfx'); },
-    birds() { for (let i = 0; i < 4; i++) tone(2200 + Math.random() * 900, 0.14, 'sine', 0.035, 'ambience', ac.currentTime + i * 0.35); },
+    birds() { if (!ac || muted) return; for (let i = 0; i < 4; i++) tone(2200 + Math.random() * 900, 0.14, 'sine', 0.035, 'ambience', ac.currentTime + i * 0.35); },
     blip(who) {                        // the soft line tone, per character
       const map = { 'يوسف':330, 'سلمى':480, 'الجدة':240, 'أبو سعيد':280, 'أحمد':420,
                     'المعلمة هدى':380, 'الممرض':300, 'أم خليل':360, 'الراوي':200 };
