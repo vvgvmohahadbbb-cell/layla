@@ -14,7 +14,11 @@
   "day 4 places the male nurse sprite at the table outside the tent, not in the tent doorway, so he never stands where the patient is standing.",
   "sprites are edge de-matted: partially transparent edge pixels take the nearest solid pixel colour so no grey halo shows on dark backgrounds. Alpha and every solid pixel are unchanged.",
   "bg_medical_point carries no symbol on the canvas, deliberately: no crescent, no cross, no emblem of any kind. The tent is plain white. Do not ask for a marked tent and do not add one later.",
-  "day 5 shock: compose from bg_mud_morning with the Abu Saed tent out of frame + obj_cup_blue on the ground, no characters. No separate background will be made for it - do not ask for one."
+  "day 5 shock: compose from bg_mud_morning with the Abu Saed tent out of frame + obj_cup_blue on the ground, no characters. No separate background will be made for it - do not ask for one.",
+  "obj_jerrycan is dropped, not missing: bg_mud_morning already has a blue plastic jerrycan painted in at right of centre and the tent interior carries one too, so a separate jerrycan sprite would put a second one in the same frame. Do not generate it.",
+  "obj_bucket_yellow stays and is not the same object as the bucket in bg_mud_morning: that one is a galvanised metal bucket standing in the puddles, this one is the bright yellow plastic bucket Ahmed carries. Keep them apart in any scene that uses both.",
+  "face check before a sheet is cut: every head is looked at at native pixels (build/nativecheck.py). A sheet is rejected if any face carries eyes, lids, a nose or a mouth, in sleeping, kneeling and back-turned poses too. Do not judge heads from a smoothed upscale - it invents lines that are not in the pixels.",
+  "nurse_idle.png and nurse_kneel.png are the two sprites that fail the face check: nurse_idle has a drawn mouth, nurse_kneel a drawn nose and mouth. Every other sprite passes, including the whole grandmother and Abusaed sets. The nurse row needs one regeneration; the two files stay in place until the new row is cut."
  ],
  "scenes": [
   {
@@ -39,7 +43,7 @@
    "rule": "pick from 2-3 existing backgrounds before building; never generate a new one"
   }
  ],
- "count": 78,
+ "count": 77,
  "assets": [
   {
    "file": "yousef_idle.png",
@@ -659,14 +663,6 @@
   },
   {
    "file": "obj_chalkboard.png",
-   "kind": "prop",
-   "status": "miss",
-   "bytes": 0,
-   "w": null,
-   "h": null
-  },
-  {
-   "file": "obj_jerrycan.png",
    "kind": "prop",
    "status": "miss",
    "bytes": 0,
