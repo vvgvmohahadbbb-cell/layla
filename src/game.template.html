@@ -36,9 +36,11 @@
 
 /* ---------- 0. the user's dialogue data, inlined at build time ---------- */
 const BOOK = __DIALOGUES__;
+/* line id -> clip url, filled at build time only for clips that exist */
+const VOICES = __VOICES__;
 
 /* ---------- 1. config: landscape, one block ---------- */
-const BUILD_VERSION = '1.0.5 (6)';
+const BUILD_VERSION = '1.0.6 (7)';
 const CFG = {
   W: 1280, H: 720, maxDPR: 2,
   font: '"Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif',
@@ -535,7 +537,47 @@ function sayLines(lines) {
   dialogue.lines = lines.slice();
   dialogue.i = 0; dialogue.open = true;
   stageSetCast(dialogue.lines);
+  voicePrefetch(dialogue.lines);
   beginLine();
+}
+/* ---------- voice clips ----------
+   VOICES maps a line id to a clip url. It is empty unless build/inject_data.py
+   found generated clips, so the game runs on the tone motifs until they exist.
+   One <audio> element is reused: advancing a line stops the previous clip, so
+   two voices can never overlap. A clip that is missing or fails to load leaves
+   the motif in charge and never stalls the game. */
+const voiceEl = new Audio();
+voiceEl.preload = 'auto';
+let voiceOn = false;
+const voiceCache = {};
+function voiceStop() {
+  if (!voiceOn) return;
+  try { voiceEl.pause(); voiceEl.currentTime = 0; } catch (e) {}
+  voiceOn = false;
+  Audio2.duck(false);
+}
+function voicePlay(id) {
+  const url = (typeof VOICES !== 'undefined') && VOICES[id];
+  if (!url) return false;
+  try {
+    voiceEl.onended = function () { voiceOn = false; Audio2.duck(false); };
+    voiceEl.onerror = function () { voiceOn = false; Audio2.duck(false); };
+    voiceEl.src = url;
+    const pr = voiceEl.play();
+    if (pr && pr.catch) pr.catch(function () { voiceOn = false; Audio2.duck(false); });
+    voiceOn = true;
+    Audio2.duck(true);
+    return true;
+  } catch (e) { voiceOn = false; return false; }
+}
+/* a scene's clips are fetched when the scene starts, not all at boot */
+function voicePrefetch(lines) {
+  if (typeof VOICES === 'undefined') return;
+  (lines || []).forEach(function (l) {
+    if (!l.id || voiceCache[l.id] || !VOICES[l.id]) return;
+    voiceCache[l.id] = true;
+    try { const a = new Audio(); a.preload = 'auto'; a.src = VOICES[l.id]; } catch (e) {}
+  });
 }
 function beginLine() {
   const l = dialogue.lines[dialogue.i];
@@ -547,7 +589,8 @@ function beginLine() {
     curBg = sw.bg; state.flags['flood_' + state.day] = true;
     Audio2.setReverb('out');
   }
-  Audio2.S.blip(l.who);
+  voiceStop();
+  if (!voicePlay(l.id)) Audio2.S.blip(l.who);
   Audio2.duck(l.who !== 'الراوي');
   if (state.sound && !settings.reduceMotion) { /* no-op, keeps the branch readable */ }
   if (l.who === 'الراوي') Audio2.S.silence(1.2);
@@ -555,6 +598,7 @@ function beginLine() {
 function nextLine() {
   const l = dialogue.lines[dialogue.i];
   if (dialogue.shown < dialogue.full.length) { dialogue.shown = dialogue.full.length; return; }
+  voiceStop();
   dialogue.i++;
   if (dialogue.i >= dialogue.lines.length) {
     dialogue.open = false;
@@ -1182,7 +1226,17 @@ function frame(now) {
 }
 
 /* ---------- 15. boot ---------- */
+function stampLineIds() {
+  (BOOK.days || []).forEach(function (d) {
+    (d.scenes || []).forEach(function (sc, si) {
+      (sc.lines || []).forEach(function (l, li) {
+        l.id = 'd' + String(d.n).padStart(2, '0') + '_s' + si + '_l' + String(li).padStart(2, '0');
+      });
+    });
+  });
+}
 async function boot() {
+  stampLineIds();
   fit();
   loadSettings();
   findArabicVoice();
