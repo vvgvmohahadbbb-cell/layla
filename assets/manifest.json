@@ -825,14 +825,14 @@
    "file": "bg_tent_flooded.png",
    "kind": "background",
    "status": "ok",
-   "bytes": 893101,
-   "w": 1173,
-   "h": 660,
+   "bytes": 2306834,
+   "w": 1672,
+   "h": 941,
    "scale": {
-    "ppm": 220,
-    "ppm_far": 150,
-    "ground_y": 650,
-    "ref": "same room and same camera as bg_tent.png, so it reuses bg_tent scale exactly"
+    "ppm": 314,
+    "ppm_far": 214,
+    "ground_y": 927,
+    "ref": "painted from bg_tent.png with the same camera; numbers scaled from bg_tent by the new image height"
    }
   }
  ]
