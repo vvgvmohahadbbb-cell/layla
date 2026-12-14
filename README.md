@@ -87,3 +87,35 @@ DPR محدود بـ 2، لا تخصيص داخل حلقة الرسم، الصو�
 **الغرق صار بالصورة:** `FLOOD` بيبدّل الخلفية بعد عدد أسطر معيّن باليوم، بصوره المرسومة بس: اليوم ١ و٤ يبلّشوا بالخيمة الجافّة وبعدها `bg_tent_exterior_night` (الخيمة تحت المطر والمي عند الباب)، اليوم ٥ `bg_aftermath` (الخيمة الطايحة بالطين)، اليوم ٩ `bg_aftermath` بعد أول سطر. باقي الأيام أصلاً فيها مي/طين.
 
 **الناقص (ما في صورة تغطّيه):** ما في رسمة لـ«جوّا الخيمة والمي داخلها» — أرضية مغمورة ١٠–٢٠ سم، فرشة مبلولة، ضوء الفانوس منعكس عالماية. لهيك أيام ١ و٤ بينتقلوا لبرّا الخيمة بدل ما يضلّوا جوّا. لو انرسمت هالصورة بتصير اللقطة الداخلية صادقة.
+
+## 1.0.3 (4) — the cast stands up, and the tent floods in the picture
+
+- **Every loaded sprite now has a draw call.** `CAST` maps a spoken name to an
+  idle/walk/sit sprite and a real height in metres; `stageSetCast()` puts everyone
+  who speaks in the current beat on the stage; `drawStage()` draws them at their
+  own depth offset with a per-background scale. `grandma_sit`, `grandma_walk`,
+  `abusaed_idle`, `abusaed_walk`, `ahmed_idle`, `ahmed_walk`, `teacher_idle`,
+  `teacher_walk`, `nurse_write`, `nurse_walk`, `salma_sit`, `salma_cry` are all
+  reachable from a beat now. Before this the sprites were loaded and never drawn.
+- **The speaker acts.** The person whose line is open steps 16 px toward the
+  centre, lifts 6 px and scales 1.05 for as long as their line is on screen. No
+  glow, no outline, no code-drawn highlight.
+- **Action lines make a body move.** `ACTIONS` matches the words already in the
+  dialogue (احضن / اقعد / قومي / شيل / امشي) and moves the named body: Salma comes
+  130 px closer and sits, the grandmother sits or stands, Yousef picks something
+  up or walks. The move plays `Audio2.S.step('cloth')` so it is heard as well as
+  seen.
+- **`bg_tent_flooded.png`** — the interior with water in it. Built from
+  `bg_tent.png` itself: the room's own pixels below the waterline are mirrored,
+  rippled, cooled, blurred into a water plane, with the lantern's own warm
+  reflection under the lamp and a noise-broken waterline. Same room, same camera,
+  same palette and line weight. Used by `FLOOD` on day 1 line 2, day 4 line 1 and
+  from the first line of day 9. Scale numbers are `bg_tent`'s own.
+- **Rain no longer falls inside a tent.** `drawRain()` returns early for
+  `bg_tent`, `bg_tent_flooded`, `bg_school_tent`, `bg_medical_point`. It was
+  raining on the beds.
+- **Known gaps, stated plainly:** seven speakers in the dialogue have no sprite
+  and are not staged — الموزّع, رجل بالطابور, طفل صغير (day 3), طفل ١, طفلة
+  (day 7), أم خليل, رجل ملتحٍ (day 10). They speak from the painted crowd in the
+  background, or from off-stage. Making a convincing new adult figure in his line
+  weight is not something a recoloured copy of an existing sprite does.
