@@ -38,7 +38,7 @@
 const BOOK = __DIALOGUES__;
 
 /* ---------- 1. config: landscape, one block ---------- */
-const BUILD_VERSION = '1.0.4 (5)';
+const BUILD_VERSION = '1.0.5 (6)';
 const CFG = {
   W: 1280, H: 720, maxDPR: 2,
   font: '"Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif',
@@ -651,10 +651,20 @@ let focusProp = null;
 /* The dialogue band covers the bottom of the plate, so the walkable ground line
    is capped just above it. Without this the character stands behind the box. */
 function groundLine() {
+  /* The painted floor, not the top of the dialogue band. Feet land on the floor
+     the artist painted; the band may cover them, which is how a scene is framed. */
   const b = BGS[curBg];
-  const painted = b ? CFG.H * (b.groundY / b.h) : CFG.H * 0.8;
-  return Math.min(painted, CFG.dialogue.y - 26);
+  return b ? CFG.H * (b.groundY / b.h) : CFG.H * 0.8;
 }
+/* Where the ground sits further back in the same painting (base of the tents,
+   base of the back wall). A body set back stands on this line instead. */
+const BACK_Y = {
+  bg_tent: 520, bg_tent_flooded: 520, bg_mud_morning: 420, bg_aid_queue: 360,
+  bg_school_tent: 430, bg_water_point: 480, bg_dawn: 450, bg_aftermath: 540,
+  bg_road: 500, bg_graves: 560, bg_medical_point: 420, bg_ruins_house: 400,
+  bg_tent_exterior_night: 430
+};
+function backLine() { return BACK_Y[curBg] || groundLine() * 0.8; }
 function farLine() {
   return Math.min(groundLine() - 150, CFG.H * 0.46);
 }
@@ -798,9 +808,9 @@ function drawStage(dt) {
        reads as further away instead of just standing higher. */
     const DMAX = 6;
     const t = Math.min(1, dy / DMAX);
-    const y = groundLine() - t * (groundLine() - farLine()) - (speaking ? 6 : 0);
+    const y = groundLine() - t * (groundLine() - backLine()) - (speaking ? 6 : 0);
     const x = state.player.x + dx * front;
-    const h = c.m * ppmAt(y) * scale * hMul * (1 - 0.45 * t);
+    const h = c.m * ppmAt(y) * scale * hMul * (1 - 0.35 * t);
     drawChar(key, x, y, h, x < state.player.x ? 1 : -1);
   });
 }
