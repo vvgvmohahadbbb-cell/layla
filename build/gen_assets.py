@@ -255,6 +255,8 @@ SCALE = {
  'bg_tent.png': dict(ppm=220, ppm_far=150, ground_y=650,
      ref='approved night mock-up: Salma at 1.55 m stands correctly at the front of the interior (222). '
          'The mattress painted at the back measures 280 px for 1.90 m, about 147, so the back of the tent is the far plane'),
+ 'bg_tent_flooded.png': dict(ppm=220, ppm_far=150, ground_y=650,
+     ref='same room and same camera as bg_tent.png, so it takes the same numbers'),
  'bg_dawn.png': dict(ppm=80, ppm_far=60, ground_y=470,
      ref='the tent openings along the walkway in the same row as the path measure about 150 px for a 1.9 m opening, '
          'about 80. A wide establishing shot, no close plane in it'),
