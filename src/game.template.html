@@ -38,7 +38,7 @@
 const BOOK = __DIALOGUES__;
 
 /* ---------- 1. config: landscape, one block ---------- */
-const BUILD_VERSION = '1.0.3 (4)';
+const BUILD_VERSION = '1.0.4 (5)';
 const CFG = {
   W: 1280, H: 720, maxDPR: 2,
   font: '"Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif',
@@ -56,7 +56,7 @@ const CFG = {
 /* ---------- 2. backgrounds: the manifest's per-background scale constants ---------- */
 const BGS = {
   bg_tent:              { src:'assets/bg_tent.png',              w:1173, h:660, ppm:220, ppmFar:150, groundY:650 },
-  bg_tent_flooded:      { src:'assets/bg_tent_flooded.png',        w:1173, h:660, ppm:220, ppmFar:150, groundY:650 },
+  bg_tent_flooded:      { src:'assets/bg_tent_flooded.png',        w:1672, h:941, ppm:314, ppmFar:214, groundY:927 },
   bg_mud_morning:       { src:'assets/bg_mud_morning.png',       w:1376, h:768, ppm:222, ppmFar:145, groundY:540 },
   bg_aid_queue:         { src:'assets/bg_aid_queue.png',         w:1408, h:768, ppm:115, ppmFar:95,  groundY:400 },
   bg_school_tent:       { src:'assets/bg_school_tent.png',       w:1408, h:768, ppm:115, ppmFar:100, groundY:530 },
@@ -111,12 +111,32 @@ const CHARS = {
    stand relative to Yousef. All of these are his paintings, nothing drawn in
    code. A character with no entry here never renders - see the cast audit. */
 const CAST = {
-  'سلمى':        { idle:'salma_idle',    walk:'salma_walk',   sit:'salma_sit', m:1.05, slot:-150 },
-  'الجدة':       { idle:'grandma_idle',  walk:'grandma_walk', sit:'grandma_sit', m:1.42, slot:-330 },
-  'أبو سعيد':    { idle:'abusaed_idle',  walk:'abusaed_walk', m:1.70, slot: 240 },
-  'أحمد':        { idle:'ahmed_idle',    walk:'ahmed_walk',   m:1.20, slot: 160 },
-  'المعلمة هدى': { idle:'teacher_idle',  walk:'teacher_walk', m:1.60, slot: 240 },
-  'الممرض':      { idle:'nurse_write',   walk:'nurse_walk',   m:1.72, slot: 240 }
+  /* dx = metres left(-)/right(+) of Yousef, dy = metres further back than him.
+     Height comes from ppmAt(y) at the character's own foot line, so a body set
+     further back is automatically smaller than one near the camera. Neighbours
+     are set close enough in dx that their silhouettes slightly overlap: a group,
+     not a lineup. */
+  'سلمى':        { idle:'salma_idle',    walk:'salma_walk',   sit:'salma_sit', m:1.05, dx:-0.34, dy:0.35 },
+  'الجدة':       { idle:'grandma_idle',  walk:'grandma_walk', sit:'grandma_sit', m:1.42, dx:-0.72, dy:1.05 },
+  'أبو سعيد':    { idle:'abusaed_idle',  walk:'abusaed_walk', m:1.70, dx: 1.05, dy:2.20 },
+  'أحمد':        { idle:'ahmed_idle',    walk:'ahmed_walk',   m:1.20, dx: 0.62, dy:1.10 },
+  'المعلمة هدى': { idle:'teacher_idle',  walk:'teacher_walk', m:1.60, dx: 1.30, dy:2.40 },
+  'الممرض':      { idle:'nurse_write',   walk:'nurse_walk',   m:1.72, dx: 1.15, dy:2.30 }
+};
+
+/* Where the cast stands, per day, in metres. Days not listed use CAST's own
+   numbers. Inside the tent the grandmother is seated on the mattress with
+   Salma just in front of her and Yousef nearest the camera. */
+const LAYOUT = {
+  1: { 'الجدة':{dx:-0.52, dy:0.32}, 'سلمى':{dx:-0.24, dy:0.10} },
+  4: { 'الجدة':{dx:-0.52, dy:0.32}, 'سلمى':{dx:-0.24, dy:0.10}, 'الممرض':{dx:0.95, dy:1.30} },
+  5: { 'الجدة':{dx:-0.52, dy:0.32}, 'سلمى':{dx:-0.24, dy:0.10} },
+  6: { 'الجدة':{dx:-0.52, dy:0.32}, 'سلمى':{dx:-0.24, dy:0.10} },
+  9: { 'الجدة':{dx:-0.52, dy:0.32}, 'سلمى':{dx:-0.24, dy:0.10} },
+  2: { 'أبو سعيد':{dx:1.15, dy:3.60}, 'الجدة':{dx:-0.85, dy:2.10}, 'سلمى':{dx:-0.40, dy:1.00} },
+  7: { 'المعلمة هدى':{dx:1.45, dy:3.20} },
+  8: { 'أحمد':{dx:0.50, dy:1.10} },
+  10:{ 'سلمى':{dx:-0.30, dy:0.45} }
 };
 
 /* Lines that describe a body doing something make the body do it. Keyed on
@@ -751,25 +771,37 @@ function stageAction(line) {
 }
 function drawStage(dt) {
   const scale = CFG.H / (BGS[curBg] ? BGS[curBg].h : 720);
-  const ppm = ppmAt(state.player.y);
   if (stage.act) { stage.act.t += dt; if (stage.act.t > stage.act.dur + 1.4) stage.act = null; }
-  const list = stage.cast.slice().sort((a, b) => Math.abs(CAST[b].slot) - Math.abs(CAST[a].slot));
+  const lay = LAYOUT[state.day] || {};
+  const front = ppmAt(state.player.y);
+  const list = stage.cast.slice().sort((a, b) => {
+    const da = (lay[a] || CAST[a]).dy || 0, db = (lay[b] || CAST[b]).dy || 0;
+    return db - da;                      // further back first, so near bodies overlap far ones
+  });
   list.forEach(name => {
-    const c = CAST[name];
-    let off = c.slot, key = c.idle, hMul = 1;
+    const c = CAST[name], o = lay[name] || {};
+    let dx = (o.dx !== undefined ? o.dx : c.dx) || 0;
+    const dy = (o.dy !== undefined ? o.dy : c.dy) || 0;
+    let key = c.idle, hMul = 1;
+    if (o.sit && c.sit) { key = c.sit; hMul = 0.64; }
     if (stage.act && stage.act.who === name) {
       const k = Math.min(1, stage.act.t / stage.act.dur);
-      off += stage.act.dx * k;
+      dx += (stage.act.dx / 1000) * k;
       if (stage.act.pose && c[stage.act.pose]) { key = c[stage.act.pose]; if (stage.act.pose === 'sit') hMul = 0.64; }
       else if (k < 1) key = c.walk;
     }
     const speaking = dialogue.open && dialogue.who === name;
-    if (speaking) { off += (off < 0 ? 16 : -16); hMul *= 1.05; }
-    const depth = Math.min(0.10, Math.abs(off) / 3200);
-    const h = c.m * ppm * scale * hMul * (1 - depth);
-    const x = state.player.x + off;
-    const y = state.player.y - (speaking ? 6 : 0) - Math.abs(off) * 0.02;
-    drawChar(key, x, y, h, off < 0 ? 1 : -1);
+    if (speaking) { dx += (dx < 0 ? 0.10 : -0.10); hMul *= 1.05; }
+    /* Foot line: a body dy metres back stands on the painted ground plane
+       between the front line and the background's own far line, and shrinks
+       with distance on top of the ppm interpolation, so someone near the tents
+       reads as further away instead of just standing higher. */
+    const DMAX = 6;
+    const t = Math.min(1, dy / DMAX);
+    const y = groundLine() - t * (groundLine() - farLine()) - (speaking ? 6 : 0);
+    const x = state.player.x + dx * front;
+    const h = c.m * ppmAt(y) * scale * hMul * (1 - 0.45 * t);
+    drawChar(key, x, y, h, x < state.player.x ? 1 : -1);
   });
 }
 function drawFocusProp(dt) {
