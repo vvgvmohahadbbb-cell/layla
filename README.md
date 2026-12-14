@@ -160,3 +160,26 @@ DPR محدود بـ 2، لا تخصيص داخل حلقة الرسم، الصو�
   visible waterline on the walls, the crate and the bed legs, and ripple rings
   across the surface. 1672×941, same camera; bg_tent's numbers scaled by 941/660.
 - Nurse stands inside the room, feet on the floor, not on the tent flap.
+
+## 1.0.6 (7) — the voice track is wired and waiting for clips
+
+The speech tool is main-agent only, so no clip can be generated from a task
+agent. Everything on this side is built and tested so the clips only have to
+land:
+
+- `data/voice_plan.json` — one row per spoken line: line id (`d01_s0_l00`),
+  speaker, the chosen voice id, the delivery instructions, the exact text, and
+  the file it should become (`audio/voices/<id>.mp3`). Casting keeps every named
+  character on their own voice and gives the crowd a separate pool, so no crowd
+  voice can sound like Yousef.
+- `build/inject_data.py` inlines a `VOICES` map built only from clips that
+  actually exist in `audio/voices/`. With none, the game is exactly as before and
+  the tone motifs speak.
+- Playback: one reusable audio element; a line's clip stops when the line
+  advances, so two voices never overlap; the ambience ducks for the clip and
+  comes back on end, error or stop; a missing or failed clip falls back to the
+  motif silently. A scene's clips are prefetched when the scene starts, never all
+  at boot.
+- Tested with three synthetic clips in place: 3 clips played, 77 lines fell back
+  to the motif, ten-day pass reached the ending with zero console errors. The
+  test clips were then deleted, so nothing fake ships.
