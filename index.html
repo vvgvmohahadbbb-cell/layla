@@ -1283,7 +1283,7 @@ const BOOK = {
 };
 
 /* ---------- 1. config: landscape, one block ---------- */
-const BUILD_VERSION = '1.0.2 (3)';
+const BUILD_VERSION = '1.0.3 (4)';
 const CFG = {
   W: 1280, H: 720, maxDPR: 2,
   font: '"Noto Naskh Arabic","Segoe UI",Tahoma,Arial,sans-serif',
@@ -1301,6 +1301,7 @@ const CFG = {
 /* ---------- 2. backgrounds: the manifest's per-background scale constants ---------- */
 const BGS = {
   bg_tent:              { src:'assets/bg_tent.png',              w:1173, h:660, ppm:220, ppmFar:150, groundY:650 },
+  bg_tent_flooded:      { src:'assets/bg_tent_flooded.png',        w:1173, h:660, ppm:220, ppmFar:150, groundY:650 },
   bg_mud_morning:       { src:'assets/bg_mud_morning.png',       w:1376, h:768, ppm:222, ppmFar:145, groundY:540 },
   bg_aid_queue:         { src:'assets/bg_aid_queue.png',         w:1408, h:768, ppm:115, ppmFar:95,  groundY:400 },
   bg_school_tent:       { src:'assets/bg_school_tent.png',       w:1408, h:768, ppm:115, ppmFar:100, groundY:530 },
@@ -1326,10 +1327,10 @@ const DAY_BG = {
    this many spoken lines in the day, the dry interior gives way to a painted
    frame that has water in it. Painted assets only, nothing drawn in code. */
 const FLOOD = {
-  1: { at: 2, bg: 'bg_tent_exterior_night' },   // the water reaches the door
-  4: { at: 1, bg: 'bg_tent_exterior_night' },   // the tent standing in the rain
+  1: { at: 2, bg: 'bg_tent_flooded' },   // the water reaches the door
+  4: { at: 1, bg: 'bg_tent_flooded' },   // the tent standing in the rain
   5: { at: 0, bg: 'bg_aftermath' },             // the night it gave way
-  9: { at: 1, bg: 'bg_aftermath' }              // the coldest night, wrecked canvas
+  9: { at: 0, bg: 'bg_tent_flooded' }              // the coldest night, wrecked canvas
 };
 
 /* Objects the camera pushes in on. day -> prop drawn large and slow. */
@@ -1342,10 +1343,36 @@ const FOCUS = {
 const CHARS = {
   yousef_idle:'assets/yousef_idle.png', yousef_walk:'assets/yousef_walk.png',
   salma_idle:'assets/salma_idle.png',   salma_walk:'assets/salma_walk.png',
-  grandma_sit:'assets/grandma_sit.png', abusaed_idle:'assets/abusaed_idle.png',
-  ahmed_idle:'assets/ahmed_idle.png',   teacher_idle:'assets/teacher_idle.png',
-  nurse_write:'assets/nurse_write.png'
+  salma_sit:'assets/salma_sit.png',     salma_cry:'assets/salma_cry.png',
+  grandma_idle:'assets/grandma_idle.png', grandma_sit:'assets/grandma_sit.png',
+  grandma_walk:'assets/grandma_walk.png',
+  abusaed_idle:'assets/abusaed_idle.png', abusaed_walk:'assets/abusaed_walk.png',
+  ahmed_idle:'assets/ahmed_idle.png',   ahmed_walk:'assets/ahmed_walk.png',
+  teacher_idle:'assets/teacher_idle.png', teacher_walk:'assets/teacher_walk.png',
+  nurse_write:'assets/nurse_write.png', nurse_walk:'assets/nurse_walk.png'
 };
+
+/* Who can stand on stage: their sprites, their real height, and where they
+   stand relative to Yousef. All of these are his paintings, nothing drawn in
+   code. A character with no entry here never renders - see the cast audit. */
+const CAST = {
+  'سلمى':        { idle:'salma_idle',    walk:'salma_walk',   sit:'salma_sit', m:1.05, slot:-150 },
+  'الجدة':       { idle:'grandma_idle',  walk:'grandma_walk', sit:'grandma_sit', m:1.42, slot:-330 },
+  'أبو سعيد':    { idle:'abusaed_idle',  walk:'abusaed_walk', m:1.70, slot: 240 },
+  'أحمد':        { idle:'ahmed_idle',    walk:'ahmed_walk',   m:1.20, slot: 160 },
+  'المعلمة هدى': { idle:'teacher_idle',  walk:'teacher_walk', m:1.60, slot: 240 },
+  'الممرض':      { idle:'nurse_write',   walk:'nurse_walk',   m:1.72, slot: 240 }
+};
+
+/* Lines that describe a body doing something make the body do it. Keyed on
+   the words already in the dialogue, so it works for every line, not one. */
+const ACTIONS = [
+  { re:/احضن|حضن|تعالي/, who:'سلمى',        pose:'sit',  dx: 130, dur:0.9 },
+  { re:/اقعد|قعدي|اجلس/, who:'الجدة',       pose:'sit',  dx: 0,   dur:0.8 },
+  { re:/قومي|قوم|وقّف/,  who:'الجدة',       pose:'walk', dx: 40,  dur:0.8 },
+  { re:/شيل|احمل|رفع/,   who:'يوسف',        pose:'walk', dx: 0,   dur:0.7 },
+  { re:/امشي|نمشي|روّح/, who:'يوسف',        pose:'walk', dx: 0,   dur:0.7 }
+];
 const ALBUM = [
   { file:'assets/alb_salma_drawing.jpg', title:'رسمة سلمى', day:7 },
   { file:'assets/alb_cup_photo.jpg',     title:'كوب أبو سعيد', day:5 },
@@ -1732,12 +1759,14 @@ function advanceBeat() {
 function sayLines(lines) {
   dialogue.lines = lines.slice();
   dialogue.i = 0; dialogue.open = true;
+  stageSetCast(dialogue.lines);
   beginLine();
 }
 function beginLine() {
   const l = dialogue.lines[dialogue.i];
   dialogue.full = l.text; dialogue.who = l.who;
   dialogue.shown = 0; dialogue.t = 0;
+  stageAction(l);
   const sw = FLOOD[state.day];
   if (sw && !state.flags['flood_' + state.day] && dialogue.i >= sw.at && curBg !== sw.bg) {
     curBg = sw.bg; state.flags['flood_' + state.day] = true;
@@ -1906,6 +1935,11 @@ function placeholder(x, y, w, h, name) {
   ctx.restore();
 }
 function drawRain(dt) {
+  /* Rain falls on the camp, not through the canvas roof. Inside a tent the
+     streaks were falling on the beds, so interiors get no rain layer at all. */
+  const indoors = curBg === 'bg_tent' || curBg === 'bg_tent_flooded' ||
+                  curBg === 'bg_school_tent' || curBg === 'bg_medical_point';
+  if (indoors) return;
   ctx.save();
   ctx.strokeStyle = 'rgba(190,214,236,0.18)'; ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -1921,7 +1955,7 @@ function drawRain(dt) {
 function drawLight(dt) {
   lantern += dt;
   const flick = 0.86 + Math.sin(lantern * 3.1) * 0.05 + Math.sin(lantern * 7.7) * 0.03;
-  const warm = curBg === 'bg_tent' || curBg === 'bg_tent_exterior_night';
+  const warm = curBg === 'bg_tent' || curBg === 'bg_tent_flooded' || curBg === 'bg_tent_exterior_night';
   const cx = warm ? CFG.W * 0.5 : CFG.W * 0.62, cy = warm ? CFG.H * 0.3 : CFG.H * 0.18;
   const g = ctx.createRadialGradient(cx, cy, 8, cx, cy, 420 * flick);
   g.addColorStop(0, warm ? 'rgba(255,196,110,' + (0.26 * flick) + ')' : 'rgba(190,205,225,0.10)');
@@ -1945,11 +1979,43 @@ function drawPlayer() {
   const h = 1.30 * ppmAt(state.player.y) * (CFG.H / (BGS[curBg] ? BGS[curBg].h : 720));
   drawChar(state.player.moving ? 'yousef_walk' : 'yousef_idle', state.player.x, state.player.y, h, state.player.facing);
 }
-function drawSalma() {
-  if (state.day < 2) return;
-  const h = 1.05 * ppmAt(state.player.y) * (CFG.H / (BGS[curBg] ? BGS[curBg].h : 720));
-  const x = state.player.x - 120 * state.player.facing;
-  drawChar(state.player.moving ? 'salma_walk' : 'salma_idle', x, state.player.y + 4, h, state.player.facing);
+const stage = { cast: [], act: null };
+function stageSetCast(lines) {
+  const seen = [];
+  (lines || []).forEach(l => { if (CAST[l.who] && seen.indexOf(l.who) < 0) seen.push(l.who); });
+  stage.cast = seen; stage.act = null;
+}
+function stageAction(line) {
+  for (const a of ACTIONS) {
+    if (a.re.test(line.text)) {
+      stage.act = { who:a.who, pose:a.pose, dx:a.dx, t:0, dur:a.dur };
+      if (a.who !== 'يوسف') Audio2.S.step('cloth');
+      return;
+    }
+  }
+}
+function drawStage(dt) {
+  const scale = CFG.H / (BGS[curBg] ? BGS[curBg].h : 720);
+  const ppm = ppmAt(state.player.y);
+  if (stage.act) { stage.act.t += dt; if (stage.act.t > stage.act.dur + 1.4) stage.act = null; }
+  const list = stage.cast.slice().sort((a, b) => Math.abs(CAST[b].slot) - Math.abs(CAST[a].slot));
+  list.forEach(name => {
+    const c = CAST[name];
+    let off = c.slot, key = c.idle, hMul = 1;
+    if (stage.act && stage.act.who === name) {
+      const k = Math.min(1, stage.act.t / stage.act.dur);
+      off += stage.act.dx * k;
+      if (stage.act.pose && c[stage.act.pose]) { key = c[stage.act.pose]; if (stage.act.pose === 'sit') hMul = 0.64; }
+      else if (k < 1) key = c.walk;
+    }
+    const speaking = dialogue.open && dialogue.who === name;
+    if (speaking) { off += (off < 0 ? 16 : -16); hMul *= 1.05; }
+    const depth = Math.min(0.10, Math.abs(off) / 3200);
+    const h = c.m * ppm * scale * hMul * (1 - depth);
+    const x = state.player.x + off;
+    const y = state.player.y - (speaking ? 6 : 0) - Math.abs(off) * 0.02;
+    drawChar(key, x, y, h, off < 0 ? 1 : -1);
+  });
 }
 function drawFocusProp(dt) {
   if (!focusProp) return;
@@ -2298,7 +2364,7 @@ function frame(now) {
   drawLight(dt);
   if (state.screen === 'play') {
     updatePlayer(dt);
-    drawSalma();
+    drawStage(dt);
     drawPlayer();
     drawFocusProp(dt);
     drawRain(dt);
