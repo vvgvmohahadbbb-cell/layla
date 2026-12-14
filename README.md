@@ -119,3 +119,28 @@ DPR محدود بـ 2، لا تخصيص داخل حلقة الرسم، الصو�
   (day 7), أم خليل, رجل ملتحٍ (day 10). They speak from the painted crowd in the
   background, or from off-stage. Making a convincing new adult figure in his line
   weight is not something a recoloured copy of an existing sprite does.
+
+## 1.0.4 (5) — a real painted flood frame, and a stage that has depth
+
+- **The flood frame is painted, not composited.** `bg_tent_flooded.png` is now a
+  generated painting made from `bg_tent.png` as its reference: same room, same
+  camera, same objects in the same places, same palette and line weight, with
+  dark water over the floor, broken ripples, the lantern's reflection, and a
+  waterline that follows the floor and the mattress instead of running straight
+  across the picture. The earlier version mirrored his own pixels into a water
+  plane; it had a full-width waterline and a seam under the bed and read as a
+  mirror. It is replaced.
+- **Depth on the stage.** Each character has a position in metres: `dx` across,
+  `dy` back. A body set back stands on the painted ground plane between the front
+  line and the background's own far line, and shrinks with distance on top of the
+  per-background ppm interpolation, so someone near the tents reads as further
+  away rather than just standing higher. Feet are anchored to that foot line.
+- **Grouping and overlap.** People who belong together stand together: inside the
+  tent the grandmother is just behind Salma and Yousef nearest the camera, close
+  enough that the silhouettes overlap. They are drawn back to front so a near
+  body covers a far one.
+- **Outdoors scales against the camp.** Day 2 Abu Saeed stands back among the
+  tents at 3.6 m, day 7 the teacher at 3.2 m, day 8 Ahmed at 1.1 m, all scaled
+  from that depth rather than from the frame.
+- Layouts live in `LAYOUT` per day; `CAST` holds each character's default
+  position and real height in metres.
