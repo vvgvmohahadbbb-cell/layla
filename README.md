@@ -144,3 +144,19 @@ DPR محدود بـ 2، لا تخصيص داخل حلقة الرسم، الصو�
   from that depth rather than from the frame.
 - Layouts live in `LAYOUT` per day; `CAST` holds each character's default
   position and real height in metres.
+
+## 1.0.5 (6) — feet on the painted floor, lantern back, water that reads
+
+- **Feet land on the painted floor.** `groundLine()` used to be capped at the
+  top of the dialogue band, which made every character stand in the air. It now
+  returns the background's own painted floor line, and the dialogue band may
+  cover the feet, which is how a scene is framed. A second line, `BACK_Y`, gives
+  where the ground sits further back in the same painting (base of the tents,
+  base of the back wall); a body set back stands on the line between the two, so
+  depth moves along the floor instead of lifting bodies off it.
+- **The flood frame is repainted again**, from `bg_tent.png`: lantern kept on the
+  centre pole with its glow and its wavering reflection in the water, crate,
+  bed, bucket and doorway all where they were, water over the whole floor with a
+  visible waterline on the walls, the crate and the bed legs, and ripple rings
+  across the surface. 1672×941, same camera; bg_tent's numbers scaled by 941/660.
+- Nurse stands inside the room, feet on the floor, not on the tent flap.
