@@ -4,7 +4,7 @@
   "private": true,
   "description": "ليلة المطر - a 2D narrative game",
   "scripts": {
-    "stage": "node -e \"const fs=require('fs');fs.rmSync('www',{recursive:true,force:true});fs.mkdirSync('www');fs.copyFileSync('index.html','www/index.html');for(const d of ['assets','data'])fs.cpSync(d,'www/'+d,{recursive:true});\"",
+    "stage": "node -e \"const fs=require('fs');fs.rmSync('www',{recursive:true,force:true});fs.mkdirSync('www');fs.copyFileSync('index.html','www/index.html');for(const d of ['assets','data','audio'])fs.cpSync(d,'www/'+d,{recursive:true});\"",
     "sync": "npm run stage && cap sync android"
   },
   "dependencies": {
