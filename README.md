@@ -183,3 +183,17 @@ land:
 - Tested with three synthetic clips in place: 3 clips played, 77 lines fell back
   to the motif, ten-day pass reached the ending with zero console errors. The
   test clips were then deleted, so nothing fake ships.
+
+## 1.0.7 (8) — 66 voice clips in, six lines on the motif
+
+- `audio/voices/` now holds 66 mono 24 kHz 48 kbps mp3 clips, one per spoken
+  line, 1.73 MB, 282 seconds. `build/inject_data.py` inlines a `VOICES` map built
+  only from files that exist.
+- Six lines have no clip because the speech model cannot detect Arabic from one
+  or two words and produced the wrong language: `d02_s0_l02`, `d07_s0_l01`,
+  `d07_s0_l07`, `d10_s0_l02`, `d10_s0_l06`, `d10_s0_l08`. They fall back to the
+  tone motif, which is the designed behaviour, not silence.
+- `data/voice_plan.json` now records the voices actually used.
+- Verified on a full ten-day pass: 66 clips played, 14 motif fallbacks (the six
+  named lines plus eight narration lines that carry no id), zero console errors,
+  reaches the ending.
