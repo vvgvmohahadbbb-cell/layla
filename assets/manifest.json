@@ -67,7 +67,7 @@
    "rule": "pick from 2-3 existing backgrounds before building; never generate a new one"
   }
  ],
- "count": 74,
+ "count": 75,
  "assets": [
   {
    "file": "yousef_idle.png",
@@ -820,6 +820,20 @@
    "bytes": 212316,
    "w": 1024,
    "h": 1024
+  },
+  {
+   "file": "bg_tent_flooded.png",
+   "kind": "background",
+   "status": "ok",
+   "bytes": 893101,
+   "w": 1173,
+   "h": 660,
+   "scale": {
+    "ppm": 220,
+    "ppm_far": 150,
+    "ground_y": 650,
+    "ref": "same room and same camera as bg_tent.png, so it reuses bg_tent scale exactly"
+   }
   }
  ]
 }
